@@ -43,7 +43,7 @@ already extracted.
 | `graduation_years` | `list[int]` | e.g. `[2021]`. |
 | `years_experience` | `float \| None` | Total years of work experience. |
 | `entities` | `list[Entity]` | Every labelled span found (see below). |
-| `is_stub` | `bool` | `False` in the real parser. |
+| `is_stub` | `bool` | `True` until the rule, skills and NER layers are wired. |
 
 **`Entity`** is one labelled piece of text:
 
@@ -153,7 +153,7 @@ rows = [c.to_dict() for c in result.candidates]   # e.g. for a CSV export
 
 | Stub | Does now | Replaced by |
 |---|---|---|
-| `parse` | Reads `.txt` only; PDF/DOCX raise `NotImplementedError`. | Ahmed's extraction + NER |
-| `parse_text` | Fills `raw_text` and finds emails with a regex. | Ahmed's extraction + NER |
+| `parse` | Extracts `.pdf`, `.docx` and `.txt` text, cleans it and splits sections. | Ahmed's rule, skills and NER layers |
+| `parse_text` | Cleans text, splits sections and finds emails with a regex; other fields stay empty. | Ahmed's rule, skills and NER layers |
 | `classify` | Always `"Unknown"`, confidence 0. | Abdelrahman's classifier |
 | `screen` scorer | Share of job-description words found in the resume, after bias masking (`resumind/masking.py`) hides name, contact details, gender, age, address, marital/military status, nationality and religion. | saif's masking, SBERT, cross-encoder, skill and experience scoring |

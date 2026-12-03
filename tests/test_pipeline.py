@@ -50,10 +50,10 @@ def test_parse_reads_uploaded_file_object():
     assert parse(upload).resume_id == "upload"
 
 
-def test_parse_stub_rejects_pdf(tmp_path):
+def test_parse_rejects_corrupt_pdf(tmp_path):
     path = tmp_path / "cv.pdf"
     path.write_bytes(b"%PDF-1.4")
-    with pytest.raises(NotImplementedError):
+    with pytest.raises(ValueError):
         parse(path)
 
 
