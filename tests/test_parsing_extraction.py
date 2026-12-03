@@ -287,6 +287,23 @@ def test_extract_docx_includes_header_and_footer(tmp_path):
     assert lines[-2:] == ["Page 1", "Footer table"]
 
 
+def test_extract_docx_includes_first_page_header_and_footer(tmp_path):
+    document = Document()
+    section = document.sections[0]
+    section.different_first_page_header_footer = True
+    section.first_page_header.paragraphs[0].text = "Jane Doe"
+    section.first_page_footer.paragraphs[0].text = "Page 1"
+    document.add_paragraph("Experience")
+
+    path = tmp_path / "cv.docx"
+    document.save(path)
+
+    lines = extract_text(path).splitlines()
+    assert lines[0] == "Jane Doe"
+    assert "Experience" in lines
+    assert lines[-1] == "Page 1"
+
+
 def test_extract_docx_preserves_body_order(tmp_path):
     document = Document()
     document.add_paragraph("Before")
@@ -352,6 +369,11 @@ def test_extract_pdf_from_fixture():
     parsed = parse(path)
     assert parsed.sections["other"] == "Jane Doe\njane@mail.com"
     assert parsed.sections["skills"] == "Python, SQL"
+
+
+def test_extract_pdf_joins_non_empty_pages_in_order():
+    path = FIXTURES / "multipage_resume.pdf"
+    assert extract_text(path) == "Page One Header\nPage Three Footer"
 
 
 def test_extract_pdf_from_named_stream():

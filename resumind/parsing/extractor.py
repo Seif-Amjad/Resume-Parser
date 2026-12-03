@@ -80,34 +80,51 @@ def _extract_docx(data: bytes, name: str) -> str:
     except Exception as exc:
         raise ValueError(f"Could not read DOCX file {name!r}: invalid or corrupt.") from exc
 
+    sections = document.sections
+    odd_even = document.settings.odd_and_even_pages_header_footer
     parts: list[str] = []
-    for section in document.sections:
-        if not section.header.is_linked_to_previous:
-            parts.extend(_docx_parts(section.header._element, section.header))
-    parts.extend(_docx_parts(document.element.body, document))
-    for section in document.sections:
-        if not section.footer.is_linked_to_previous:
-            parts.extend(_docx_parts(section.footer._element, section.footer))
+
+    for index, section in enumerate(sections):
+        headers = [section.header]
+        if section.different_first_page_header_footer:
+            headers.insert(0, section.first_page_header)
+        if odd_even:
+            headers.append(section.even_page_header)
+        for header in headers:
+            if index == 0 or not header.is_linked_to_previous:
+                parts.extend(_docx_parts(header))
+
+    parts.extend(_docx_parts(document))
+
+    for index, section in enumerate(sections):
+        footers = [section.footer]
+        if section.different_first_page_header_footer:
+            footers.insert(0, section.first_page_footer)
+        if odd_even:
+            footers.append(section.even_page_footer)
+        for footer in footers:
+            if index == 0 or not footer.is_linked_to_previous:
+                parts.extend(_docx_parts(footer))
+
     return "\n".join(parts)
 
 
-def _docx_parts(element: Any, parent: Any) -> list[str]:
-    """Paragraph and table text from a DOCX body, header or footer."""
-    from docx.oxml.table import CT_Tbl
-    from docx.oxml.text.paragraph import CT_P
+def _docx_parts(container: Any) -> list[str]:
+    """Paragraph and table text from a DOCX body, header, footer or cell."""
     from docx.table import Table
     from docx.text.paragraph import Paragraph
 
     parts: list[str] = []
-    for child in element.iterchildren():
-        if isinstance(child, CT_P):
-            text = Paragraph(child, parent).text.strip()
+    for block in container.iter_inner_content():
+        if isinstance(block, Paragraph):
+            text = block.text.strip()
             if text:
                 parts.append(text)
-        elif isinstance(child, CT_Tbl):
+        elif isinstance(block, Table):
             seen_cells: set = set()
-            for row in Table(child, parent).rows:
+            for row in block.rows:
                 for cell in row.cells:
+                    # Vertical merged cells compare unequal in python-docx 1.2, so use the XML cell.
                     if cell._tc in seen_cells:
                         continue
                     seen_cells.add(cell._tc)
