@@ -256,7 +256,11 @@ def _append_interval(intervals: list[tuple[int, int]], start: int, end: int) -> 
         intervals.append((start, end))
 
 
-def _experience_intervals(text: str, current_year: int) -> list[tuple[int, int]]:
+def _experience_intervals(
+    text: str,
+    current_year: int,
+    current_month: int,
+) -> list[tuple[int, int]]:
     """Month intervals from date ranges inside the experience section."""
     intervals: list[tuple[int, int]] = []
     current_section = "other"
@@ -293,8 +297,7 @@ def _experience_intervals(text: str, current_year: int) -> list[tuple[int, int]]
                 int(match.group("year")),
                 _month_number(match.group("month")),
             )
-            # Present has no month, so use the middle of the current year.
-            end = current_year * 12 + 6
+            end = _month_index(current_year, current_month)
             _append_interval(intervals, start, end)
             used_spans.append(match.span())
 
@@ -310,7 +313,7 @@ def _experience_intervals(text: str, current_year: int) -> list[tuple[int, int]]
             if _span_overlaps(match.start(), match.end(), used_spans):
                 continue
             start = int(match.group("start")) * 12
-            end = current_year * 12 + 6
+            end = _month_index(current_year, current_month)
             _append_interval(intervals, start, end)
             used_spans.append(match.span())
 
@@ -341,6 +344,7 @@ def _merge_intervals(intervals: list[tuple[int, int]]) -> list[list[int]]:
 def extract_years_experience(
     text: str,
     current_year: int | None = None,
+    current_month: int | None = None,
 ) -> tuple[float | None, list[Entity]]:
     """Total years of experience, from explicit phrases or experience dates."""
     values: list[float] = []
@@ -362,8 +366,10 @@ def extract_years_experience(
 
     if current_year is None:
         current_year = date.today().year
+    if current_month is None:
+        current_month = date.today().month
 
-    intervals = _experience_intervals(text, current_year)
+    intervals = _experience_intervals(text, current_year, current_month)
     merged = _merge_intervals(intervals)
     total_months = 0
     for start, end in merged:

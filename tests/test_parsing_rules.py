@@ -206,7 +206,13 @@ def test_extract_years_experience_sums_month_ranges():
 def test_extract_years_experience_reads_present_month_range():
     text = "EXPERIENCE\nEngineer, Jan 2024 - Present"
 
-    assert extract_years_experience(text, current_year=2026)[0] == 2.5
+    assert extract_years_experience(text, current_year=2026, current_month=7)[0] == 2.5
+
+
+def test_extract_years_experience_uses_current_month_for_present():
+    text = "EXPERIENCE\nEngineer, Aug 2026 - Present"
+
+    assert extract_years_experience(text, current_year=2026, current_month=12)[0] == 0.3
 
 
 def test_extract_years_experience_ignores_education_ranges():
@@ -270,6 +276,13 @@ def test_extract_skills_ignores_short_skills_inside_compounds():
     )
 
     assert extract_skills(text)[0] == []
+
+
+def test_extract_skills_allows_slash_separated_short_skills():
+    skills, entities = extract_skills("AI/ML, UI/UX, and C/C++")
+
+    assert skills == ["artificial intelligence", "c", "c++", "machine learning", "ui", "ux"]
+    assert [entity.text for entity in entities] == ["AI", "ML", "UI", "UX", "C", "C++"]
 
 
 def test_extract_skills_matches_short_skills_in_prose():

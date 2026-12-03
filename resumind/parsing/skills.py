@@ -100,10 +100,10 @@ def _match_span(doc, start: int, end: int) -> tuple[int, int]:
 
 
 def _blocked_by_symbol(text: str, start: int, end: int) -> bool:
-    """True for short skills inside compounds like C-level, C/O or R&D."""
-    if start > 0 and text[start - 1] in "-/&":
+    """True for short skills inside compounds like C-level or R&D."""
+    if start > 0 and text[start - 1] in "-&":
         return True
-    if end < len(text) and text[end] in "-/&":
+    if end < len(text) and text[end] in "-&":
         return True
     return False
 
