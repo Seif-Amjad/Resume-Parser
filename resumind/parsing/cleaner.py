@@ -169,10 +169,13 @@ def split_sections(text: str) -> dict[str, str]:
     for line in text.splitlines():
         heading = _parse_heading(line)
         if heading:
-            current, inline = heading
-            grouped.setdefault(current, [])
+            key, inline = heading
             if inline:
-                grouped[current].append(inline)
+                # Inline headings only contribute text; they do not start a section.
+                grouped.setdefault(key, []).append(inline)
+            else:
+                current = key
+                grouped.setdefault(current, [])
             continue
         grouped.setdefault(current, []).append(line)
 

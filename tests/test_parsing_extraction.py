@@ -126,6 +126,19 @@ def test_split_sections_appends_inline_heading_text():
     assert split_sections("SKILLS\nPython\nSkills: SQL")["skills"] == "Python\nSQL"
 
 
+def test_split_sections_inline_heading_does_not_change_current_section():
+    sections = split_sections(
+        "EXPERIENCE\n"
+        "Data Analyst at Acme\n"
+        "Technologies: Python, SQL\n"
+        "Built dashboards for sales"
+    )
+
+    assert sections["skills"] == "Python, SQL"
+    assert sections["experience"] == "Data Analyst at Acme\nBuilt dashboards for sales"
+    assert "Built dashboards for sales" not in sections["skills"]
+
+
 def test_split_sections_puts_preamble_in_other():
     sections = split_sections("Jane Doe\nCairo, Egypt\n\nSKILLS\nPython")
     assert sections["other"] == "Jane Doe\nCairo, Egypt"
