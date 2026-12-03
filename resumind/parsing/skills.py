@@ -9,55 +9,111 @@ from __future__ import annotations
 
 import json
 import re
-from functools import lru_cache
 from pathlib import Path
-from typing import Any
 
 from resumind.schema import Entity
 
 _VOCAB = json.loads(Path(__file__).with_name("skills_vocab.json").read_text(encoding="utf-8"))
 
-# spaCy splits these into punctuation tokens, so they are matched by regex.
-_CANONICAL = {term: term for term in _VOCAB["skills"]}
-_CANONICAL.update(_VOCAB["aliases"])
-_CASE_SENSITIVE = {term.lower() for term in _VOCAB["case_sensitive"]}
-_REGEX_SKILLS = frozenset(
-    term
-    for term in _CANONICAL
-    if any(char in term for char in "+#./&") and term not in _CASE_SENSITIVE
-)
+# Canonical skill -> itself, plus every alias -> its canonical skill.
+_CANONICAL = {}
+for term in _VOCAB["skills"]:
+    _CANONICAL[term] = term
+for term, canonical in _VOCAB["aliases"].items():
+    _CANONICAL[term] = canonical
+
+_CASE_SENSITIVE = set()
+for term in _VOCAB["case_sensitive"]:
+    _CASE_SENSITIVE.add(term.lower())
+
+# spaCy splits terms with punctuation into several tokens, so match those with regex.
+_REGEX_SKILLS = set()
+for term in _CANONICAL:
+    if term in _CASE_SENSITIVE:
+        continue
+    for char in "+#./&":
+        if char in term:
+            _REGEX_SKILLS.add(term)
+            break
+
+_REGEX_TERMS = sorted(_REGEX_SKILLS, key=len, reverse=True)
+_REGEX_PATTERN = ""
+for term in _REGEX_TERMS:
+    if _REGEX_PATTERN:
+        _REGEX_PATTERN += "|"
+    _REGEX_PATTERN += re.escape(term)
 _REGEX_RE = re.compile(
-    r"(?<![A-Za-z0-9+#.])("
-    + "|".join(re.escape(term) for term in sorted(_REGEX_SKILLS, key=len, reverse=True))
-    + r")(?![A-Za-z0-9+#])(?!\.[A-Za-z0-9])",
+    r"(?<![A-Za-z0-9+#.])(" + _REGEX_PATTERN + r")(?![A-Za-z0-9+#])(?!\.[A-Za-z0-9])",
     re.IGNORECASE,
 )
 
-# Normal terms match in any case; short/ambiguous ones only in exact form.
-_LOWER_TERMS = {
-    term: canonical
-    for term, canonical in _CANONICAL.items()
-    if term not in _REGEX_SKILLS and term not in _CASE_SENSITIVE
-}
-_ORTH_TERMS = {term: _CANONICAL[term.lower()] for term in _VOCAB["case_sensitive"]}
+# Normal terms match in any case; short or ambiguous ones only in exact form.
+_LOWER_TERMS = {}
+for term, canonical in _CANONICAL.items():
+    if term in _REGEX_SKILLS or term in _CASE_SENSITIVE:
+        continue
+    _LOWER_TERMS[term] = canonical
+
+_ORTH_TERMS = {}
+for term in _VOCAB["case_sensitive"]:
+    _ORTH_TERMS[term] = _CANONICAL[term.lower()]
+
+_MATCHERS = None
 
 
-@lru_cache(maxsize=1)
-def _matchers() -> tuple[Any, Any, Any]:
+def _matchers():
     """Build the blank English pipeline and both phrase matchers once."""
-    import spacy
-    from spacy.matcher import PhraseMatcher
+    global _MATCHERS
+    if _MATCHERS is None:
+        import spacy
+        from spacy.matcher import PhraseMatcher
 
-    nlp = spacy.blank("en")
-    lower = PhraseMatcher(nlp.vocab, attr="LOWER")
-    orth = PhraseMatcher(nlp.vocab, attr="ORTH")
-    lower.add("SKILL", [nlp.make_doc(term) for term in _LOWER_TERMS])
-    orth.add("SKILL", [nlp.make_doc(term) for term in _ORTH_TERMS])
-    return nlp, lower, orth
+        nlp = spacy.blank("en")
+        lower = PhraseMatcher(nlp.vocab, attr="LOWER")
+        orth = PhraseMatcher(nlp.vocab, attr="ORTH")
+
+        lower_patterns = []
+        for term in _LOWER_TERMS:
+            lower_patterns.append(nlp.make_doc(term))
+        lower.add("SKILL", lower_patterns)
+
+        orth_patterns = []
+        for term in _ORTH_TERMS:
+            orth_patterns.append(nlp.make_doc(term))
+        orth.add("SKILL", orth_patterns)
+
+        _MATCHERS = (nlp, lower, orth)
+    return _MATCHERS
 
 
 def _overlaps(start: int, end: int, spans: list[tuple[int, int]]) -> bool:
-    return any(start < span_end and span_start < end for span_start, span_end in spans)
+    for span_start, span_end in spans:
+        if start < span_end and span_start < end:
+            return True
+    return False
+
+
+def _match_span(doc, start: int, end: int) -> tuple[int, int]:
+    span_start = doc[start].idx
+    span_end = doc[end - 1].idx + len(doc[end - 1])
+    return span_start, span_end
+
+
+def _blocked_by_symbol(text: str, start: int, end: int) -> bool:
+    """True for short skills inside compounds like C-level, C/O or R&D."""
+    if start > 0 and text[start - 1] in "-/&":
+        return True
+    if end < len(text) and text[end] in "-/&":
+        return True
+    return False
+
+
+def _span_sort_key(span: tuple[int, int]) -> tuple[int, int]:
+    return (-(span[1] - span[0]), span[0])
+
+
+def _entity_sort_key(entity: Entity) -> int:
+    return entity.start
 
 
 def extract_skills(
@@ -73,10 +129,17 @@ def extract_skills(
     doc = nlp.make_doc(text)
 
     spans: list[tuple[int, int]] = []
-    for matcher in (lower, orth):
-        for _, start, end in matcher(doc):
-            spans.append((doc[start].idx, doc[end - 1].idx + len(doc[end - 1])))
-    spans.extend(match.span() for match in _REGEX_RE.finditer(text))
+    for _, start, end in lower(doc):
+        spans.append(_match_span(doc, start, end))
+
+    for _, start, end in orth(doc):
+        span_start, span_end = _match_span(doc, start, end)
+        if _blocked_by_symbol(text, span_start, span_end):
+            continue
+        spans.append((span_start, span_end))
+
+    for match in _REGEX_RE.finditer(text):
+        spans.append(match.span())
 
     skills: set[str] = set()
     entities: list[Entity] = []
@@ -84,7 +147,7 @@ def extract_skills(
 
     # Longest span first, so "machine learning" beats "learning" and
     # "javascript" never leaves a stray "java".
-    for start, end in sorted(set(spans), key=lambda span: (-(span[1] - span[0]), span[0])):
+    for start, end in sorted(set(spans), key=_span_sort_key):
         if _overlaps(start, end, excluded) or _overlaps(start, end, kept):
             continue
         canonical = _CANONICAL.get(" ".join(text[start:end].lower().split()))
@@ -102,5 +165,5 @@ def extract_skills(
             )
         )
 
-    entities.sort(key=lambda entity: entity.start)
+    entities.sort(key=_entity_sort_key)
     return sorted(skills), entities

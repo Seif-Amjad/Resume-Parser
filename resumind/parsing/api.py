@@ -32,6 +32,10 @@ def _text_id(text: str) -> str:
     return "resume-" + hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
 
 
+def _entity_sort_key(entity):
+    return (entity.start, entity.end, entity.label)
+
+
 def parse_text(text: str, resume_id: str | None = None) -> ParsedResume:
     """Parse a resume that is already plain text.
 
@@ -47,13 +51,15 @@ def parse_text(text: str, resume_id: str | None = None) -> ParsedResume:
     years_experience, experience_entities = extract_years_experience(cleaned)
 
     # Skills inside an email address or URL are not skills.
-    excluded = [(entity.start, entity.end) for entity in emails] + link_spans(cleaned)
+    excluded = []
+    for entity in emails:
+        excluded.append((entity.start, entity.end))
+    for span in link_spans(cleaned):
+        excluded.append(span)
     skills, skill_entities = extract_skills(cleaned, excluded_spans=excluded)
 
-    entities = sorted(
-        emails + phones + year_entities + experience_entities + skill_entities,
-        key=lambda entity: (entity.start, entity.end, entity.label),
-    )
+    entities = emails + phones + year_entities + experience_entities + skill_entities
+    entities.sort(key=_entity_sort_key)
 
     return ParsedResume(
         resume_id=resume_id or _text_id(cleaned),

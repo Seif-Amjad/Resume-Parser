@@ -181,6 +181,49 @@ def test_extract_years_experience_ignores_ages():
     assert extract_years_experience("10 years old") == (None, [])
 
 
+def test_extract_years_experience_sums_experience_ranges():
+    value, entities = extract_years_experience(
+        "EXPERIENCE\nEngineer, Acme, 2018 - 2022",
+        current_year=2026,
+    )
+
+    assert value == 4.0
+    assert entities == []
+
+
+def test_extract_years_experience_merges_overlapping_ranges():
+    text = "EXPERIENCE\nEngineer, 2018 - 2021\nSenior Engineer, 2020 - 2023"
+
+    assert extract_years_experience(text, current_year=2026)[0] == 5.0
+
+
+def test_extract_years_experience_sums_month_ranges():
+    text = "EXPERIENCE\nEngineer, Jan 2020 - Jul 2022"
+
+    assert extract_years_experience(text, current_year=2026)[0] == 2.5
+
+
+def test_extract_years_experience_reads_present_month_range():
+    text = "EXPERIENCE\nEngineer, Jan 2024 - Present"
+
+    assert extract_years_experience(text, current_year=2026)[0] == 2.5
+
+
+def test_extract_years_experience_ignores_education_ranges():
+    text = "EDUCATION\nB.Sc., 2018 - 2022"
+
+    assert extract_years_experience(text, current_year=2026) == (None, [])
+
+
+def test_extract_years_experience_explicit_phrase_beats_ranges():
+    text = "EXPERIENCE\nEngineer, 2018 - 2022\n6+ years of experience"
+
+    value, entities = extract_years_experience(text, current_year=2026)
+
+    assert value == 6.0
+    assert [entity.text for entity in entities] == ["6+ years of experience"]
+
+
 # ---------------------------------------------------------------------------
 # Skills
 # ---------------------------------------------------------------------------
@@ -214,9 +257,26 @@ def test_extract_skills_matches_dotted_and_slashed_names():
     assert [entity.text for entity in entities] == ["React.js", "PL/SQL"]
 
 
-def test_extract_skills_short_aliases_only_match_uppercase():
+def test_extract_skills_short_aliases_need_uppercase():
     assert extract_skills("dl, tf, ar, ap")[0] == []
-    assert extract_skills("DL and TF")[0] == ["deep learning", "tensorflow"]
+    assert extract_skills("TF")[0] == ["tensorflow"]
+    assert extract_skills("DL")[0] == []
+
+
+def test_extract_skills_ignores_short_skills_inside_compounds():
+    text = (
+        "C-level executive in the C-suite working 9 AM - 5 PM with valid DL "
+        "and CD-ROM experience, R&D team"
+    )
+
+    assert extract_skills(text)[0] == []
+
+
+def test_extract_skills_matches_short_skills_in_prose():
+    skills, entities = extract_skills("Experienced in C, R, and CI/CD")
+
+    assert skills == ["c", "ci/cd", "r"]
+    assert [entity.text for entity in entities] == ["C", "R", "CI/CD"]
 
 
 def test_extract_skills_prefers_the_longest_span():

@@ -16,6 +16,12 @@ data/
 | Entity extraction (NER) | Kaggle "Resume Entities for NER" (DataTurks) | Ahmed | Kaggle |
 | Real-world test set | Our own 30–50 hand-annotated resumes | everyone | built by us |
 
+## Skills vocabulary (Ahmed)
+
+`resumind/parsing/skills_vocab.json` is a hand-curated list of skills and
+aliases compiled for Resumind. It is not copied from ESCO, O*NET or another
+external taxonomy.
+
 ## Fit dataset (saif)
 
 Hugging Face id: `cnamuangtoun/resume-job-description-fit` (train 6,241 /

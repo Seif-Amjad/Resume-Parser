@@ -7,6 +7,7 @@ scanned, so it stays valid for ``ParsedResume.raw_text``.
 from __future__ import annotations
 
 import re
+from datetime import date
 
 from resumind.parsing.cleaner import parse_heading
 from resumind.schema import Entity
@@ -49,13 +50,83 @@ _YEARS_EXPERIENCE_RE = re.compile(
     re.IGNORECASE,
 )
 
+_MONTHS = {
+    "jan": 1,
+    "january": 1,
+    "feb": 2,
+    "february": 2,
+    "mar": 3,
+    "march": 3,
+    "apr": 4,
+    "april": 4,
+    "may": 5,
+    "jun": 6,
+    "june": 6,
+    "jul": 7,
+    "july": 7,
+    "aug": 8,
+    "august": 8,
+    "sep": 9,
+    "sept": 9,
+    "september": 9,
+    "oct": 10,
+    "october": 10,
+    "nov": 11,
+    "november": 11,
+    "dec": 12,
+    "december": 12,
+}
+
+_MONTH_PATTERN = (
+    r"(?:january|jan|february|feb|march|mar|april|apr|may|june|jun|"
+    r"july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)"
+)
+_MONTH_RANGE_RE = re.compile(
+    rf"\b(?P<start_month>{_MONTH_PATTERN})\.?\s+(?P<start_year>(?:19|20)\d{{2}})\s*"
+    rf"(?:-|–|—|to)\s*"
+    rf"(?P<end_month>{_MONTH_PATTERN})\.?\s+(?P<end_year>(?:19|20)\d{{2}})\b",
+    re.IGNORECASE,
+)
+_MONTH_PRESENT_RE = re.compile(
+    rf"\b(?P<month>{_MONTH_PATTERN})\.?\s+(?P<year>(?:19|20)\d{{2}})\s*"
+    rf"(?:-|–|—|to)\s*(?:present|current|now)\b",
+    re.IGNORECASE,
+)
+_EXPERIENCE_YEAR_RANGE_RE = re.compile(
+    r"(?<!\d)(?P<start>(?:19|20)\d{2})\s*(?:-|–|—|to)\s*(?P<end>(?:19|20)\d{2})(?!\d)",
+    re.IGNORECASE,
+)
+_EXPERIENCE_PRESENT_RE = re.compile(
+    r"(?<!\d)(?P<start>(?:19|20)\d{2})\s*(?:-|–|—|to)\s*(?:present|current|now)\b",
+    re.IGNORECASE,
+)
+
+
+def _entity_sort_key(entity: Entity) -> int:
+    return entity.start
+
+
+def _span_overlaps(start: int, end: int, spans: list[tuple[int, int]]) -> bool:
+    for span_start, span_end in spans:
+        if start < span_end and span_start < end:
+            return True
+    return False
+
 
 def extract_emails(text: str) -> list[Entity]:
     """Email addresses in ``text``."""
-    return [
-        Entity(text=m.group(), label="EMAIL", start=m.start(), end=m.end(), source="regex")
-        for m in _EMAIL_RE.finditer(text)
-    ]
+    emails: list[Entity] = []
+    for match in _EMAIL_RE.finditer(text):
+        emails.append(
+            Entity(
+                text=match.group(),
+                label="EMAIL",
+                start=match.start(),
+                end=match.end(),
+                source="regex",
+            )
+        )
+    return emails
 
 
 def _is_phone(candidate: str) -> bool:
@@ -104,7 +175,10 @@ def extract_links(text: str) -> list[str]:
 
 def link_spans(text: str) -> list[tuple[int, int]]:
     """Character spans of the links returned by ``extract_links``."""
-    return [(start, end) for start, end, _ in _link_matches(text)]
+    spans: list[tuple[int, int]] = []
+    for start, end, _ in _link_matches(text):
+        spans.append((start, end))
+    return spans
 
 
 def _year_entity(text: str, start: int, end: int) -> Entity:
@@ -157,19 +231,118 @@ def extract_graduation_years(text: str) -> tuple[list[int], list[Entity]]:
             entities.append(_year_entity(text, start, end))
 
         for match in _YEAR_RE.finditer(line):
-            if any(match.start() < end and start < match.end() for start, end in range_spans):
+            if _span_overlaps(match.start(), match.end(), range_spans):
                 continue
             start = line_start + match.start()
             end = line_start + match.end()
             years.append(int(match.group()))
             entities.append(_year_entity(text, start, end))
 
-    entities.sort(key=lambda entity: entity.start)
+    entities.sort(key=_entity_sort_key)
     return sorted(set(years)), entities
 
 
-def extract_years_experience(text: str) -> tuple[float | None, list[Entity]]:
-    """Total "N years of experience" phrases, as the largest value found."""
+def _month_number(name: str) -> int:
+    return _MONTHS[name.lower()]
+
+
+def _month_index(year: int, month: int) -> int:
+    """Month index used for date arithmetic; January is month 1."""
+    return year * 12 + month - 1
+
+
+def _append_interval(intervals: list[tuple[int, int]], start: int, end: int) -> None:
+    if end > start:
+        intervals.append((start, end))
+
+
+def _experience_intervals(text: str, current_year: int) -> list[tuple[int, int]]:
+    """Month intervals from date ranges inside the experience section."""
+    intervals: list[tuple[int, int]] = []
+    current_section = "other"
+
+    for line in text.splitlines():
+        heading = parse_heading(line)
+        inline_experience = False
+        if heading:
+            key, inline = heading
+            if inline:
+                inline_experience = key == "experience"
+            else:
+                current_section = key
+
+        if current_section != "experience" and not inline_experience:
+            continue
+
+        used_spans: list[tuple[int, int]] = []
+
+        for match in _MONTH_RANGE_RE.finditer(line):
+            start = _month_index(
+                int(match.group("start_year")),
+                _month_number(match.group("start_month")),
+            )
+            end = _month_index(
+                int(match.group("end_year")),
+                _month_number(match.group("end_month")),
+            )
+            _append_interval(intervals, start, end)
+            used_spans.append(match.span())
+
+        for match in _MONTH_PRESENT_RE.finditer(line):
+            start = _month_index(
+                int(match.group("year")),
+                _month_number(match.group("month")),
+            )
+            # Present has no month, so use the middle of the current year.
+            end = current_year * 12 + 6
+            _append_interval(intervals, start, end)
+            used_spans.append(match.span())
+
+        for match in _EXPERIENCE_YEAR_RANGE_RE.finditer(line):
+            if _span_overlaps(match.start(), match.end(), used_spans):
+                continue
+            start = int(match.group("start")) * 12
+            end = int(match.group("end")) * 12
+            _append_interval(intervals, start, end)
+            used_spans.append(match.span())
+
+        for match in _EXPERIENCE_PRESENT_RE.finditer(line):
+            if _span_overlaps(match.start(), match.end(), used_spans):
+                continue
+            start = int(match.group("start")) * 12
+            end = current_year * 12 + 6
+            _append_interval(intervals, start, end)
+            used_spans.append(match.span())
+
+    return intervals
+
+
+def _interval_start(interval: tuple[int, int]) -> int:
+    return interval[0]
+
+
+def _merge_intervals(intervals: list[tuple[int, int]]) -> list[list[int]]:
+    """Merge overlapping month intervals so parallel jobs are counted once."""
+    if not intervals:
+        return []
+
+    ordered = sorted(intervals, key=_interval_start)
+    merged: list[list[int]] = [[ordered[0][0], ordered[0][1]]]
+    for start, end in ordered[1:]:
+        last = merged[-1]
+        if start <= last[1]:
+            if end > last[1]:
+                last[1] = end
+        else:
+            merged.append([start, end])
+    return merged
+
+
+def extract_years_experience(
+    text: str,
+    current_year: int | None = None,
+) -> tuple[float | None, list[Entity]]:
+    """Total years of experience, from explicit phrases or experience dates."""
     values: list[float] = []
     entities: list[Entity] = []
     for match in _YEARS_EXPERIENCE_RE.finditer(text):
@@ -183,4 +356,19 @@ def extract_years_experience(text: str) -> tuple[float | None, list[Entity]]:
                 source="regex",
             )
         )
-    return (max(values) if values else None), entities
+
+    if values:
+        return max(values), entities
+
+    if current_year is None:
+        current_year = date.today().year
+
+    intervals = _experience_intervals(text, current_year)
+    merged = _merge_intervals(intervals)
+    total_months = 0
+    for start, end in merged:
+        total_months += end - start
+
+    if total_months <= 0:
+        return None, []
+    return round(total_months / 12, 1), []

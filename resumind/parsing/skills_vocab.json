@@ -1,4 +1,5 @@
 {
+  "source": "Hand-curated list of common software, data, finance, HR and management skills and aliases compiled for Resumind (not copied from ESCO or O*NET).",
   "skills": [
     ".net",
     "a/b testing",
@@ -260,12 +261,9 @@
     "c language": "c",
     "c programming": "c",
     "c sharp": "c#",
-    "cd": "ci/cd",
-    "ci": "ci/cd",
     "cpp": "c++",
     "csharp": "c#",
     "css3": "css",
-    "dl": "deep learning",
     "dot net": ".net",
     "dotnet": ".net",
     "drf": "django",
@@ -305,7 +303,6 @@
     "objc": "objective-c",
     "photoshop": "adobe photoshop",
     "plsql": "pl/sql",
-    "pm": "project management",
     "postgres": "postgresql",
     "powerbi": "power bi",
     "powerpoint": "presentation skills",
@@ -349,11 +346,7 @@
     "UX",
     "QA",
     "BI",
-    "CI",
-    "CD",
-    "PM",
     "HR",
-    "DL",
     "TF"
   ]
 }
