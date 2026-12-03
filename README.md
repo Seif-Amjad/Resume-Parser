@@ -32,7 +32,10 @@ resumind/            Python package
   parsing/           text extraction, regex rules, NER        (Ahmed)
   classification/    job category classifier                  (Abdelrahman)
   ranking/           SBERT, cross-encoder, scoring, metrics   (saif)
+  schema.py          shared data records passed between modules
+  pipeline.py        screen(job_description, resumes) entry point (saif)
 app/                 Streamlit demo                           (Abdelrahman)
+docs/                interface contract and other documentation
 data/                datasets (not committed; see data/README.md)
 notebooks/           exploration and training notebooks
 scripts/             command-line scripts for data, training, evaluation
@@ -63,7 +66,20 @@ GitHub Actions runs the fast tests on every push and pull request.
 
 ## Usage
 
-*TODO*: `resumind.screen(job_description, resumes)` example.
+```python
+from pathlib import Path
+import resumind
+
+result = resumind.screen(job_text, [Path("cv1.txt"), "plain resume text ..."], top_k=5)
+for c in result.shortlist:
+    print(c.rank, c.resume_id, round(c.score, 2), c.fit_label)
+```
+
+The data passed between modules is defined in
+[`resumind/schema.py`](resumind/schema.py) and explained in
+[`docs/INTERFACES.md`](docs/INTERFACES.md). Parsing, classification and the
+scorer are **stubs** for now (`is_stub=True`) and are replaced as each
+workstream lands.
 
 ## Results
 

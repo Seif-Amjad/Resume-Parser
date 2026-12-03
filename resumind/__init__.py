@@ -7,3 +7,7 @@ Pipeline (see README.md):
 """
 
 __version__ = "0.1.0"
+
+from resumind.pipeline import screen  # noqa: E402  (after __version__ on purpose)
+
+__all__ = ["__version__", "screen"]
