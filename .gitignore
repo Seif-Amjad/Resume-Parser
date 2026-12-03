@@ -41,3 +41,7 @@ data/processed/
 
 # Trained model checkpoints (store on Google Drive / HF Hub instead)
 models/
+*.pt
+*.pth
+*.bin
+*.safetensors
