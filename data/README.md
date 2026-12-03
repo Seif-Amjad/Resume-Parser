@@ -16,5 +16,25 @@ data/
 | Entity extraction (NER) | Kaggle "Resume Entities for NER" (DataTurks) | Ahmed | Kaggle |
 | Real-world test set | Our own 30–50 hand-annotated resumes | everyone | built by us |
 
+## Fit dataset (saif)
+
+Hugging Face id: `cnamuangtoun/resume-job-description-fit` (train 6,241 /
+test 1,759 pairs; labels No Fit, Potential Fit, Good Fit; no license is
+stated on the dataset page). Prepare it with:
+
+```
+python scripts/prepare_fit_data.py
+```
+
+This downloads into `data/raw/`, writes `data/processed/fit/{train,validation,test}.parquet`
+and saves the validation row indices to
+[`data/splits/fit_validation_indices.json`](splits/fit_validation_indices.json).
+That small file **is committed**, so everyone uses exactly the same split.
+Validation is 10% of the original train split, made with
+`StratifiedGroupKFold` (seed 42): stratified by label and grouped by job
+description, so no job description is in both train and validation.
+
+## Rules
+
 Rules for every split: fixed random seed, stratified by label, and the
 test set is used once, at the end. Cite every dataset in the report.

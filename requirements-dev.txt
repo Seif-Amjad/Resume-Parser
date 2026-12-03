@@ -4,3 +4,8 @@
 # Install with:  pip install -r requirements-dev.txt
 # ---------------------------------------------------------------
 pytest>=8.0
+
+# Light data libraries needed by fast tests (dataset splits, metrics)
+numpy>=1.26
+pandas>=2.1
+scikit-learn>=1.4
