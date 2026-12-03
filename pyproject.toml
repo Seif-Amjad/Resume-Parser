@@ -20,6 +20,9 @@ dependencies = []
 [tool.setuptools.packages.find]
 include = ["resumind*"]
 
+[tool.setuptools.package-data]
+"resumind.parsing" = ["skills_vocab.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # -ra: print a short summary of skipped / failed tests at the end.

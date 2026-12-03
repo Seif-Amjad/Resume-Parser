@@ -13,3 +13,6 @@ scikit-learn>=1.4
 # Lightweight readers so PDF and DOCX extraction are tested in CI.
 pdfplumber>=0.11
 python-docx>=1.1
+
+# Skills dictionary matcher (spacy.blank("en"), no downloaded model).
+spacy>=3.7
