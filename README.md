@@ -36,6 +36,7 @@ app/                 Streamlit demo                           (Abdelrahman)
 data/                datasets (not committed; see data/README.md)
 notebooks/           exploration and training notebooks
 scripts/             command-line scripts for data, training, evaluation
+tests/               pytest unit tests (run in CI on every push)
 ```
 
 ## Setup
@@ -48,6 +49,17 @@ python -m venv .venv
 pip install -r requirements.txt
 pip install -e .
 ```
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest                 # all tests
+pytest -m "not slow"   # fast tests only (what CI runs)
+```
+
+Tests that need model downloads or torch are marked `@pytest.mark.slow`.
+GitHub Actions runs the fast tests on every push and pull request.
 
 ## Usage
 

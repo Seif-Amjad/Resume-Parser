@@ -19,3 +19,11 @@ dependencies = []
 
 [tool.setuptools.packages.find]
 include = ["resumind*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# -ra: print a short summary of skipped / failed tests at the end.
+addopts = "-ra"
+markers = [
+    "slow: needs heavy libraries or model downloads (torch, transformers); skipped in CI",
+]

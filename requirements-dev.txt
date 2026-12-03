@@ -1,0 +1,6 @@
+# ---------------------------------------------------------------
+# Development and testing tools (light: no torch, no models).
+# CI installs only this file, so the test run stays fast.
+# Install with:  pip install -r requirements-dev.txt
+# ---------------------------------------------------------------
+pytest>=8.0
