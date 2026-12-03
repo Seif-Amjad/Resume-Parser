@@ -5,14 +5,14 @@ Owner: saif.
 Flow for each resume:
     1. parse      -> ParsedResume        (resumind.parsing, Ahmed)
     2. classify   -> CategoryPrediction  (resumind.classification, Abdelrahman)
-    3. mask       -> hide personal details before scoring        (later step)
-    4. score      -> how well the resume matches the job description
+    3. mask       -> hide personal details before scoring        (resumind.masking)
+    4. score      -> how well the masked resume matches the job description
     5. rank       -> sort by score, best first, and keep the top-K shortlist
 
 **The scorer is currently a STUB.** It measures plain word overlap between
-the job description and the resume (a lexical baseline). Later steps replace
-it with Sentence-BERT similarity, the fine-tuned cross-encoder, skill overlap
-and experience match, after bias masking. The signature of ``screen`` and the
+the job description and the masked resume (a lexical baseline). Later steps
+replace it with Sentence-BERT similarity, the fine-tuned cross-encoder, skill
+overlap and experience match. The signature of ``screen`` and the
 ``ScreeningResult`` it returns will not change, so the demo app can be built
 against it now.
 """
@@ -25,6 +25,7 @@ from collections.abc import Iterable
 from typing import BinaryIO, Union
 
 from resumind.classification.api import classify
+from resumind.masking import mask_resume
 from resumind.parsing.api import parse, parse_text
 from resumind.schema import CandidateResult, ParsedResume, ScreeningResult
 
@@ -108,7 +109,9 @@ def screen(
     scored: list[tuple[float, ParsedResume]] = []
     for resume in resumes:
         parsed = _to_parsed(resume)
-        scored.append((_lexical_score(job_description, parsed.raw_text), parsed))
+        # Score the masked text, so names, gender, age etc. cannot affect the ranking.
+        masked_text = mask_resume(parsed)
+        scored.append((_lexical_score(job_description, masked_text), parsed))
 
     # Best score first; resume_id breaks ties so the order is deterministic.
     scored.sort(key=lambda item: (-item[0], item[1].resume_id))

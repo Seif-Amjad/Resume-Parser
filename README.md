@@ -33,6 +33,7 @@ resumind/            Python package
   classification/    job category classifier                  (Abdelrahman)
   ranking/           SBERT, cross-encoder, scoring, metrics   (saif)
   schema.py          shared data records passed between modules
+  masking.py         bias masking of personal details before scoring (saif)
   pipeline.py        screen(job_description, resumes) entry point (saif)
 app/                 Streamlit demo                           (Abdelrahman)
 docs/                interface contract and other documentation
