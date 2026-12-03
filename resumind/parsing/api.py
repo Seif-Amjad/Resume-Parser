@@ -1,9 +1,12 @@
 """Public parsing interface.
 
-Owner: Ahmed. **This file is currently a STUB written by saif** so the rest
-of the pipeline can run before the real parser exists. Ahmed replaces the
-bodies of ``parse`` and ``parse_text`` with the real extraction + NER code;
-the function names, arguments and return type must stay the same.
+Owner: Ahmed.
+
+``parse(file)`` extracts text from a PDF, DOCX or TXT file and hands it to
+``parse_text``. ``parse_text`` cleans the text, splits it into sections and
+finds contact details; the NER and rule layers are wired in during the next
+phases. The function names, arguments and return type are frozen by
+``docs/INTERFACES.md``.
 """
 
 from __future__ import annotations
@@ -14,6 +17,8 @@ import re
 from pathlib import Path
 from typing import BinaryIO
 
+from resumind.parsing.cleaner import clean_text, split_sections
+from resumind.parsing.extractor import extract_text, source_name
 from resumind.schema import Entity, ParsedResume
 
 # Simple email pattern, good enough for the stub. The real rule layer lives
@@ -29,19 +34,28 @@ def _text_id(text: str) -> str:
 def parse_text(text: str, resume_id: str | None = None) -> ParsedResume:
     """Parse a resume that is already plain text.
 
-    STUB: fills ``raw_text`` and finds the email address with a regex.
-    All other fields stay empty until Ahmed's parser replaces this.
+    The text is normalised with :func:`clean_text` and divided into sections
+    with :func:`split_sections`. Email addresses are found with a regex for
+    now; the remaining fields are filled by the rule and NER layers in later
+    phases.
+
+    ``raw_text`` is the cleaned text, so every entity offset indexes into it.
     """
+    cleaned = clean_text(text)
+    sections = split_sections(cleaned)
+
     entities = [
         Entity(text=m.group(), label="EMAIL", start=m.start(), end=m.end(), source="regex")
-        for m in _EMAIL_RE.finditer(text)
+        for m in _EMAIL_RE.finditer(cleaned)
     ]
+
     return ParsedResume(
-        resume_id=resume_id or _text_id(text),
-        raw_text=text,
+        resume_id=resume_id or _text_id(cleaned),
+        raw_text=cleaned,
+        sections=sections,
         email=entities[0].text if entities else None,
         entities=entities,
-        is_stub=True,
+        is_stub=False,
     )
 
 
@@ -51,28 +65,12 @@ def parse(file: str | os.PathLike | BinaryIO) -> ParsedResume:
     ``file`` is either a path, or an open binary file object with a ``.name``
     attribute (for example Streamlit's ``UploadedFile``).
 
-    STUB: only ``.txt`` files are supported. PDF and DOCX raise
-    ``NotImplementedError`` until Ahmed's text extraction lands.
+    The returned ``resume_id`` is the file name without its extension and
+    ``source_file`` keeps the original file name.
     """
-    if isinstance(file, (str, os.PathLike)):
-        path = Path(file)
-        name = path.name
-        suffix = path.suffix.lower()
-        if suffix == ".txt":
-            data = path.read_bytes()
-    else:
-        name = Path(getattr(file, "name", "resume.txt")).name
-        suffix = Path(name).suffix.lower()
-        if suffix == ".txt":
-            data = file.read()
+    name = source_name(file)
+    text = extract_text(file)
 
-    if suffix != ".txt":
-        raise NotImplementedError(
-            f"Stub parser cannot read {suffix or 'this'} files ({name}); "
-            "Ahmed's real parser will handle PDF and DOCX."
-        )
-
-    text = data.decode("utf-8", errors="replace")
     parsed = parse_text(text, resume_id=Path(name).stem)
     parsed.source_file = name
     return parsed
