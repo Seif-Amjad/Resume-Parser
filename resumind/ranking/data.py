@@ -11,6 +11,8 @@ import numpy as np
 from sklearn.model_selection import StratifiedGroupKFold
 
 HF_DATASET_ID = "cnamuangtoun/resume-job-description-fit"
+# Fixed dataset version ("Upload 2 files", 25 Jul 2024), so saved row indices always point to the same rows.
+DATASET_REVISION = "08978e21714984bb417547d2c0f9b477f5298163"
 DEFAULT_SEED = 42
 LABEL_TO_ID = {"No Fit": 0, "Potential Fit": 1, "Good Fit": 2}
 
@@ -37,7 +39,7 @@ def load_fit_dataset(cache_dir="data/raw"):
     # Imported here so that `import resumind` (and CI) does not need the datasets library.
     from datasets import load_dataset
 
-    raw = load_dataset(HF_DATASET_ID, cache_dir=str(cache_dir))
+    raw = load_dataset(HF_DATASET_ID, revision=DATASET_REVISION, cache_dir=str(cache_dir))
     train = prepare_frame(raw["train"].to_pandas())
     test = prepare_frame(raw["test"].to_pandas())
     return train, test
@@ -77,6 +79,7 @@ def save_validation_indices(validation, split_file):
     """Save which rows of the original train split went to validation."""
     info = {
         "dataset": HF_DATASET_ID,
+        "revision": DATASET_REVISION,
         "source_split": "train",
         "seed": DEFAULT_SEED,
         "method": "StratifiedGroupKFold, 10 folds, first fold (stratified by label, grouped by job description)",

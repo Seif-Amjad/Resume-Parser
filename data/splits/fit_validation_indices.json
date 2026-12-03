@@ -1,5 +1,6 @@
 {
   "dataset": "cnamuangtoun/resume-job-description-fit",
+  "revision": "08978e21714984bb417547d2c0f9b477f5298163",
   "source_split": "train",
   "seed": 42,
   "method": "StratifiedGroupKFold, 10 folds, first fold (stratified by label, grouped by job description)",

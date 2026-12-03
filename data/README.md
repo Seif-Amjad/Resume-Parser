@@ -20,7 +20,9 @@ data/
 
 Hugging Face id: `cnamuangtoun/resume-job-description-fit` (train 6,241 /
 test 1,759 pairs; labels No Fit, Potential Fit, Good Fit; no license is
-stated on the dataset page). Prepare it with:
+stated on the dataset page). It is pinned to revision
+`08978e21714984bb417547d2c0f9b477f5298163` (25 Jul 2024), so the saved row
+indices below always point to the same rows. Prepare it with:
 
 ```
 python scripts/prepare_fit_data.py
