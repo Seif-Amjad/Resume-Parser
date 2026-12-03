@@ -1,0 +1,197 @@
+"""Bias masking: hide personal details in a resume before it is scored.
+
+Two layers:
+1. values the parser found (name, email, phone, location, links, entities);
+2. regex rules that work even when the parser missed something.
+
+Every resume gets the same placeholder tokens ([NAME], [EMAIL], ...), so
+they cannot make one candidate look different from another.
+"""
+
+import re
+
+# Entity labels we hide, and the placeholder each one becomes.
+ENTITY_PLACEHOLDERS = {
+    "NAME": "[NAME]",
+    "EMAIL": "[EMAIL]",
+    "PHONE": "[PHONE]",
+    "LOCATION": "[LOCATION]",
+}
+
+# "Label: value" fields that say who someone is, not what they can do.
+PERSONAL_FIELDS = {
+    "gender": "[GENDER]",
+    "sex": "[GENDER]",
+    "date of birth": "[AGE]",
+    "birth date": "[AGE]",
+    "d.o.b.": "[AGE]",
+    "dob": "[AGE]",
+    "age": "[AGE]",
+    "marital status": "[MARITAL_STATUS]",
+    "military status": "[MILITARY_STATUS]",
+    "military service": "[MILITARY_STATUS]",
+    "nationality": "[NATIONALITY]",
+    "religion": "[RELIGION]",
+    "address": "[LOCATION]",
+}
+
+PRONOUNS = {
+    "he": "they",
+    "she": "they",
+    "him": "them",
+    "his": "their",
+    "her": "their",
+    "hers": "theirs",
+    "himself": "themselves",
+    "herself": "themselves",
+}
+
+URL_RE = re.compile(r"(?:https?://|www\.)\S+|\b(?:linkedin|github)\.com/\S+", re.IGNORECASE)
+EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+# Spaces only (not newlines), so a phone never swallows the next line.
+PHONE_CANDIDATE_RE = re.compile(r"\+?\(?\d[\d ().-]{7,}\d")
+YEARS_OLD_RE = re.compile(r"\b\d{1,2}\s*(?:years?|yrs?)\s*old\b", re.IGNORECASE)
+# Case-sensitive on purpose, so the verb "miss" is not removed.
+# The next word starts with a capital, or is a placeholder like [NAME].
+TITLE_RE = re.compile(r"\b(?:Mr|Mrs|Ms|Miss)\.?\s+(?=[A-Z\[])")
+# "He's" / "She’s" first (straight or curly apostrophe), then single pronouns.
+PRONOUN_RE = re.compile(
+    r"\b(?:he|she)['’]s\b|\b(?:he|she|him|his|her|hers|himself|herself)\b",
+    re.IGNORECASE,
+)
+YEAR_RANGE_RE = re.compile(r"\b(?:19|20)\d\d\s*[-–]\s*(?:19|20)\d\d\b")
+DATE_RE = re.compile(r"\b\d{1,2}[./]\d{1,2}[./]\d{2,4}\b")
+
+# A phone number has 9 to 15 digits (15 is the international maximum).
+MIN_PHONE_DIGITS = 9
+MAX_PHONE_DIGITS = 15
+
+
+def mask_resume(parsed):
+    """Return the resume text of a ParsedResume with personal details hidden."""
+    text = mask_entities(parsed.raw_text, parsed.entities)
+    # Regex rules before known values, so emails and URLs are replaced whole
+    # before name parts like "sara" could be replaced inside them.
+    text = mask_patterns(text)
+    text = mask_known_values(text, parsed)
+    text = neutralise_pronouns(text)
+    return text
+
+
+def mask_entities(text, entities):
+    """Replace NAME, EMAIL, PHONE and LOCATION entity spans with placeholders."""
+    spans = merge_spans(entities)
+    # Replace from the end backwards so earlier offsets stay valid.
+    for start, end, label in reversed(spans):
+        text = text[:start] + ENTITY_PLACEHOLDERS[label] + text[end:]
+    return text
+
+
+def merge_spans(entities):
+    """Return [start, end, label] spans of personal entities, sorted, with overlapping spans merged.
+
+    Merging means the outer or longer span always wins, so no part of a name or address leaks.
+    """
+    to_mask = []
+    for entity in entities:
+        if entity.label in ENTITY_PLACEHOLDERS:
+            to_mask.append(entity)
+    to_mask.sort(key=start_then_longest)
+
+    spans = []
+    for entity in to_mask:
+        if spans and entity.start < spans[-1][1]:
+            # Overlaps the previous span: grow that span instead of adding a new one.
+            spans[-1][1] = max(spans[-1][1], entity.end)
+        else:
+            spans.append([entity.start, entity.end, entity.label])
+    return spans
+
+
+def start_then_longest(entity):
+    """Sort key: by start, and the longest span first when two spans start together."""
+    return (entity.start, -entity.end)
+
+
+def mask_known_values(text, parsed):
+    """Replace every place where the parser's personal fields appear in the text."""
+    if parsed.name:
+        text = replace_whole_word(text, parsed.name, "[NAME]")
+        # Resumes often repeat just the first or last name. Match a single part only as
+        # written or in capitals, so names like "An" or "Will" leave "an" and "will" alone.
+        for part in parsed.name.split():
+            if len(part) >= 2:
+                text = replace_whole_word(text, part, "[NAME]", ignore_case=False)
+                text = replace_whole_word(text, part.upper(), "[NAME]", ignore_case=False)
+
+    replacements = []
+    if parsed.email:
+        replacements.append((parsed.email, "[EMAIL]"))
+    if parsed.phone:
+        replacements.append((parsed.phone, "[PHONE]"))
+    if parsed.location:
+        replacements.append((parsed.location, "[LOCATION]"))
+    for link in parsed.links:
+        replacements.append((link, "[URL]"))
+
+    for value, placeholder in replacements:
+        text = replace_whole_word(text, value, placeholder)
+    return text
+
+
+def replace_whole_word(text, value, placeholder, ignore_case=True):
+    """Replace value only where it is a whole word, so "Ali" leaves "Alice" alone."""
+    # Lookarounds instead of \b, because values like emails or "+20 ..." start or end with symbols.
+    pattern = r"(?<!\w)" + re.escape(value) + r"(?!\w)"
+    if ignore_case:
+        return re.sub(pattern, placeholder, text, flags=re.IGNORECASE)
+    return re.sub(pattern, placeholder, text)
+
+
+def mask_patterns(text):
+    """Hide URLs, emails, personal "Label: value" fields, phones, ages and titles with regex rules."""
+    text = URL_RE.sub("[URL]", text)
+    text = EMAIL_RE.sub("[EMAIL]", text)
+
+    for label, placeholder in PERSONAL_FIELDS.items():
+        # Keep the label as written, replace the value up to the end of the line or a | or ; separator.
+        # The value must be on the same line and not already a placeholder ("Email Address: [EMAIL]").
+        pattern = r"\b(" + re.escape(label) + r")[ \t]*:[ \t]*(?![ \t\[])[^|;\n]+"
+        text = re.sub(pattern, r"\1: " + placeholder, text, flags=re.IGNORECASE)
+
+    text = PHONE_CANDIDATE_RE.sub(replace_phone, text)
+    text = YEARS_OLD_RE.sub("[AGE]", text)
+    text = TITLE_RE.sub("", text)
+    return text
+
+
+def replace_phone(match):
+    """Mask a phone-like match only if it really looks like a phone number."""
+    candidate = match.group()
+    # Dates and year ranges can look like phones, e.g. "2018 - 2021 (3" or "01.05.2020".
+    if YEAR_RANGE_RE.search(candidate) or DATE_RE.search(candidate):
+        return candidate
+
+    digits = 0
+    for char in candidate:
+        if char.isdigit():
+            digits += 1
+    if MIN_PHONE_DIGITS <= digits <= MAX_PHONE_DIGITS:
+        return "[PHONE]"
+    return candidate
+
+
+def neutralise_pronouns(text):
+    """Turn gendered pronouns into neutral ones: she -> they, his/her -> their, ..."""
+    return PRONOUN_RE.sub(replace_pronoun, text)
+
+
+def replace_pronoun(match):
+    word = match.group()
+    if "'" in word or "’" in word:
+        neutral = "they're"
+    else:
+        neutral = PRONOUNS[word.lower()]
+    if word[0].isupper():
+        neutral = neutral.capitalize()
+    return neutral

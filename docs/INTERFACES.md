@@ -156,4 +156,4 @@ rows = [c.to_dict() for c in result.candidates]   # e.g. for a CSV export
 | `parse` | Extracts `.pdf`, `.docx` and `.txt` text, cleans it and splits sections. | Ahmed's rule, skills and NER layers |
 | `parse_text` | Cleans text, splits sections, runs the regex rules (email, phone, links, graduation years, years of experience) and the skills dictionary. NER fields stay empty and `is_stub=True`. | Ahmed's NER layer |
 | `classify` | Always `"Unknown"`, confidence 0. | Abdelrahman's classifier |
-| `screen` scorer | Share of job-description words found in the resume. | saif's masking, SBERT, cross-encoder, skill and experience scoring |
+| `screen` scorer | Share of job-description words found in the resume, after bias masking (`resumind/masking.py`) hides name, contact details, gender, age, address, marital/military status, nationality and religion. | saif's SBERT, cross-encoder, skill and experience scoring |
