@@ -29,7 +29,9 @@ python scripts/prepare_fit_data.py
 This downloads into `data/raw/`, writes `data/processed/fit/{train,validation,test}.parquet`
 and saves the validation row indices to
 [`data/splits/fit_validation_indices.json`](splits/fit_validation_indices.json).
-That small file **is committed**, so everyone uses exactly the same split.
+That small file **is committed**, so everyone uses exactly the same split:
+when it exists, the script loads it instead of recomputing. To make a new
+split, delete the file and run the script again.
 Validation is 10% of the original train split, made with
 `StratifiedGroupKFold` (seed 42): stratified by label and grouped by job
 description, so no job description is in both train and validation.

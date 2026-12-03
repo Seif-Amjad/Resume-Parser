@@ -7,6 +7,7 @@ download. The slow test downloads the real dataset.
 import pandas as pd
 import pytest
 
+from resumind.ranking import data as fit_data
 from resumind.ranking.data import (
     LABEL_TO_ID,
     group_stats,
@@ -128,6 +129,37 @@ def test_overlap_report_counts_shared_items():
     assert report["shared_job_descriptions"] == 1
     assert report["shared_resumes"] == 1
     assert report["shared_pairs"] == 1
+
+
+# --- saved split file (data/splits/fit_validation_indices.json) ----------------
+
+
+def test_split_file_is_created_when_missing(tmp_path):
+    df = make_toy_data()
+    split_file = tmp_path / "split.json"
+    _, val = fit_data.load_or_make_validation_split(df, split_file)
+    _, expected_val = make_validation_split(df)
+    assert split_file.exists()
+    assert list(val.index) == list(expected_val.index)
+
+
+def test_split_file_is_used_when_present(tmp_path):
+    """The saved indices win over recomputing, so everyone gets the same split."""
+    df = make_toy_data()
+    split_file = tmp_path / "split.json"
+    split_file.write_text('{"validation_indices": [0, 1, 2]}', encoding="utf-8")
+    train, val = fit_data.load_or_make_validation_split(df, split_file)
+    assert list(val.index) == [0, 1, 2]
+    assert len(train) == len(df) - 3
+
+
+def test_saved_split_loads_back_the_same(tmp_path):
+    df = make_toy_data()
+    split_file = tmp_path / "split.json"
+    first_train, first_val = fit_data.load_or_make_validation_split(df, split_file)
+    second_train, second_val = fit_data.load_or_make_validation_split(df, split_file)
+    assert list(first_val.index) == list(second_val.index)
+    assert list(first_train.index) == list(second_train.index)
 
 
 # --- real dataset (downloads; skipped in CI) -----------------------------------

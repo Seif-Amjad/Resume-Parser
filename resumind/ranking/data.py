@@ -4,6 +4,9 @@ Dataset: cnamuangtoun/resume-job-description-fit on Hugging Face
 (train 6,241 pairs, test 1,759 pairs, no validation split).
 """
 
+import json
+from pathlib import Path
+
 import numpy as np
 from sklearn.model_selection import StratifiedGroupKFold
 
@@ -52,6 +55,36 @@ def make_validation_split(train, seed=DEFAULT_SEED, n_folds=10):
     # We only need the first fold: its test part becomes our validation set.
     train_idx, val_idx = next(folds)
     return train.iloc[train_idx], train.iloc[val_idx]
+
+
+def load_or_make_validation_split(train, split_file):
+    """Return (train, validation) using the saved indices in split_file, so everyone gets the same split.
+
+    If split_file does not exist yet, make the split and save it. To make a new split, delete the file.
+    """
+    split_file = Path(split_file)
+    if split_file.exists():
+        info = json.loads(split_file.read_text(encoding="utf-8"))
+        indices = info["validation_indices"]
+        return train.drop(index=indices), train.loc[indices]
+
+    new_train, validation = make_validation_split(train)
+    save_validation_indices(validation, split_file)
+    return new_train, validation
+
+
+def save_validation_indices(validation, split_file):
+    """Save which rows of the original train split went to validation."""
+    info = {
+        "dataset": HF_DATASET_ID,
+        "source_split": "train",
+        "seed": DEFAULT_SEED,
+        "method": "StratifiedGroupKFold, 10 folds, first fold (stratified by label, grouped by job description)",
+        "validation_indices": sorted(validation.index.tolist()),
+    }
+    split_file = Path(split_file)
+    split_file.parent.mkdir(parents=True, exist_ok=True)
+    split_file.write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
 
 
 def group_stats(df):

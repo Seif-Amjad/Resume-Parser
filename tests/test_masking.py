@@ -182,3 +182,69 @@ def test_swapped_resumes_get_the_same_score():
     job = "Machine learning engineer with Python and SQL"
     result = resumind.screen(job, [ahmed, sara])
     assert result.candidates[0].score == result.candidates[1].score
+
+
+# --- cases from Ahmed's review of PR #2 ----------------------------------------
+
+
+def test_nested_entity_spans_mask_the_outer_span():
+    text = "12 Tahrir St, Cairo"
+    entities = [
+        Entity(text="12 Tahrir St, Cairo", label="LOCATION", start=0, end=19),
+        Entity(text="Cairo", label="LOCATION", start=14, end=19),
+    ]
+    assert mask_entities(text, entities) == "[LOCATION]"
+
+
+def test_same_start_entity_spans_mask_the_longer_span():
+    text = "Ahmed Hassan"
+    entities = [
+        Entity(text="Ahmed", label="NAME", start=0, end=5),
+        Entity(text="Ahmed Hassan", label="NAME", start=0, end=12),
+    ]
+    assert mask_entities(text, entities) == "[NAME]"
+
+
+def test_partly_overlapping_entity_spans_leak_nothing():
+    text = "Ahmed Hassan Ali"
+    entities = [
+        Entity(text="Ahmed Hassan", label="NAME", start=0, end=12),
+        Entity(text="Hassan Ali", label="NAME", start=6, end=16),
+    ]
+    assert mask_entities(text, entities) == "[NAME]"
+
+
+def test_short_name_parts_do_not_mask_common_words():
+    resume = make_resume("An Nguyen built an API", name="An Nguyen")
+    assert mask_resume(resume) == "[NAME] built an API"
+    resume = make_resume("Do Minh can do it", name="Do Minh")
+    assert mask_resume(resume) == "[NAME] can do it"
+
+
+def test_longer_name_parts_do_not_mask_common_words():
+    resume = make_resume("Will Smith will join. Will leads the team.", name="Will Smith")
+    assert mask_resume(resume) == "[NAME] will join. [NAME] leads the team."
+
+
+def test_name_parts_in_capitals_are_masked():
+    resume = make_resume("NGUYEN led the project", name="An Nguyen")
+    assert mask_resume(resume) == "[NAME] led the project"
+
+
+def test_year_range_with_duration_is_not_a_phone():
+    text = "Data Analyst, 2018 - 2021 (3 years)"
+    assert mask_patterns(text) == text
+
+
+def test_date_range_with_dots_is_not_a_phone():
+    text = "Intern, 01.05.2020 - 01.06.2023"
+    assert mask_patterns(text) == text
+
+
+def test_email_address_label_stays_an_email():
+    assert mask_patterns("Email Address: ali@mail.com") == "Email Address: [EMAIL]"
+
+
+def test_contracted_pronouns_become_neutral():
+    text = "He's a lead. She’s great."
+    assert neutralise_pronouns(text) == "They're a lead. They're great."
