@@ -156,4 +156,4 @@ rows = [c.to_dict() for c in result.candidates]   # e.g. for a CSV export
 | `parse` | Reads `.txt` only; PDF/DOCX raise `NotImplementedError`. | Ahmed's extraction + NER |
 | `parse_text` | Fills `raw_text` and finds emails with a regex. | Ahmed's extraction + NER |
 | `classify` | Always `"Unknown"`, confidence 0. | Abdelrahman's classifier |
-| `screen` scorer | Share of job-description words found in the resume. | saif's masking, SBERT, cross-encoder, skill and experience scoring |
+| `screen` scorer | Share of job-description words found in the resume, after bias masking (`resumind/masking.py`) hides name, contact details, gender, age, address, marital/military status, nationality and religion. | saif's masking, SBERT, cross-encoder, skill and experience scoring |
