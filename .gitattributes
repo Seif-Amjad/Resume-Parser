@@ -1,0 +1,9 @@
+# Normalise line endings so Windows and Linux (CI) checkouts match.
+* text=auto
+
+# Notebooks are JSON text: always store with Linux line endings.
+*.ipynb text eol=lf
+
+# Sample resume files are binary: never touch their line endings.
+*.pdf binary
+*.docx binary

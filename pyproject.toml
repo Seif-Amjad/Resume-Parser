@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "resumind"
+version = "0.1.0"
+description = "ResuMind: an ATS-style resume parsing, classification and ranking system (NLP course project #24)."
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [
+    { name = "saif" },
+    { name = "Ahmed" },
+    { name = "Abdelrahman" },
+]
+# Runtime libraries are listed in requirements.txt (one place for the
+# whole team). Install them with `pip install -r requirements.txt`.
+dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["resumind*"]

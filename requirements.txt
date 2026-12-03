@@ -1,0 +1,26 @@
+# ---------------------------------------------------------------
+# ResuMind runtime requirements (Python 3.12)
+# Minimum versions only for now; exact versions are pinned at
+# code freeze (2 Jan 2027) so results are reproducible.
+# Install with:  pip install -r requirements.txt
+# ---------------------------------------------------------------
+
+# --- Core data and classical ML (everyone) ---
+numpy>=1.26
+pandas>=2.1
+scikit-learn>=1.4
+
+# --- Neural models: BERT-family, Sentence-BERT, cross-encoder (everyone) ---
+torch>=2.2
+transformers>=4.40
+sentence-transformers>=3.0
+datasets>=2.19
+
+# --- Extraction and NER (Ahmed) ---
+pdfplumber>=0.11
+python-docx>=1.1
+spacy>=3.7
+seqeval>=1.2.2
+
+# --- Demo app (Abdelrahman) ---
+streamlit>=1.35

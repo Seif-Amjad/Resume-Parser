@@ -1,0 +1,43 @@
+# ---------------------------------------------------------------
+# ResuMind .gitignore
+# Keeps caches, local environments, secrets, datasets and model
+# checkpoints out of the repository.
+# ---------------------------------------------------------------
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Test and coverage output
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets (API tokens for Kaggle / Hugging Face, etc.)
+.env
+kaggle.json
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Data: too large for git, and dataset licences may forbid
+# redistribution. See data/README.md for how to download.
+data/raw/
+data/processed/
+
+# Trained model checkpoints (store on Google Drive / HF Hub instead)
+models/
