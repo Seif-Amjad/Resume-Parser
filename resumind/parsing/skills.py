@@ -18,20 +18,13 @@ from resumind.schema import Entity
 _VOCAB = json.loads(Path(__file__).with_name("skills_vocab.json").read_text(encoding="utf-8"))
 
 # spaCy splits these into punctuation tokens, so they are matched by regex.
+_CANONICAL = {term: term for term in _VOCAB["skills"]}
+_CANONICAL.update(_VOCAB["aliases"])
+_CASE_SENSITIVE = {term.lower() for term in _VOCAB["case_sensitive"]}
 _REGEX_SKILLS = frozenset(
-    {
-        "c++",
-        "c#",
-        ".net",
-        "asp.net",
-        "node.js",
-        "f#",
-        "ci/cd",
-        "vue.js",
-        "next.js",
-        "scikit-learn",
-        "full-stack",
-    }
+    term
+    for term in _CANONICAL
+    if any(char in term for char in "+#./&") and term not in _CASE_SENSITIVE
 )
 _REGEX_RE = re.compile(
     r"(?<![A-Za-z0-9+#.])("
@@ -39,10 +32,6 @@ _REGEX_RE = re.compile(
     + r")(?![A-Za-z0-9+#])(?!\.[A-Za-z0-9])",
     re.IGNORECASE,
 )
-
-_CANONICAL = {term: term for term in _VOCAB["skills"]}
-_CANONICAL.update(_VOCAB["aliases"])
-_CASE_SENSITIVE = {term.lower() for term in _VOCAB["case_sensitive"]}
 
 # Normal terms match in any case; short/ambiguous ones only in exact form.
 _LOWER_TERMS = {

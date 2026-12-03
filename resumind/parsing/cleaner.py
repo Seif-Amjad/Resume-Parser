@@ -142,8 +142,8 @@ def clean_text(text: str) -> str:
     return text.strip()
 
 
-def _parse_heading(line: str) -> tuple[str, str] | None:
-    """Return the section key and any text after an inline heading separator."""
+def parse_heading(line: str) -> tuple[str, str] | None:
+    """Return ``(section_key, inline_content)`` for a heading line, else None."""
     line = line.strip().lstrip("#").strip()
     if not line:
         return None
@@ -167,7 +167,7 @@ def split_sections(text: str) -> dict[str, str]:
     current = "other"
 
     for line in text.splitlines():
-        heading = _parse_heading(line)
+        heading = parse_heading(line)
         if heading:
             key, inline = heading
             if inline:

@@ -71,6 +71,11 @@ def test_extract_phones_ignore_date_ranges_and_plain_years():
     assert extract_phones(text) == []
 
 
+def test_extract_phones_ignore_dotted_dates_and_unbalanced_parens():
+    assert extract_phones("01.05.2020 - 01.06.2023") == []
+    assert extract_phones("2018 - 2021 (10 years)") == []
+
+
 def test_extract_links_strips_punctuation_deduplicates_and_ignores_email_domains():
     text = (
         "ali@mail.com, see https://github.com/ali/repo). "
@@ -106,11 +111,48 @@ def test_extract_graduation_years_from_education_and_degree_cues():
 
     years, entities = extract_graduation_years(text)
 
-    assert years == [2018, 2019, 2022, 2026]
-    assert [entity.text for entity in entities] == ["2018", "2022", "2026", "2019"]
+    assert years == [2019, 2022, 2026]
+    assert [entity.text for entity in entities] == ["2022", "2026", "2019"]
     for entity in entities:
         assert text[entity.start : entity.end] == entity.text
         assert entity.label == "GRADUATION_YEAR"
+
+
+def test_extract_graduation_years_tracks_education_lines():
+    text = (
+        "SUMMARY\n"
+        "B.Sc. Computer Science, Cairo University\n"
+        "Data engineer with five years of experience.\n"
+        "\n"
+        "EDUCATION\n"
+        "B.Sc. Computer Science, Cairo University\n"
+        "2018 - 2022\n"
+    )
+
+    years, entities = extract_graduation_years(text)
+
+    assert years == [2022]
+    assert [entity.text for entity in entities] == ["2022"]
+    assert text[entities[0].start : entities[0].end] == "2022"
+    assert entities[0].start > text.index("EDUCATION")
+
+
+def test_extract_graduation_years_keeps_only_the_end_of_a_range():
+    for text in (
+        "B.Sc. Computer Science (2018 - 2022)",
+        "B.Sc. Computer Science (2018–2022)",
+        "B.Sc. Computer Science (2018 to 2022)",
+    ):
+        years, entities = extract_graduation_years(text)
+        assert years == [2022]
+        assert [(text[e.start : e.end], e.text) for e in entities] == [("2022", "2022")]
+
+    assert extract_graduation_years("B.Sc. Computer Science (2023 - Present)")[0] == []
+
+
+def test_extract_graduation_years_ignores_cue_lookalikes():
+    assert extract_graduation_years("Exceeded expected revenue targets in 2022")[0] == []
+    assert extract_graduation_years("Led MasterCard migration in 2021")[0] == []
 
 
 def test_extract_graduation_years_dedupes_and_ignores_unrelated_dates():
@@ -165,6 +207,18 @@ def test_extract_skills_matches_punctuation_heavy_names():
     assert [entity.text for entity in entities] == ["C++", "C#", ".NET", "Node.js"]
 
 
+def test_extract_skills_matches_dotted_and_slashed_names():
+    skills, entities = extract_skills("React.js and PL/SQL")
+
+    assert skills == ["pl/sql", "react"]
+    assert [entity.text for entity in entities] == ["React.js", "PL/SQL"]
+
+
+def test_extract_skills_short_aliases_only_match_uppercase():
+    assert extract_skills("dl, tf, ar, ap")[0] == []
+    assert extract_skills("DL and TF")[0] == ["deep learning", "tensorflow"]
+
+
 def test_extract_skills_prefers_the_longest_span():
     skills, entities = extract_skills("JavaScript")
 
@@ -212,7 +266,7 @@ def test_parse_text_populates_rule_and_skill_fields():
         "sql",
         "tensorflow",
     ]
-    assert parsed.graduation_years == [2018, 2022]
+    assert parsed.graduation_years == [2022]
     assert parsed.years_experience == 5.0
 
 

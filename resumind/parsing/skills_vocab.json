@@ -254,8 +254,6 @@
     "amazon web services": "aws",
     "angular.js": "angular",
     "angularjs": "angular",
-    "ap": "accounts payable",
-    "ar": "accounts receivable",
     "asp net": "asp.net",
     "aspnet": "asp.net",
     "bi": "business intelligence",
@@ -354,6 +352,8 @@
     "CI",
     "CD",
     "PM",
-    "HR"
+    "HR",
+    "DL",
+    "TF"
   ]
 }
