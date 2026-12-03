@@ -26,7 +26,7 @@ def test_parse_text_returns_parsed_resume_with_email():
     assert isinstance(parsed, ParsedResume)
     assert parsed.raw_text == MATCHING
     assert parsed.email == "ali@mail.com"
-    email = parsed.entities[0]
+    email = next(e for e in parsed.entities if e.label == "EMAIL")
     assert MATCHING[email.start : email.end] == "ali@mail.com"
 
 

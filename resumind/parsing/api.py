@@ -1,25 +1,30 @@
 """Public parsing interface.
 
 Owner: Ahmed. ``parse`` extracts text from a PDF, DOCX or TXT file and
-``parse_text`` cleans it, splits sections and finds emails. The remaining
-fields are filled by the rule, skills and NER layers in later phases.
+``parse_text`` cleans it, splits sections, and runs the regex rules and the
+skills dictionary. The NER layer fills name, location, companies,
+designations, colleges and degrees in a later phase.
 """
 
 from __future__ import annotations
 
 import hashlib
 import os
-import re
 from pathlib import Path
 from typing import BinaryIO
 
 from resumind.parsing.cleaner import clean_text, split_sections
 from resumind.parsing.extractor import extract_text, source_name
-from resumind.schema import Entity, ParsedResume
-
-# Simple email pattern, good enough for the stub. The real rule layer lives
-# with Ahmed's regex module.
-_EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+from resumind.parsing.rules import (
+    extract_emails,
+    extract_graduation_years,
+    extract_links,
+    extract_phones,
+    extract_years_experience,
+    link_spans,
+)
+from resumind.parsing.skills import extract_skills
+from resumind.schema import ParsedResume
 
 
 def _text_id(text: str) -> str:
@@ -35,16 +40,31 @@ def parse_text(text: str, resume_id: str | None = None) -> ParsedResume:
     cleaned = clean_text(text)
     sections = split_sections(cleaned)
 
-    entities = [
-        Entity(text=m.group(), label="EMAIL", start=m.start(), end=m.end(), source="regex")
-        for m in _EMAIL_RE.finditer(cleaned)
-    ]
+    emails = extract_emails(cleaned)
+    phones = extract_phones(cleaned)
+    links = extract_links(cleaned)
+    graduation_years, year_entities = extract_graduation_years(cleaned)
+    years_experience, experience_entities = extract_years_experience(cleaned)
+
+    # Skills inside an email address or URL are not skills.
+    excluded = [(entity.start, entity.end) for entity in emails] + link_spans(cleaned)
+    skills, skill_entities = extract_skills(cleaned, excluded_spans=excluded)
+
+    entities = sorted(
+        emails + phones + year_entities + experience_entities + skill_entities,
+        key=lambda entity: (entity.start, entity.end, entity.label),
+    )
 
     return ParsedResume(
         resume_id=resume_id or _text_id(cleaned),
         raw_text=cleaned,
         sections=sections,
-        email=entities[0].text if entities else None,
+        email=emails[0].text if emails else None,
+        phone=phones[0].text if phones else None,
+        links=links,
+        skills=skills,
+        graduation_years=graduation_years,
+        years_experience=years_experience,
         entities=entities,
         is_stub=True,
     )
