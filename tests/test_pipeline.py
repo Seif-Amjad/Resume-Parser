@@ -50,18 +50,10 @@ def test_parse_reads_uploaded_file_object():
     assert parse(upload).resume_id == "upload"
 
 
-def test_parse_stub_rejects_pdf(tmp_path):
+def test_parse_rejects_corrupt_pdf(tmp_path):
     path = tmp_path / "cv.pdf"
     path.write_bytes(b"%PDF-1.4")
-    # With pdfplumber installed the corrupt file is rejected by the PDF
-    # reader; in the minimal CI environment the lazy import fails instead.
-    try:
-        import pdfplumber  # noqa: F401
-    except ImportError:
-        expected_error = ImportError
-    else:
-        expected_error = ValueError
-    with pytest.raises(expected_error):
+    with pytest.raises(ValueError):
         parse(path)
 
 

@@ -1,13 +1,6 @@
-"""Non-destructive text cleaning and rule-based resume section splitting.
+"""Text cleaning and rule-based resume section splitting.
 
 Owner: Ahmed.
-
-``clean_text`` normalises line endings and whitespace without changing text
-that is already clean, so entity offsets computed later stay valid.
-
-``split_sections`` looks for section headings on their own line (for example
-``EXPERIENCE`` or ``Technical Skills:``) and groups the lines beneath them.
-It only ever returns the section keys agreed in ``docs/INTERFACES.md``.
 """
 
 from __future__ import annotations
@@ -19,15 +12,20 @@ SECTION_KEYS: frozenset[str] = frozenset(
     {"summary", "education", "experience", "skills", "projects", "other"}
 )
 
-# Only join letters: "2020-\n2021" is a date range, not a split word.
-_HYPHEN_BREAK_RE = re.compile(r"(?<=[A-Za-z])-\n(?=[A-Za-z])")
+# Prefixes that normally form a compound word, so their hyphen is kept when a
+# PDF or DOCX line wraps after it.
+_COMPOUND_PREFIXES = frozenset(
+    "full front back cross real open multi self end high low well cloud data "
+    "object scikit non pre post sub micro co".split()
+)
+
+_HYPHEN_BREAK_RE = re.compile(r"([A-Za-z]+)-\n(?=[A-Za-z])")
 _EXTRA_BLANK_LINES_RE = re.compile(r"\n{3,}")
 _HORIZONTAL_SPACE_RE = re.compile(r"[^\S\n]{2,}")
 _NON_ALNUM_RE = re.compile(r"[^a-z0-9]+")
+_HEADING_SEPARATORS = (":", "—", "–", "-")
 
-#: Heading spellings that map to each section. They are normalised with
-#: ``_normalise_heading`` below, so capitalisation, punctuation and ``&`` do
-#: not matter.
+#: Heading spellings that map to each section.
 _RAW_HEADINGS: dict[str, tuple[str, ...]] = {
     "summary": (
         "summary",
@@ -112,91 +110,69 @@ _RAW_HEADINGS: dict[str, tuple[str, ...]] = {
 
 
 def _normalise_heading(line: str) -> str:
-    """Lowercase a heading and reduce it to plain words for matching."""
-    text = line.casefold()
-    text = text.replace("&", " and ").replace("/", " and ")
+    """Lowercase a heading and reduce it to plain words."""
+    text = line.casefold().replace("&", " and ").replace("/", " and ")
     text = _NON_ALNUM_RE.sub(" ", text)
     return re.sub(r"\s+", " ", text).strip()
 
 
-_HEADINGS: dict[str, frozenset[str]] = {
-    key: frozenset(_normalise_heading(alias) for alias in aliases)
+_HEADING_KEYS: dict[str, str] = {
+    _normalise_heading(alias): key
     for key, aliases in _RAW_HEADINGS.items()
+    for alias in aliases
 }
 
 
+def _join_hyphenated(match: re.Match[str]) -> str:
+    word = match.group(1)
+    return f"{word}-" if word.lower() in _COMPOUND_PREFIXES else word
+
+
 def clean_text(text: str) -> str:
-    """Normalise line endings, whitespace and PDF line-break artefacts.
+    """Normalise line endings, whitespace and hyphenated line breaks.
 
-    The function is idempotent and leaves text that is already clean
-    unchanged, which is what lets ``parse_text`` use the cleaned string as
-    ``raw_text`` while entity offsets keep pointing at the same characters.
-
-    Transformations, in order:
-
-    * ``\\r\\n`` and ``\\r`` become ``\\n``;
-    * NUL (``\\x00``) and non-breaking spaces (``\\u00a0``) become spaces;
-    * whitespace at the end of each line is removed;
-    * a hyphen at the end of a line is joined to the next word
-      (``"soft-\\nware"`` becomes ``"software"``);
-    * three or more newlines collapse to one blank line;
-    * two or more horizontal spaces collapse to one;
-    * leading and trailing whitespace is stripped.
+    Already-clean text is returned unchanged, so entity offsets stay valid.
     """
-    if not isinstance(text, str):
-        raise TypeError(f"text must be a str, got {type(text).__name__}")
-
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     text = text.replace("\x00", " ").replace("\u00a0", " ")
-
-    # Strip line ends before joining hyphenated words so "word-   \nnext"
-    # also becomes "wordnext".
     text = "\n".join(line.rstrip() for line in text.split("\n"))
-    text = _HYPHEN_BREAK_RE.sub("", text)
+    text = _HYPHEN_BREAK_RE.sub(_join_hyphenated, text)
     text = _EXTRA_BLANK_LINES_RE.sub("\n\n", text)
     text = _HORIZONTAL_SPACE_RE.sub(" ", text)
     return text.strip()
 
 
-def _heading_key(line: str) -> str | None:
-    """Return the section key if ``line`` is a recognised heading."""
-    stripped = line.strip()
-    if not stripped:
+def _parse_heading(line: str) -> tuple[str, str] | None:
+    """Return the section key and any text after an inline heading separator."""
+    line = line.strip().lstrip("#").strip()
+    if not line:
         return None
 
-    # Accept Markdown-style headings ("## Experience").
-    stripped = stripped.lstrip("#").strip()
-    normalised = _normalise_heading(stripped)
+    for separator in _HEADING_SEPARATORS:
+        prefix, found, rest = line.partition(separator)
+        if found:
+            key = _HEADING_KEYS.get(_normalise_heading(prefix))
+            if key:
+                return key, rest.strip()
 
-    for key, aliases in _HEADINGS.items():
-        if normalised in aliases:
-            return key
-    return None
+    # Known limitation: headings glued to their content without a separator,
+    # such as "SkillsAnalytical reasoning...", are not detected.
+    key = _HEADING_KEYS.get(_normalise_heading(line))
+    return (key, "") if key else None
 
 
 def split_sections(text: str) -> dict[str, str]:
-    """Split resume text into sections using line-level heading heuristics.
-
-    Headings are matched case-insensitively against common English names
-    (``SUMMARY``, ``Work Experience``, ``Technical Skills:`` ...). Only
-    whole lines count, so the word "experience" inside a sentence does not
-    start a new section.
-
-    Text before the first recognised heading is returned under ``"other"``.
-    Sections whose body is empty are omitted, and the returned keys are
-    always a subset of :data:`SECTION_KEYS`.
-    """
-    if not isinstance(text, str):
-        raise TypeError(f"text must be a str, got {type(text).__name__}")
-
+    """Split resume text into sections using line-level heading heuristics."""
     grouped: dict[str, list[str]] = {}
     current = "other"
 
     for line in text.splitlines():
-        key = _heading_key(line)
-        if key is not None:
-            current = key
+        heading = _parse_heading(line)
+        if heading:
+            current, inline = heading
             grouped.setdefault(current, [])
+            if inline:
+                grouped[current].append(inline)
             continue
         grouped.setdefault(current, []).append(line)
 
