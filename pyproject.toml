@@ -22,6 +22,7 @@ include = ["resumind*"]
 
 [tool.setuptools.package-data]
 "resumind.parsing" = ["skills_vocab.json"]
+"resumind.classification" = ["artifacts/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
