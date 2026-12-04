@@ -16,3 +16,6 @@ python-docx>=1.1
 
 # Skills dictionary matcher (spacy.blank("en"), no downloaded model).
 spacy>=3.7
+
+# Kaggle dataset download for the category classifier (public data, no token).
+kagglehub>=0.3
