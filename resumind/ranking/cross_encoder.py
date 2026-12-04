@@ -8,17 +8,26 @@ relevance) and replace its 1-output head with a new 3-label head.
 
 Resumes are masked first (personal details hidden), exactly as screen()
 does before scoring.
+
+Two ways to score a pair: truncated (the first 512 tokens of job + resume,
+as in training) or chunked (the job against each 150-word piece of the
+resume, probabilities averaged), so the whole resume is read.
 """
 
 import numpy as np
+import pandas as pd
 
 from resumind.masking import mask_resume
 from resumind.parsing.api import parse_text
+from resumind.ranking.semantic import split_into_chunks
 from resumind.schema import FIT_LABELS
 
 BASE_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+DEFAULT_MODEL_DIR = "models/cross_encoder"  # written by scripts/train_cross_encoder.py
 # The model reads at most 512 tokens for the job description and resume together.
 MAX_LENGTH = 512
+# For chunked scoring: about 225 tokens of resume, leaving the rest for the job description.
+RESUME_WORDS_PER_CHUNK = 150
 
 
 def mask_text(resume_text):
@@ -157,3 +166,60 @@ def probabilities_to_labels(probabilities):
     for row in probabilities:
         labels.append(FIT_LABELS[int(np.argmax(row))])
     return labels
+
+
+def expand_to_chunks(df, words_per_chunk=RESUME_WORDS_PER_CHUNK):
+    """One row per (job description, resume piece); row_id is the position of the pair in df."""
+    jobs = []
+    pieces = []
+    row_ids = []
+    for row_id, (job, resume) in enumerate(zip(df["job_description"], df["resume"])):
+        chunks = split_into_chunks(resume, words_per_chunk)
+        if not chunks:
+            # An empty resume still gets one score.
+            chunks = [""]
+        for chunk in chunks:
+            jobs.append(job)
+            pieces.append(chunk)
+            row_ids.append(row_id)
+    return pd.DataFrame({"job_description": jobs, "resume": pieces, "row_id": row_ids})
+
+
+def average_by_row(probabilities, row_ids, n_rows):
+    """Average the probabilities of each pair's pieces into one row per pair."""
+    totals = np.zeros((n_rows, probabilities.shape[1]))
+    counts = np.zeros(n_rows)
+    for row_probabilities, row_id in zip(probabilities, row_ids):
+        totals[row_id] += row_probabilities
+        counts[row_id] += 1
+    return totals / counts.reshape(-1, 1)
+
+
+def chunked_probabilities(model, tokenizer, df, words_per_chunk=RESUME_WORDS_PER_CHUNK):
+    """Like predict_probabilities, but reads the whole resume: score the job against each piece, then average."""
+    pieces = expand_to_chunks(df, words_per_chunk)
+    probabilities = predict_probabilities(model, tokenizer, pieces)
+    return average_by_row(probabilities, pieces["row_id"], len(df))
+
+
+def fit_probabilities(job_description, resume_texts, model, tokenizer, chunked=False):
+    """Fit-label probabilities for each resume, e.g. {"No Fit": 0.2, "Potential Fit": 0.5, "Good Fit": 0.3}.
+
+    resume_texts should already be masked, as screen() masks resumes before scoring.
+    """
+    df = pd.DataFrame({
+        "job_description": [job_description] * len(resume_texts),
+        "resume": list(resume_texts),
+    })
+    if chunked:
+        probabilities = chunked_probabilities(model, tokenizer, df)
+    else:
+        probabilities = predict_probabilities(model, tokenizer, df)
+
+    results = []
+    for row in probabilities:
+        result = {}
+        for label, probability in zip(FIT_LABELS, row):
+            result[label] = float(probability)
+        results.append(result)
+    return results

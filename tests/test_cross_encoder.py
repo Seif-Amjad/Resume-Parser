@@ -10,7 +10,10 @@ import pytest
 
 from resumind.ranking.cross_encoder import (
     MAX_LENGTH,
+    average_by_row,
     class_weights,
+    expand_to_chunks,
+    fit_probabilities,
     load_model,
     make_batches,
     mask_resumes,
@@ -92,6 +95,34 @@ def test_probabilities_to_labels_picks_the_largest():
 
 
 # ---------------------------------------------------------------------------
+# Chunked scoring
+# ---------------------------------------------------------------------------
+
+
+def test_expand_to_chunks_one_row_per_piece():
+    df = pd.DataFrame({
+        "job_description": ["Python job", "Chef job", "Any job"],
+        "resume": ["word " * 300, "short resume", ""],
+    })
+
+    pieces = expand_to_chunks(df, words_per_chunk=150)
+
+    assert list(pieces["row_id"]) == [0, 0, 1, 2]
+    assert list(pieces["job_description"]) == ["Python job", "Python job", "Chef job", "Any job"]
+    assert len(pieces["resume"].iloc[0].split()) == 150
+    # An empty resume still gets one (empty) piece, so it gets a score.
+    assert pieces["resume"].iloc[3] == ""
+
+
+def test_average_by_row_averages_each_pairs_pieces():
+    probabilities = np.array([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]])
+
+    averaged = average_by_row(probabilities, [0, 0, 1], n_rows=2)
+
+    assert averaged.tolist() == [[0.5, 0.5, 0.0], [0.0, 0.0, 1.0]]
+
+
+# ---------------------------------------------------------------------------
 # Real model and tokenizer
 # ---------------------------------------------------------------------------
 
@@ -109,6 +140,20 @@ def test_real_model_gives_three_probabilities_per_pair():
     assert model.config.id2label[2] == "Good Fit"
     assert probabilities.shape == (2, 3)
     assert probabilities.sum(axis=1) == pytest.approx([1.0, 1.0], abs=1e-5)
+
+
+@pytest.mark.slow
+def test_fit_probabilities_returns_a_dict_per_resume():
+    tokenizer, model = load_model()
+    resumes = ["Python, Django, PostgreSQL " * 100, "Italian kitchen, menu planning"]
+
+    for chunked in (False, True):
+        results = fit_probabilities("Python developer", resumes, model, tokenizer, chunked=chunked)
+
+        assert len(results) == 2
+        for result in results:
+            assert list(result) == ["No Fit", "Potential Fit", "Good Fit"]
+            assert sum(result.values()) == pytest.approx(1.0, abs=1e-5)
 
 
 @pytest.mark.slow

@@ -2,7 +2,7 @@
 
 import pytest
 
-from resumind.ranking.metrics import fit_metrics
+from resumind.ranking.metrics import bootstrap_macro_f1_difference, fit_metrics
 
 
 def test_fit_metrics_perfect_predictions():
@@ -39,3 +39,35 @@ def test_fit_metrics_always_guessing_one_label():
     assert metrics["f1_per_label"]["Potential Fit"] == 0.0
     assert metrics["f1_per_label"]["Good Fit"] == 0.0
     assert metrics["macro_f1"] == pytest.approx(0.2222, abs=1e-4)
+
+
+# 6 job descriptions, each with one No Fit, one Potential Fit and one Good Fit resume.
+BOOTSTRAP_TRUE = ["No Fit", "Potential Fit", "Good Fit"] * 6
+BOOTSTRAP_GROUPS = []
+for job in range(6):
+    BOOTSTRAP_GROUPS.extend([f"job {job}"] * 3)
+
+
+def test_bootstrap_identical_models_have_no_difference():
+    result = bootstrap_macro_f1_difference(
+        BOOTSTRAP_TRUE, BOOTSTRAP_TRUE, BOOTSTRAP_TRUE, BOOTSTRAP_GROUPS, n_rounds=50
+    )
+
+    assert result["mean_difference"] == 0.0
+    assert result["ci_low"] == 0.0
+    assert result["ci_high"] == 0.0
+    assert result["a_wins_share"] == 0.0
+    assert result["groups"] == 6
+
+
+def test_bootstrap_clearly_better_model_wins_every_round():
+    always_no_fit = ["No Fit"] * len(BOOTSTRAP_TRUE)
+
+    result = bootstrap_macro_f1_difference(
+        BOOTSTRAP_TRUE, BOOTSTRAP_TRUE, always_no_fit, BOOTSTRAP_GROUPS, n_rounds=50
+    )
+
+    # Perfect (macro-F1 1.0) minus always No Fit (F1 0.5 for No Fit only, so 1/6).
+    assert result["mean_difference"] == pytest.approx(5 / 6, abs=1e-4)
+    assert result["ci_low"] > 0
+    assert result["a_wins_share"] == 1.0

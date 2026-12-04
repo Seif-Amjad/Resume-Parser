@@ -15,3 +15,4 @@ top of each file, and the docstring at the top explains what the script does.
 | `prepare_fit_data.py` | Downloads the fit dataset, loads the saved validation split and writes `data/processed/fit/*.parquet`. |
 | `eval_bi_encoder.py` | Sentence-BERT baseline: tunes the fit-label cut-offs on train, reports validation metrics and saves `results/bi_encoder.json`. Run `prepare_fit_data.py` first. |
 | `train_cross_encoder.py` | Fine-tunes the ms-marco MiniLM cross-encoder (new 3-label head) on masked resumes, keeps the best epoch by validation macro-F1 in `models/cross_encoder/` (git-ignored) and saves `results/cross_encoder_training.json`. Run `prepare_fit_data.py` first. |
+| `eval_cross_encoder.py` | Compares the trained cross-encoder (truncated and chunked) with the mpnet baseline on validation, with a bootstrap over job descriptions, and saves `results/cross_encoder.json`. Run after `train_cross_encoder.py` and `eval_bi_encoder.py`. |
