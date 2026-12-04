@@ -307,7 +307,7 @@ def test_write_processed_writes_csv_files(tmp_path):
         assert list(pd.read_csv(path).columns) == ["id", "text", "label"]
 
 
-def test_dataset_summary_counts_duplicates():
+def test_dataset_summary_counts_removed_rows():
     raw = make_raw(rows_per_label=10)
     frame = prepare_frame(to_loaded(raw))
     train, validation, test = make_split(frame)
@@ -316,7 +316,7 @@ def test_dataset_summary_counts_duplicates():
 
     assert summary["rows_raw"] == 30
     assert summary["rows_clean"] == 30
-    assert summary["duplicates_removed"] == 0
+    assert summary["rows_removed"] == 0
     assert summary["split_sizes"] == {"train": 24, "validation": 3, "test": 3}
     assert summary["text_length"]["min"] > 0
 

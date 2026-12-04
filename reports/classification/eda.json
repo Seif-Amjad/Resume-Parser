@@ -2,7 +2,7 @@
   "dataset": "snehaanbhawal/resume-dataset",
   "rows_raw": 2484,
   "rows_clean": 2481,
-  "duplicates_removed": 3,
+  "rows_removed": 3,
   "split_sizes": {
     "train": 1984,
     "validation": 248,

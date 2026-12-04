@@ -52,7 +52,7 @@ def main() -> None:
     except ImportError as exc:
         raise RuntimeError(
             "kagglehub is required to download the dataset. "
-            "Run `pip install -r requirements-dev.txt` first."
+            "Run `pip install -r requirements.txt` first."
         ) from exc
 
     print(f"Downloading {DATASET_HANDLE} ...")

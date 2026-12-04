@@ -320,7 +320,7 @@ def dataset_summary(
         "dataset": DATASET_HANDLE,
         "rows_raw": int(raw_rows),
         "rows_clean": int(len(frame)),
-        "duplicates_removed": int(raw_rows - len(frame)),
+        "rows_removed": int(raw_rows - len(frame)),
         "split_sizes": {
             "train": int(len(train)),
             "validation": int(len(validation)),
