@@ -22,6 +22,28 @@ data/
 aliases compiled for Resumind. It is not copied from ESCO, O*NET or another
 external taxonomy.
 
+## Category dataset (Abdelrahman)
+
+Kaggle id: `snehaanbhawal/resume-dataset` (2,484 resumes, 24 categories,
+CC0). Download and prepare it with:
+
+```
+python scripts/download_category_data.py
+python scripts/prepare_category_data.py
+```
+
+The download is public, so no Kaggle token is needed. It lands in
+`data/raw/resume-dataset/Resume.csv` (gitignored). The prepare script cleans
+the text, removes duplicate resumes, makes a stratified 80/10/10 split with
+seed 42, writes `data/processed/category/{train,validation,test}.csv`
+(gitignored), and saves the committed split file
+[`splits/category_split.json`](splits/category_split.json). That file records
+the dataset SHA-256 and the row IDs in each split, so a different CSV cannot
+silently reuse the same split. It also writes label names to
+`resumind/classification/artifacts/label_names.json` and EDA statistics to
+`reports/classification/eda.json`. To make a new split, delete the split file
+and run the prepare script again.
+
 ## Fit dataset (saif)
 
 Hugging Face id: `cnamuangtoun/resume-job-description-fit` (train 6,241 /

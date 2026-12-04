@@ -10,6 +10,9 @@ numpy>=1.26
 pandas>=2.1
 scikit-learn>=1.4
 
+# --- Dataset download (public Kaggle data, no token) ---
+kagglehub>=0.3
+
 # --- Neural models: BERT-family, Sentence-BERT, cross-encoder (everyone) ---
 torch>=2.2
 transformers>=4.40
