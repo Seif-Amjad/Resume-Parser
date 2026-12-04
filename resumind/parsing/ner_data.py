@@ -3,8 +3,11 @@
 Dataset: "Entity Recognition in Resumes" (DataTurks), 220 exported resumes
 and 10 entity labels. Duplicate resumes are removed by whitespace-normalised
 text. DataTurks stores character spans with an inclusive ``end`` offset,
-while Python slices use an exclusive ``end``. Spans are trimmed, overlaps
-are resolved longest-first, and ``UNKNOWN`` labels are dropped.
+while Python slices use an exclusive ``end``. Spans are trimmed and
+``UNKNOWN`` labels are dropped. Overlaps are resolved longest-first, except
+that non-``SKILL`` entities win over overlapping ``SKILL`` spans, because
+DataTurks skill spans are often paragraph-long and Resumind also extracts
+skills with ``skills.py``.
 
 ``PHONE`` is not in this dataset: the parser finds phones with a regex.
 The 80/10/10 split is stratified by each resume's rarest entity label so
@@ -95,9 +98,10 @@ def clean_point(text, point):
 
 
 def span_priority(span):
-    """Sort key: longest first, then earlier start, then alphabetical label."""
+    """Sort key: non-SKILL first, then longest, earlier start, alphabetical label."""
+    skill_rank = 1 if span["label"] == "SKILL" else 0
     length = span["end"] - span["start"]
-    return (-length, span["start"], span["label"])
+    return (skill_rank, -length, span["start"], span["label"])
 
 
 def start_key(span):

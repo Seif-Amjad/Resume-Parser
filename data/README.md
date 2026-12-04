@@ -87,10 +87,13 @@ python scripts/prepare_ner_data.py
 The labels are Name, Email Address, Location, Designation, Companies worked
 at, College Name, Degree, Graduation Year, Skills and Years of Experience.
 The loader drops `UNKNOWN`, empty label lists and unmapped labels, and
-removes duplicate resumes. Overlapping spans keep the longest one, and
-`PHONE` is found by regex instead of this dataset. DataTurks marks the last
-character of a span, so the loader converts that inclusive `end` to Python's
-exclusive slice and unescapes HTML entities such as `&amp;`.
+removes duplicate resumes. Overlapping spans keep the longest one, except
+non-`SKILL` entities win over overlapping `SKILL` spans, since DataTurks
+skill spans are often paragraph-long and Resumind also extracts skills with
+`skills.py`. `PHONE` is found by regex instead of this dataset. DataTurks
+marks the last character of a span, so the loader converts that inclusive
+`end` to Python's exclusive slice and unescapes HTML entities such as
+`&amp;`.
 
 This writes `data/processed/ner/{train,val,test}.jsonl`, `labels.json` and
 `stats.json` (all git-ignored). Each JSONL line has `id`, `text`, `tokens`,

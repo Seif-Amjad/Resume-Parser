@@ -15,6 +15,7 @@ from resumind.parsing.ner_data import (
     file_sha256,
     load_dataturks,
     load_or_make_ner_splits,
+    resolve_overlaps,
     spans_to_bio,
     stratified_split,
     tokenize_with_spans,
@@ -170,6 +171,23 @@ def test_longest_span_wins_overlap(tmp_path):
     assert entities[0]["label"] == "DESIGNATION"
     assert stats["overlapping_spans_dropped"] == 1
     assert stats["overlapping_spans_dropped_by_label"] == {"SKILL": 1}
+
+
+def test_company_wins_over_a_longer_skill_span():
+    text = "Python, Java, SQL, Acme Corp"
+    skill = {"text": text, "start": 0, "end": len(text), "label": "SKILL"}
+    company_start = text.index("Acme Corp")
+    company = {
+        "text": "Acme Corp",
+        "start": company_start,
+        "end": company_start + len("Acme Corp"),
+        "label": "COMPANY",
+    }
+
+    kept, dropped = resolve_overlaps([skill, company])
+
+    assert kept == [company]
+    assert dropped == [(skill, company)]
 
 
 def test_overlapping_spans_are_counted_by_dropped_label(tmp_path):
