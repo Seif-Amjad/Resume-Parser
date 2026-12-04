@@ -1,15 +1,17 @@
 """Clean the DataTurks resume NER export and turn it into BIO-tagged records.
 
-Dataset: "Entity Recognition in Resumes" (DataTurks), 220 resumes and 10
-entity labels. DataTurks stores character spans with an inclusive ``end``
-offset, while Python slices use an exclusive ``end``. Spans are trimmed,
-overlaps are resolved longest-first, and ``UNKNOWN`` labels are dropped.
+Dataset: "Entity Recognition in Resumes" (DataTurks), 220 exported resumes
+and 10 entity labels. Duplicate resumes are removed by whitespace-normalised
+text. DataTurks stores character spans with an inclusive ``end`` offset,
+while Python slices use an exclusive ``end``. Spans are trimmed, overlaps
+are resolved longest-first, and ``UNKNOWN`` labels are dropped.
 
 ``PHONE`` is not in this dataset: the parser finds phones with a regex.
 The 80/10/10 split is stratified by each resume's rarest entity label so
 rare labels such as ``YEARS_EXPERIENCE`` appear in all three splits.
 """
 
+import hashlib
 import html
 import json
 import random
@@ -47,6 +49,23 @@ def make_bio_labels():
 
 
 BIO_LABELS = make_bio_labels()
+
+
+def file_sha256(path):
+    """Return the SHA-256 hex digest of a file."""
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as file:
+        while True:
+            chunk = file.read(1024 * 1024)
+            if not chunk:
+                break
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def whitespace_key(text):
+    """Collapse whitespace so duplicate resumes match even with different spacing."""
+    return " ".join(text.split())
 
 
 def map_label(raw_labels):
@@ -90,31 +109,41 @@ def overlaps(a, b):
 
 
 def resolve_overlaps(spans):
-    """Keep the highest-priority span from each overlapping group."""
+    """Keep the highest-priority span from each overlapping group.
+
+    Returns (kept, dropped). Each dropped item is (span, kept_span) so the
+    caller can report which label swallowed which.
+    """
     ordered = sorted(spans, key=span_priority)
     kept = []
+    dropped = []
     for span in ordered:
-        clash = False
+        clash = None
         for other in kept:
             if overlaps(span, other):
-                clash = True
+                clash = other
                 break
-        if not clash:
+        if clash is None:
             kept.append(span)
+        else:
+            dropped.append((span, clash))
     kept.sort(key=start_key)
-    return kept
+    return kept, dropped
 
 
 def load_dataturks(path):
     """Load a DataTurks JSONL export and return (records, stats)."""
     records = []
+    seen_texts = set()
     stats = {
         "documents": 0,
         "annotation_points": 0,
         "entities": 0,
+        "duplicate_documents_dropped": 0,
         "unknown_spans_dropped": 0,
         "empty_spans_dropped": 0,
         "overlapping_spans_dropped": 0,
+        "overlapping_spans_dropped_by_label": {},
     }
 
     with open(path, encoding="utf-8") as file:
@@ -124,6 +153,12 @@ def load_dataturks(path):
             raw = json.loads(line)
             # The export's offsets count "&amp;" as one character, so unescape first.
             text = html.unescape(raw["content"])
+
+            key = whitespace_key(text)
+            if key in seen_texts:
+                stats["duplicate_documents_dropped"] += 1
+                continue
+            seen_texts.add(key)
 
             spans = []
             for annotation in raw.get("annotation") or []:
@@ -140,8 +175,12 @@ def load_dataturks(path):
                     span["label"] = label
                     spans.append(span)
 
-            kept = resolve_overlaps(spans)
-            stats["overlapping_spans_dropped"] += len(spans) - len(kept)
+            kept, dropped = resolve_overlaps(spans)
+            stats["overlapping_spans_dropped"] += len(dropped)
+            for span, _ in dropped:
+                label = span["label"]
+                by_label = stats["overlapping_spans_dropped_by_label"]
+                by_label[label] = by_label.get(label, 0) + 1
             records.append(
                 {
                     "id": f"resume-{len(records):04d}",
@@ -154,6 +193,9 @@ def load_dataturks(path):
     stats["entities"] = 0
     for record in records:
         stats["entities"] += len(record["entities"])
+    stats["overlapping_spans_dropped_by_label"] = dict(
+        sorted(stats["overlapping_spans_dropped_by_label"].items())
+    )
     return records, stats
 
 
@@ -285,26 +327,32 @@ def pick_records(records, indices):
     return chosen
 
 
-def save_ner_splits(train_indices, val_indices, test_indices, split_file, seed):
+def save_ner_splits(train_indices, val_indices, test_indices, split_file, seed, dataset_sha256=None):
     """Save the split indices so everyone uses the same resumes."""
-    info = {
-        "dataset": DATASET_NAME,
-        "seed": seed,
-        "method": "rarest-entity stratification, 80/10/10",
-        "train_indices": sorted(train_indices),
-        "val_indices": sorted(val_indices),
-        "test_indices": sorted(test_indices),
-    }
+    info = {"dataset": DATASET_NAME}
+    if dataset_sha256 is not None:
+        info["dataset_sha256"] = dataset_sha256
+    info["seed"] = seed
+    info["method"] = "rarest-entity stratification, 80/10/10"
+    info["train_indices"] = sorted(train_indices)
+    info["val_indices"] = sorted(val_indices)
+    info["test_indices"] = sorted(test_indices)
     split_file = Path(split_file)
     split_file.parent.mkdir(parents=True, exist_ok=True)
     split_file.write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
 
 
-def load_or_make_ner_splits(records, split_file, seed=42):
+def load_or_make_ner_splits(records, split_file, seed=42, dataset_sha256=None):
     """Return (train, val, test) records, using saved indices when split_file exists."""
     split_file = Path(split_file)
     if split_file.exists():
         info = json.loads(split_file.read_text(encoding="utf-8"))
+        saved_sha256 = info.get("dataset_sha256")
+        if saved_sha256 is not None and dataset_sha256 is not None and saved_sha256 != dataset_sha256:
+            raise ValueError(
+                "The raw NER dataset file does not match the saved split. "
+                f"Delete {split_file} and run this script again."
+            )
         return (
             pick_records(records, info["train_indices"]),
             pick_records(records, info["val_indices"]),
@@ -312,7 +360,7 @@ def load_or_make_ner_splits(records, split_file, seed=42):
         )
 
     train_indices, val_indices, test_indices = stratified_split(records, seed=seed)
-    save_ner_splits(train_indices, val_indices, test_indices, split_file, seed)
+    save_ner_splits(train_indices, val_indices, test_indices, split_file, seed, dataset_sha256)
     return (
         pick_records(records, train_indices),
         pick_records(records, val_indices),

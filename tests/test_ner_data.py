@@ -4,11 +4,15 @@ Every test builds its own small export in memory or tmp_path, so CI runs
 without the Kaggle file.
 """
 
+import hashlib
 import json
+
+import pytest
 
 from resumind.parsing.ner_data import (
     BIO_LABELS,
     DATATURKS_LABEL_MAP,
+    file_sha256,
     load_dataturks,
     load_or_make_ner_splits,
     spans_to_bio,
@@ -29,6 +33,13 @@ def make_annotation(label, start, end, text):
 
 
 # --- loading and cleaning ------------------------------------------------------
+
+
+def test_file_sha256_matches_hashlib(tmp_path):
+    path = tmp_path / "data.json"
+    path.write_bytes(b"resumind-ner")
+
+    assert file_sha256(path) == hashlib.sha256(b"resumind-ner").hexdigest()
 
 
 def test_inclusive_end_and_whitespace_are_trimmed(tmp_path):
@@ -85,6 +96,29 @@ def test_unknown_and_empty_labels_are_dropped(tmp_path):
     assert stats["unknown_spans_dropped"] == 2
 
 
+def test_duplicate_resumes_are_dropped(tmp_path):
+    first = {
+        "content": "Ali Khan\nSoftware Engineer",
+        "annotation": [make_annotation("Name", 0, 7, "Ali Khan")],
+    }
+    duplicate = {
+        "content": "Ali   Khan\nSoftware   Engineer",
+        "annotation": [make_annotation("Name", 0, 9, "Ali   Khan")],
+    }
+    other = {"content": "Different resume", "annotation": []}
+    path = tmp_path / "data.json"
+    write_dataturks(path, [first, duplicate, other])
+
+    records, stats = load_dataturks(path)
+
+    assert stats["documents"] == 2
+    assert stats["duplicate_documents_dropped"] == 1
+    assert [record["text"] for record in records] == [
+        "Ali Khan\nSoftware Engineer",
+        "Different resume",
+    ]
+
+
 def test_whitespace_only_span_is_dropped(tmp_path):
     record = {
         "content": "Ali   Khan",
@@ -135,6 +169,28 @@ def test_longest_span_wins_overlap(tmp_path):
     assert entities[0]["text"] == "Java Developer"
     assert entities[0]["label"] == "DESIGNATION"
     assert stats["overlapping_spans_dropped"] == 1
+    assert stats["overlapping_spans_dropped_by_label"] == {"SKILL": 1}
+
+
+def test_overlapping_spans_are_counted_by_dropped_label(tmp_path):
+    content = "Java Developer at Acme"
+    record = {
+        "content": content,
+        "annotation": [
+            make_annotation("Designation", 0, 13, "Java Developer"),
+            make_annotation("Skills", 5, 13, "Developer"),
+            make_annotation("Companies worked at", 0, 3, "Java"),
+        ],
+    }
+    path = tmp_path / "data.json"
+    write_dataturks(path, [record])
+
+    records, stats = load_dataturks(path)
+
+    assert len(records[0]["entities"]) == 1
+    assert stats["overlapping_spans_dropped"] == 2
+    assert stats["overlapping_spans_dropped_by_label"] == {"COMPANY": 1, "SKILL": 1}
+    assert list(stats["overlapping_spans_dropped_by_label"]) == ["COMPANY", "SKILL"]
 
 
 # --- BIO conversion ------------------------------------------------------------
@@ -247,6 +303,33 @@ def test_split_file_is_created_when_missing(tmp_path):
     assert [record["id"] for record in train] == [records[index]["id"] for index in info["train_indices"]]
     assert [record["id"] for record in val] == [records[index]["id"] for index in info["val_indices"]]
     assert [record["id"] for record in test] == [records[index]["id"] for index in info["test_indices"]]
+
+
+def test_split_file_saves_and_reuses_dataset_sha256(tmp_path):
+    records = make_records()
+    split_file = tmp_path / "ner_split.json"
+
+    first_train, first_val, first_test = load_or_make_ner_splits(
+        records, split_file, seed=42, dataset_sha256="abc123"
+    )
+    info = json.loads(split_file.read_text(encoding="utf-8"))
+    assert info["dataset_sha256"] == "abc123"
+
+    second_train, second_val, second_test = load_or_make_ner_splits(
+        records, split_file, seed=42, dataset_sha256="abc123"
+    )
+    assert [record["id"] for record in first_train] == [record["id"] for record in second_train]
+    assert [record["id"] for record in first_val] == [record["id"] for record in second_val]
+    assert [record["id"] for record in first_test] == [record["id"] for record in second_test]
+
+
+def test_split_file_rejects_a_different_dataset_sha256(tmp_path):
+    records = make_records()
+    split_file = tmp_path / "ner_split.json"
+    load_or_make_ner_splits(records, split_file, seed=42, dataset_sha256="abc123")
+
+    with pytest.raises(ValueError, match="does not match"):
+        load_or_make_ner_splits(records, split_file, seed=42, dataset_sha256="different")
 
 
 def test_saved_indices_are_reused(tmp_path):

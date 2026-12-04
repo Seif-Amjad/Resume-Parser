@@ -68,28 +68,38 @@ description, so no job description is in both train and validation.
 
 ## NER dataset (Ahmed)
 
-Kaggle "Resume Entities for NER" (DataTurks): 220 resumes with 10 entity
-labels (Name, Email Address, Location, Designation, Companies worked at,
-College Name, Degree, Graduation Year, Skills, Years of Experience). The
-`UNKNOWN` label, empty label lists and unmapped labels are dropped.
-Overlapping spans keep the longest one, and `PHONE` is found by regex instead
-of this dataset. DataTurks marks the last character of a span, so the loader
-converts that inclusive `end` to Python's exclusive slice and unescapes HTML
-entities such as `&amp;`.
+Kaggle id: `dataturks/resume-entities-for-ner` (220 resumes, 10 entity
+labels). Download it with the Kaggle CLI:
 
-Prepare it with:
+```
+kaggle datasets download -d dataturks/resume-entities-for-ner -p data/raw --unzip
+```
+
+or download the file manually from
+<https://www.kaggle.com/datasets/dataturks/resume-entities-for-ner>. The
+script expects it at `data/raw/Entity Recognition in Resumes.json`
+(gitignored). Then prepare it with:
 
 ```
 python scripts/prepare_ner_data.py
 ```
+
+The labels are Name, Email Address, Location, Designation, Companies worked
+at, College Name, Degree, Graduation Year, Skills and Years of Experience.
+The loader drops `UNKNOWN`, empty label lists and unmapped labels, and
+removes duplicate resumes. Overlapping spans keep the longest one, and
+`PHONE` is found by regex instead of this dataset. DataTurks marks the last
+character of a span, so the loader converts that inclusive `end` to Python's
+exclusive slice and unescapes HTML entities such as `&amp;`.
 
 This writes `data/processed/ner/{train,val,test}.jsonl`, `labels.json` and
 `stats.json` (all git-ignored). Each JSONL line has `id`, `text`, `tokens`,
 `token_spans`, `tags` and `entities`. The split is 80/10/10 by resume,
 stratified by each resume's rarest entity label with seed 42, and is frozen in
 [`data/splits/ner_split_indices.json`](splits/ner_split_indices.json). That
-small file **is committed**, so everyone uses the same resumes; delete it to
-make a new split.
+file records the raw dataset SHA-256 and the resume indices, so a different
+JSON export cannot silently reuse the same split. It **is committed**, so
+everyone uses the same resumes; delete it to make a new split.
 
 ## Rules
 

@@ -14,6 +14,7 @@ from resumind.parsing.ner_data import (
     BIO_LABELS,
     DATASET_NAME,
     ENTITY_LABELS,
+    file_sha256,
     load_dataturks,
     load_or_make_ner_splits,
     spans_to_bio,
@@ -99,9 +100,11 @@ def make_stats(train, val, test, load_stats):
         "annotation_points": load_stats["annotation_points"],
         "entities": load_stats["entities"],
         "dropped": {
-            "unknown_spans": load_stats["unknown_spans_dropped"],
-            "empty_spans": load_stats["empty_spans_dropped"],
-            "overlapping_spans": load_stats["overlapping_spans_dropped"],
+            "duplicate_documents_dropped": load_stats["duplicate_documents_dropped"],
+            "unknown_spans_dropped": load_stats["unknown_spans_dropped"],
+            "empty_spans_dropped": load_stats["empty_spans_dropped"],
+            "overlapping_spans_dropped": load_stats["overlapping_spans_dropped"],
+            "overlapping_spans_dropped_by_label": load_stats["overlapping_spans_dropped_by_label"],
         },
         "splits": {
             "train": split_stats(train),
@@ -113,7 +116,10 @@ def make_stats(train, val, test, load_stats):
 
 def main():
     records, load_stats = load_dataturks(RAW_FILE)
-    train_records, val_records, test_records = load_or_make_ner_splits(records, SPLIT_FILE, seed=SEED)
+    dataset_sha256 = file_sha256(RAW_FILE)
+    train_records, val_records, test_records = load_or_make_ner_splits(
+        records, SPLIT_FILE, seed=SEED, dataset_sha256=dataset_sha256
+    )
 
     train = make_examples(train_records)
     val = make_examples(val_records)
