@@ -1,16 +1,20 @@
 """Sentence-BERT (bi-encoder) similarity between a job description and resumes.
 
 Each text becomes one vector (an embedding). Long texts are split into
-chunks of about 200 words, because the model only reads 256 tokens at a
-time; each chunk is embedded and the chunk vectors are averaged. The score
-is the cosine similarity between the job description and each resume.
+chunks of 100 words, because MiniLM only reads 256 tokens at a time; each
+chunk is embedded and the chunk vectors are averaged. The score is the
+cosine similarity between the job description and each resume.
+
+Why 100 words: our resumes average about 1.5 tokens per word, so 200-word
+chunks lost 16% of the text to truncation; 100-word chunks lose 0.1%
+(see docs/chunk_token_measurement.md).
 """
 
 import numpy as np
 
 DEFAULT_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 COMPARISON_MODEL = "sentence-transformers/all-mpnet-base-v2"
-WORDS_PER_CHUNK = 200
+WORDS_PER_CHUNK = 100
 
 # Loaded models, by name, so each one is loaded only once.
 _MODELS = {}
@@ -57,6 +61,15 @@ def cosine(a, b):
     return float(np.dot(a, b))
 
 
+def similarity(job_vector, resume_vector):
+    """Score from 0 to 1 for two vectors from embed_text (0 if either text was empty)."""
+    if job_vector is None or resume_vector is None:
+        return 0.0
+    score = cosine(job_vector, resume_vector)
+    # Below 0 means unrelated, so keep the score between 0 and 1.
+    return min(max(score, 0.0), 1.0)
+
+
 def semantic_scores(job_description, resume_texts, model=None):
     """Similarity (0 to 1) between the job description and each resume, in the same order."""
     if model is None:
@@ -65,11 +78,5 @@ def semantic_scores(job_description, resume_texts, model=None):
     job_vector = embed_text(job_description, model)
     scores = []
     for text in resume_texts:
-        resume_vector = embed_text(text, model)
-        if job_vector is None or resume_vector is None:
-            scores.append(0.0)
-            continue
-        score = cosine(job_vector, resume_vector)
-        # Below 0 means unrelated, so keep the score between 0 and 1.
-        scores.append(min(max(score, 0.0), 1.0))
+        scores.append(similarity(job_vector, embed_text(text, model)))
     return scores

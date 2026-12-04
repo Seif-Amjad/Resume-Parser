@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 
 from resumind.ranking.semantic import (
+    WORDS_PER_CHUNK,
     embed_text,
     load_model,
     normalise,
@@ -49,11 +50,11 @@ def words(first_word, count):
 
 
 def test_split_into_chunks_counts_words():
-    chunks = split_into_chunks(words("python", 450))
+    chunks = split_into_chunks(words("python", 2 * WORDS_PER_CHUNK + 50))
 
     assert len(chunks) == 3
-    assert len(chunks[0].split()) == 200
-    assert len(chunks[1].split()) == 200
+    assert len(chunks[0].split()) == WORDS_PER_CHUNK
+    assert len(chunks[1].split()) == WORDS_PER_CHUNK
     assert len(chunks[2].split()) == 50
 
 
@@ -75,7 +76,7 @@ def test_normalise_keeps_zero_vector():
 
 def test_embed_text_averages_the_chunks():
     model = FakeModel()
-    text = words("python", 200) + " " + words("chef", 200)
+    text = words("python", WORDS_PER_CHUNK) + " " + words("chef", WORDS_PER_CHUNK)
 
     vector = embed_text(text, model)
 
@@ -102,8 +103,8 @@ def test_semantic_scores_keeps_resume_order():
 
 
 def test_semantic_scores_long_resume_counts_later_chunks():
-    # Python only appears after the first 200 words; truncating would miss it.
-    resume = words("chef", 200) + " " + words("python", 200)
+    # Python only appears after the first chunk; truncating would miss it.
+    resume = words("chef", WORDS_PER_CHUNK) + " " + words("python", WORDS_PER_CHUNK)
 
     scores = semantic_scores("python job", [resume], model=FakeModel())
 
