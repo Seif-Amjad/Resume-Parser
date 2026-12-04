@@ -1,7 +1,4 @@
-"""Tests for the category dataset pipeline.
-
-Owner: Abdelrahman.
-"""
+"""Tests for the category dataset pipeline."""
 
 from __future__ import annotations
 
