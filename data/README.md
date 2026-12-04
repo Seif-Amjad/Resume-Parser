@@ -66,6 +66,31 @@ Validation is 10% of the original train split, made with
 `StratifiedGroupKFold` (seed 42): stratified by label and grouped by job
 description, so no job description is in both train and validation.
 
+## NER dataset (Ahmed)
+
+Kaggle "Resume Entities for NER" (DataTurks): 220 resumes with 10 entity
+labels (Name, Email Address, Location, Designation, Companies worked at,
+College Name, Degree, Graduation Year, Skills, Years of Experience). The
+`UNKNOWN` label, empty label lists and unmapped labels are dropped.
+Overlapping spans keep the longest one, and `PHONE` is found by regex instead
+of this dataset. DataTurks marks the last character of a span, so the loader
+converts that inclusive `end` to Python's exclusive slice and unescapes HTML
+entities such as `&amp;`.
+
+Prepare it with:
+
+```
+python scripts/prepare_ner_data.py
+```
+
+This writes `data/processed/ner/{train,val,test}.jsonl`, `labels.json` and
+`stats.json` (all git-ignored). Each JSONL line has `id`, `text`, `tokens`,
+`token_spans`, `tags` and `entities`. The split is 80/10/10 by resume,
+stratified by each resume's rarest entity label with seed 42, and is frozen in
+[`data/splits/ner_split_indices.json`](splits/ner_split_indices.json). That
+small file **is committed**, so everyone uses the same resumes; delete it to
+make a new split.
+
 ## Rules
 
 Rules for every split: fixed random seed, stratified by label, and the
