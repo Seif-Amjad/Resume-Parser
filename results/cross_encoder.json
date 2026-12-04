@@ -1,0 +1,127 @@
+{
+  "split": "validation (619 rows)",
+  "model_dir": "models\\cross_encoder",
+  "resume_words_per_chunk": 150,
+  "note": "The cross-encoder's best epoch was chosen on validation, so its validation scores are slightly optimistic; the mpnet cut-offs were tuned on train.",
+  "metrics": {
+    "cross-encoder, truncated": {
+      "accuracy": 0.5137,
+      "macro_f1": 0.4581,
+      "f1_per_label": {
+        "No Fit": 0.6319,
+        "Potential Fit": 0.2963,
+        "Good Fit": 0.4462
+      },
+      "labels": [
+        "No Fit",
+        "Potential Fit",
+        "Good Fit"
+      ],
+      "confusion_matrix": [
+        [
+          218,
+          68,
+          26
+        ],
+        [
+          94,
+          44,
+          16
+        ],
+        [
+          66,
+          31,
+          56
+        ]
+      ]
+    },
+    "cross-encoder, chunked": {
+      "accuracy": 0.5428,
+      "macro_f1": 0.47,
+      "f1_per_label": {
+        "No Fit": 0.6507,
+        "Potential Fit": 0.2869,
+        "Good Fit": 0.4726
+      },
+      "labels": [
+        "No Fit",
+        "Potential Fit",
+        "Good Fit"
+      ],
+      "confusion_matrix": [
+        [
+          244,
+          48,
+          20
+        ],
+        [
+          110,
+          36,
+          8
+        ],
+        [
+          84,
+          13,
+          56
+        ]
+      ]
+    },
+    "mpnet bi-encoder (baseline)": {
+      "accuracy": 0.475,
+      "macro_f1": 0.4391,
+      "f1_per_label": {
+        "No Fit": 0.6133,
+        "Potential Fit": 0.2925,
+        "Good Fit": 0.4114
+      },
+      "labels": [
+        "No Fit",
+        "Potential Fit",
+        "Good Fit"
+      ],
+      "confusion_matrix": [
+        [
+          180,
+          84,
+          48
+        ],
+        [
+          55,
+          49,
+          50
+        ],
+        [
+          40,
+          48,
+          65
+        ]
+      ]
+    }
+  },
+  "bootstrap": {
+    "truncated (A) vs mpnet (B)": {
+      "rounds": 1000,
+      "groups": 26,
+      "mean_difference": 0.0128,
+      "ci_low": -0.0985,
+      "ci_high": 0.1103,
+      "a_wins_share": 0.609
+    },
+    "chunked (A) vs mpnet (B)": {
+      "rounds": 1000,
+      "groups": 26,
+      "mean_difference": 0.0218,
+      "ci_low": -0.098,
+      "ci_high": 0.1251,
+      "a_wins_share": 0.66
+    },
+    "chunked (A) vs truncated (B)": {
+      "rounds": 1000,
+      "groups": 26,
+      "mean_difference": 0.009,
+      "ci_low": -0.0335,
+      "ci_high": 0.0582,
+      "a_wins_share": 0.635
+    }
+  }
+}

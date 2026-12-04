@@ -1,0 +1,114 @@
+{
+  "tuned_on": "train (5622 rows)",
+  "reported_on": "validation (619 rows)",
+  "results": [
+    {
+      "model": "always No Fit",
+      "validation": {
+        "accuracy": 0.504,
+        "macro_f1": 0.2234,
+        "f1_per_label": {
+          "No Fit": 0.6702,
+          "Potential Fit": 0.0,
+          "Good Fit": 0.0
+        },
+        "labels": [
+          "No Fit",
+          "Potential Fit",
+          "Good Fit"
+        ],
+        "confusion_matrix": [
+          [
+            312,
+            0,
+            0
+          ],
+          [
+            154,
+            0,
+            0
+          ],
+          [
+            153,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "low_cutoff": 0.4681,
+      "high_cutoff": 0.5717,
+      "train_macro_f1": 0.4121,
+      "validation": {
+        "accuracy": 0.4588,
+        "macro_f1": 0.4268,
+        "f1_per_label": {
+          "No Fit": 0.5983,
+          "Potential Fit": 0.3077,
+          "Good Fit": 0.3746
+        },
+        "labels": [
+          "No Fit",
+          "Potential Fit",
+          "Good Fit"
+        ],
+        "confusion_matrix": [
+          [
+            172,
+            94,
+            46
+          ],
+          [
+            54,
+            56,
+            44
+          ],
+          [
+            37,
+            60,
+            56
+          ]
+        ]
+      }
+    },
+    {
+      "model": "sentence-transformers/all-mpnet-base-v2",
+      "low_cutoff": 0.5291,
+      "high_cutoff": 0.6192,
+      "train_macro_f1": 0.4078,
+      "validation": {
+        "accuracy": 0.4766,
+        "macro_f1": 0.4412,
+        "f1_per_label": {
+          "No Fit": 0.6133,
+          "Potential Fit": 0.2976,
+          "Good Fit": 0.4127
+        },
+        "labels": [
+          "No Fit",
+          "Potential Fit",
+          "Good Fit"
+        ],
+        "confusion_matrix": [
+          [
+            180,
+            84,
+            48
+          ],
+          [
+            55,
+            50,
+            49
+          ],
+          [
+            40,
+            48,
+            65
+          ]
+        ]
+      }
+    }
+  ]
+}
