@@ -66,6 +66,44 @@ Validation is 10% of the original train split, made with
 `StratifiedGroupKFold` (seed 42): stratified by label and grouped by job
 description, so no job description is in both train and validation.
 
+## NER dataset (Ahmed)
+
+Kaggle id: `dataturks/resume-entities-for-ner` (220 resumes, 10 entity
+labels). Download it with the Kaggle CLI:
+
+```
+kaggle datasets download -d dataturks/resume-entities-for-ner -p data/raw --unzip
+```
+
+or download the file manually from
+<https://www.kaggle.com/datasets/dataturks/resume-entities-for-ner>. The
+script expects it at `data/raw/Entity Recognition in Resumes.json`
+(gitignored). Then prepare it with:
+
+```
+python scripts/prepare_ner_data.py
+```
+
+The labels are Name, Email Address, Location, Designation, Companies worked
+at, College Name, Degree, Graduation Year, Skills and Years of Experience.
+The loader drops `UNKNOWN`, empty label lists and unmapped labels, and
+removes duplicate resumes. Overlapping spans keep the longest one, except
+non-`SKILL` entities win over overlapping `SKILL` spans, since DataTurks
+skill spans are often paragraph-long and Resumind also extracts skills with
+`skills.py`. `PHONE` is found by regex instead of this dataset. DataTurks
+marks the last character of a span, so the loader converts that inclusive
+`end` to Python's exclusive slice and unescapes HTML entities such as
+`&amp;`.
+
+This writes `data/processed/ner/{train,val,test}.jsonl`, `labels.json` and
+`stats.json` (all git-ignored). Each JSONL line has `id`, `text`, `tokens`,
+`token_spans`, `tags` and `entities`. The split is 80/10/10 by resume,
+stratified by each resume's rarest entity label with seed 42, and is frozen in
+[`data/splits/ner_split_indices.json`](splits/ner_split_indices.json). That
+file records the raw dataset SHA-256 and the resume indices, so a different
+JSON export cannot silently reuse the same split. It **is committed**, so
+everyone uses the same resumes; delete it to make a new split.
+
 ## Rules
 
 Rules for every split: fixed random seed, stratified by label, and the
