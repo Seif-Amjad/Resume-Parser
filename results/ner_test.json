@@ -1,7 +1,7 @@
 {
   "dataset": "Entity Recognition in Resumes (DataTurks)",
   "test_documents": 21,
-  "model_dir": "models\\ner",
+  "model_dir": "models/ner",
   "device": "cuda",
   "ner_fields": [
     "NAME",

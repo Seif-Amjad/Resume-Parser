@@ -170,7 +170,7 @@ def _ner_entities(text, model_dir, ner_predictor):
             "through ner_predictor=..."
         )
 
-    model, tokenizer = load_ner_model(str(model_path))
+    tokenizer, model = load_ner_model(str(model_path))
     return predict_entities(text, model, tokenizer)
 
 

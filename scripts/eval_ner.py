@@ -8,7 +8,7 @@ this is the single-pass, unbiased evaluation for all three systems:
 
   - rules_only: regex rules + skills dictionary (no PHONE gold label exists)
   - ner_only: raw DistilBERT tags over all 10 DataTurks labels
-  - hybrid: deterministic rules plus NER entities outside NER_FIELDS; SKILL
+  - hybrid: deterministic rules plus NER entities in NER_FIELDS; SKILL
     matches do not suppress overlapping NER spans, and the predicted spans are
     resolved with the same non-SKILL > SKILL convention as the gold BIO tags
 
@@ -126,7 +126,7 @@ def make_report(documents, true_sequences, predicted, device):
     report = {
         "dataset": DATASET_NAME,
         "test_documents": len(documents),
-        "model_dir": str(MODEL_DIR),
+        "model_dir": MODEL_DIR.as_posix(),
         "device": device,
         "ner_fields": list(NER_FIELDS),
         "rule_fields": list(RULE_FIELDS),

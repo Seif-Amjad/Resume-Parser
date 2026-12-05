@@ -188,6 +188,32 @@ def test_parse_text_with_ner_requires_a_trained_model(tmp_path):
         parse_text(RESUME, use_ner=True, model_dir=tmp_path / "missing")
 
 
+def test_parse_text_unpacks_tokenizer_then_model_from_model_dir(tmp_path, monkeypatch):
+    tokenizer = object()
+    model = object()
+    calls = []
+
+    def fake_load_ner_model(name_or_path):
+        calls.append(("load", name_or_path))
+        return tokenizer, model
+
+    def fake_predict_entities(text, received_model, received_tokenizer):
+        calls.append(("predict", text, received_model, received_tokenizer))
+        return []
+
+    monkeypatch.setattr("resumind.parsing.api.load_ner_model", fake_load_ner_model)
+    monkeypatch.setattr("resumind.parsing.api.predict_entities", fake_predict_entities)
+
+    parsed = parse_text(RESUME, use_ner=True, model_dir=tmp_path)
+
+    assert calls[0] == ("load", str(tmp_path))
+    assert calls[1][0] == "predict"
+    assert calls[1][1] == parsed.raw_text
+    assert calls[1][2] is model
+    assert calls[1][3] is tokenizer
+    assert parsed.is_stub is False
+
+
 # ---------------------------------------------------------------------------
 # Slow: the real model
 # ---------------------------------------------------------------------------
@@ -195,15 +221,13 @@ def test_parse_text_with_ner_requires_a_trained_model(tmp_path):
 
 @pytest.mark.slow
 def test_real_model_predicts_name_and_contact_fields():
-    from resumind.parsing.ner import load_ner_model
-
     model_dir = Path("models/ner")
     if not model_dir.exists():
         pytest.skip("models/ner is not trained (run scripts/train_ner.py)")
 
-    tokenizer, model = load_ner_model(str(model_dir))
-    parsed = parse_text(RESUME, use_ner=True, ner_predictor=(model, tokenizer))
+    parsed = parse_text(RESUME, use_ner=True, model_dir=model_dir)
 
     assert parsed.email == "jane.doe@mail.com"
     assert parsed.name is not None
     assert "python" in parsed.skills
+    assert parsed.is_stub is False
