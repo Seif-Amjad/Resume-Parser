@@ -17,7 +17,9 @@ python scripts/prepare_ner_data.py
 - `prepare_category_data.py` cleans it, writes the saved split, labels and EDA.
 - `train_category_baseline.py` trains and tunes TF-IDF + Logistic Regression,
   evaluates the validation split, and saves the model, model card and metrics.
-  Run `python scripts/train_category_baseline.py --help` for its options.
+  Run `python scripts/train_category_baseline.py --help` for its options. The
+  `.joblib` model is generated locally and ignored by Git; rerun the script to
+  recreate it.
 
 ## Ranking
 
