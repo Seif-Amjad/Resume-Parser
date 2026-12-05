@@ -152,6 +152,7 @@ def test_parse_text_with_ner_predictor_fills_both_field_groups():
     assert parsed.skills == ["django", "docker", "python"]
     assert parsed.graduation_years == [2022]
     assert parsed.years_experience == 5.0
+    assert parsed.is_stub is False
 
     assert parsed.name == "Jane Doe"
     assert parsed.companies == ["Google"]
@@ -176,6 +177,7 @@ def test_parse_text_without_ner_stays_deterministic():
     assert plain.name is None
     assert plain.companies == []
     assert plain.location is None
+    assert plain.is_stub is True
     for entity in plain.entities:
         assert entity.label in RULE_FIELDS
         assert entity.source in {"regex", "dictionary"}

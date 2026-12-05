@@ -187,7 +187,8 @@ def parse_text(
     default is deterministic (rules and skills only). With ``use_ner=True``
     the NER model is loaded from ``model_dir`` unless ``ner_predictor`` gives
     a callable ``text -> list[Entity]`` or an already loaded
-    ``(model, tokenizer)`` pair, which is reused across documents.
+    ``(model, tokenizer)`` pair, which is reused across documents. ``is_stub``
+    is True for the deterministic default and False once NER runs.
     """
     cleaned = clean_text(text)
     sections = split_sections(cleaned)
@@ -216,7 +217,7 @@ def parse_text(
         designations=_entity_texts(entities, "DESIGNATION"),
         years_experience=rules.years_experience,
         entities=entities,
-        is_stub=True,
+        is_stub=not use_ner,
     )
 
 
