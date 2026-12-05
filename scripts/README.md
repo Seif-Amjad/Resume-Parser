@@ -9,6 +9,7 @@ python scripts/prepare_category_data.py
 python scripts/train_category_baseline.py
 python scripts/prepare_fit_data.py
 python scripts/prepare_ner_data.py
+python scripts/train_ner.py
 ```
 
 ## Category classifier
@@ -17,7 +18,9 @@ python scripts/prepare_ner_data.py
 - `prepare_category_data.py` cleans it, writes the saved split, labels and EDA.
 - `train_category_baseline.py` trains and tunes TF-IDF + Logistic Regression,
   evaluates the validation split, and saves the model, model card and metrics.
-  Run `python scripts/train_category_baseline.py --help` for its options.
+  Run `python scripts/train_category_baseline.py --help` for its options. The
+  `.joblib` model is generated locally and ignored by Git; rerun the script to
+  recreate it.
 
 ## Ranking
 
@@ -29,5 +32,6 @@ python scripts/prepare_ner_data.py
 | `eval_matching.py` | Skill and experience matching: for each fit label on train, how often the score is known and its average. Saves `results/matching.json`. Run `prepare_fit_data.py` first. |
 | `train_cross_encoder.py` | Fine-tunes the ms-marco MiniLM cross-encoder (new 3-label head) on masked resumes, keeps the best epoch by validation macro-F1 in `models/cross_encoder/` (git-ignored) and saves `results/cross_encoder_training.json`. Run `prepare_fit_data.py` first. |
 | `eval_cross_encoder.py` | Compares the trained cross-encoder (truncated and chunked) with the mpnet baseline on validation, with a bootstrap over job descriptions, and saves `results/cross_encoder.json`. Run after `train_cross_encoder.py` and `eval_bi_encoder.py`. |
+| `train_ner.py` | Fine-tunes `distilbert-base-cased` for BIO NER on overlapping 512-token windows (128-token stride), keeps the best epoch by validation entity micro-F1 in `models/ner/` (git-ignored) and saves `results/ner_training.json`. Run `prepare_ner_data.py` first. |
 
 The docstring at the top of each script explains its outputs.
