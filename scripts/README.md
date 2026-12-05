@@ -32,6 +32,7 @@ python scripts/train_ner.py
 | `eval_matching.py` | Skill and experience matching: for each fit label on train, how often the score is known and its average. Saves `results/matching.json`. Run `prepare_fit_data.py` first. |
 | `train_cross_encoder.py` | Fine-tunes the ms-marco MiniLM cross-encoder (new 3-label head) on masked resumes, keeps the best epoch by validation macro-F1 in `models/cross_encoder/` (git-ignored) and saves `results/cross_encoder_training.json`. Run `prepare_fit_data.py` first. |
 | `eval_cross_encoder.py` | Compares the trained cross-encoder (truncated and chunked) with the mpnet baseline on validation, with a bootstrap over job descriptions, and saves `results/cross_encoder.json`. Run after `train_cross_encoder.py` and `eval_bi_encoder.py`. |
+| `learn_weights.py` | Scores every validation pair four ways (semantic, fit, skills, experience), learns the score weights with logistic regression in 5-fold cross-validation grouped by job description, and saves `results/scoring_weights.json` plus `data/processed/fit/validation_scores.parquet` (git-ignored). Run after `train_cross_encoder.py`. |
 | `train_ner.py` | Fine-tunes `distilbert-base-cased` for BIO NER on overlapping 512-token windows (128-token stride), keeps the best epoch by validation entity micro-F1 in `models/ner/` (git-ignored) and saves `results/ner_training.json`. Run `prepare_ner_data.py` first. |
 
 The docstring at the top of each script explains its outputs.
