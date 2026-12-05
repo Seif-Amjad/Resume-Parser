@@ -9,6 +9,7 @@
   "weight_decay": 0.01,
   "warmup_share": 0.1,
   "device": "cuda",
+  "note": "The NER model's best epoch (7) was selected on validation, so these validation scores are slightly optimistic; the unbiased evaluation comes from the held-out test set.",
   "window_stats": {
     "train_documents": 174,
     "train_windows": 475,

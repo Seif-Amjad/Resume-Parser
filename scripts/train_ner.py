@@ -223,6 +223,11 @@ def main():
         "weight_decay": WEIGHT_DECAY,
         "warmup_share": WARMUP_SHARE,
         "device": device,
+        "note": (
+            f"The NER model's best epoch ({best_epoch}) was selected on validation, "
+            "so these validation scores are slightly optimistic; the unbiased "
+            "evaluation comes from the held-out test set."
+        ),
         "window_stats": stats,
         "best_epoch": best_epoch,
         "best_validation": best_metrics,
