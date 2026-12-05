@@ -45,3 +45,4 @@ models/
 *.pth
 *.bin
 *.safetensors
+*.joblib
