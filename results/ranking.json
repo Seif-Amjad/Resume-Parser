@@ -1,0 +1,130 @@
+{
+  "split": "validation (619 rows, 26 job descriptions)",
+  "ks": [
+    5,
+    10
+  ],
+  "relevance": {
+    "strict": "Good Fit only (P@K, MRR)",
+    "lenient": "Good Fit or Potential Fit (P@K, MRR, marked lenient)",
+    "graded": "NDCG gains: Good Fit 2, Potential Fit 1, No Fit 0"
+  },
+  "job_descriptions_skipped": {
+    "strict (Good Fit only)": 16,
+    "lenient (Good or Potential Fit)": 0,
+    "graded NDCG": 0
+  },
+  "note": "learned weights uses the held-out fold scores from learn_weights.py, so every job description is scored with weights that never saw it. Fit scores are slightly optimistic, as the cross-encoder's best epoch was chosen on validation.",
+  "metrics": {
+    "learned weights": {
+      "P@5": 0.62,
+      "P@10": 0.55,
+      "MRR": 0.8167,
+      "P@5 (lenient)": 0.5692,
+      "P@10 (lenient)": 0.4885,
+      "MRR (lenient)": 0.8218,
+      "NDCG@5": 0.7462,
+      "NDCG@10": 0.7556
+    },
+    "hand-set weights": {
+      "P@5": 0.6,
+      "P@10": 0.51,
+      "MRR": 0.8333,
+      "P@5 (lenient)": 0.5615,
+      "P@10 (lenient)": 0.4846,
+      "MRR (lenient)": 0.8474,
+      "NDCG@5": 0.7584,
+      "NDCG@10": 0.7761
+    },
+    "fit only": {
+      "P@5": 0.52,
+      "P@10": 0.52,
+      "MRR": 0.7667,
+      "P@5 (lenient)": 0.4308,
+      "P@10 (lenient)": 0.4577,
+      "MRR (lenient)": 0.7619,
+      "NDCG@5": 0.5974,
+      "NDCG@10": 0.6892
+    },
+    "semantic only": {
+      "P@5": 0.62,
+      "P@10": 0.55,
+      "MRR": 0.7333,
+      "P@5 (lenient)": 0.5692,
+      "P@10 (lenient)": 0.4962,
+      "MRR (lenient)": 0.8795,
+      "NDCG@5": 0.7841,
+      "NDCG@10": 0.8054
+    },
+    "skills only": {
+      "P@5": 0.34,
+      "P@10": 0.28,
+      "MRR": 0.5433,
+      "P@5 (lenient)": 0.3923,
+      "P@10 (lenient)": 0.3692,
+      "MRR (lenient)": 0.5981,
+      "NDCG@5": 0.5057,
+      "NDCG@10": 0.5561
+    },
+    "random": {
+      "P@5": 0.46,
+      "P@10": 0.47,
+      "MRR": 0.5583,
+      "P@5 (lenient)": 0.4769,
+      "P@10 (lenient)": 0.4385,
+      "MRR (lenient)": 0.6686,
+      "NDCG@5": 0.5642,
+      "NDCG@10": 0.6028
+    }
+  },
+  "bootstrap": {
+    "learned weights (A) vs hand-set weights (B), P@10": {
+      "rounds": 1000,
+      "groups": 10,
+      "mean_difference": 0.0379,
+      "ci_low": -0.02,
+      "ci_high": 0.1,
+      "a_wins_share": 0.852
+    },
+    "learned weights (A) vs hand-set weights (B), MRR": {
+      "rounds": 1000,
+      "groups": 10,
+      "mean_difference": -0.0138,
+      "ci_low": -0.25,
+      "ci_high": 0.2167,
+      "a_wins_share": 0.423
+    },
+    "learned weights (A) vs hand-set weights (B), NDCG@10": {
+      "rounds": 1000,
+      "groups": 26,
+      "mean_difference": -0.0206,
+      "ci_low": -0.0847,
+      "ci_high": 0.0332,
+      "a_wins_share": 0.252
+    },
+    "learned weights (A) vs fit only (B), P@10": {
+      "rounds": 1000,
+      "groups": 10,
+      "mean_difference": 0.029,
+      "ci_low": -0.02,
+      "ci_high": 0.1,
+      "a_wins_share": 0.762
+    },
+    "learned weights (A) vs fit only (B), MRR": {
+      "rounds": 1000,
+      "groups": 10,
+      "mean_difference": 0.0508,
+      "ci_low": -0.15,
+      "ci_high": 0.2667,
+      "a_wins_share": 0.642
+    },
+    "learned weights (A) vs fit only (B), NDCG@10": {
+      "rounds": 1000,
+      "groups": 26,
+      "mean_difference": 0.067,
+      "ci_low": -0.0001,
+      "ci_high": 0.1314,
+      "a_wins_share": 0.974
+    }
+  }
+}
