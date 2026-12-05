@@ -88,13 +88,16 @@ def _spans_overlap(start, end, spans):
 def merge_entities(rule_entities, ner_entities):
     """Deterministic entities plus the NER entities they do not already cover.
 
-    NER predictions outside ``NER_FIELDS`` are dropped, and any NER span that
-    overlaps a rule span is dropped too: regex and dictionary matches are
-    exact, so they win. Identical (label, start, end) spans are kept once.
-    The result is sorted by (start, end, label).
+    Structural rule spans (EMAIL, PHONE, GRADUATION_YEAR, YEARS_EXPERIENCE)
+    win over overlapping NER predictions, so a contact detail or date is never
+    mis-tagged as a name, company or location. SKILL spans stay alongside any
+    overlapping NER entity, because a skill often sits inside a role or company
+    name (for example "Java" in "Java Developer"). NER predictions outside
+    ``NER_FIELDS`` are dropped, and identical (label, start, end) spans are
+    kept once. The result is sorted by (start, end, label).
     """
     merged = []
-    rule_spans = []
+    structural_spans = []
     seen = set()
     for entity in rule_entities:
         key = (entity.label, entity.start, entity.end)
@@ -102,7 +105,8 @@ def merge_entities(rule_entities, ner_entities):
             continue
         seen.add(key)
         merged.append(entity)
-        rule_spans.append((entity.start, entity.end))
+        if entity.label != "SKILL":
+            structural_spans.append((entity.start, entity.end))
 
     for entity in ner_entities:
         if entity.label not in NER_FIELDS:
@@ -110,7 +114,7 @@ def merge_entities(rule_entities, ner_entities):
         key = (entity.label, entity.start, entity.end)
         if key in seen:
             continue
-        if _spans_overlap(entity.start, entity.end, rule_spans):
+        if _spans_overlap(entity.start, entity.end, structural_spans):
             continue
         seen.add(key)
         merged.append(entity)

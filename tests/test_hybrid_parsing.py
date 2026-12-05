@@ -91,9 +91,57 @@ def test_merge_entities_keeps_ner_fields_and_prefers_rule_spans():
         assert entity.label in NER_FIELDS or entity.label in RULE_FIELDS
 
 
+def test_merge_entities_keeps_skills_alongside_overlapping_ner_spans():
+    rule_entities = [
+        make_entity("Java", "SKILL", 0, 4, "dictionary"),
+    ]
+    ner_entities = [
+        make_entity("Java Developer", "DESIGNATION", 0, 14, "ner"),
+        make_entity("Oracle", "COMPANY", 18, 24, "ner"),
+    ]
+
+    merged = merge_entities(rule_entities, ner_entities)
+
+    assert [(entity.text, entity.label) for entity in merged] == [
+        ("Java", "SKILL"),
+        ("Java Developer", "DESIGNATION"),
+        ("Oracle", "COMPANY"),
+    ]
+
+
 # ---------------------------------------------------------------------------
 # parse_text wiring
 # ---------------------------------------------------------------------------
+
+CAREER_LINE = "Java Developer at Oracle\njane.doe@mail.com\n"
+
+
+def career_predictor(text):
+    """A fake NER model for a role that contains a skill and an email."""
+    return [
+        find_entity(text, "Java Developer", "DESIGNATION"),
+        find_entity(text, "Oracle", "COMPANY"),
+        find_entity(text, "jane", "NAME"),
+    ]
+
+
+def test_parse_text_keeps_skill_and_ner_fields_on_the_same_span():
+    parsed = parse_text(CAREER_LINE, use_ner=True, ner_predictor=career_predictor)
+
+    assert parsed.skills == ["java", "oracle"]
+    assert parsed.designations == ["Java Developer"]
+    assert parsed.companies == ["Oracle"]
+
+    found = set()
+    for entity in parsed.entities:
+        found.add((entity.text, entity.label))
+    assert ("Java", "SKILL") in found
+    assert ("Java Developer", "DESIGNATION") in found
+    assert ("Oracle", "COMPANY") in found
+
+    # EMAIL is structural, so the overlapping NER NAME is still dropped.
+    assert parsed.email == "jane.doe@mail.com"
+    assert parsed.name is None
 
 
 def test_parse_text_with_ner_predictor_fills_both_field_groups():

@@ -8,7 +8,9 @@ this is the single-pass, unbiased evaluation for all three systems:
 
   - rules_only: regex rules + skills dictionary (no PHONE gold label exists)
   - ner_only: raw DistilBERT tags over all 10 DataTurks labels
-  - hybrid: deterministic rules plus NER entities outside NER_FIELDS
+  - hybrid: deterministic rules plus NER entities outside NER_FIELDS; SKILL
+    matches do not suppress overlapping NER spans, and the predicted spans are
+    resolved with the same non-SKILL > SKILL convention as the gold BIO tags
 
 Scores are strict entity-level (CoNLL) metrics computed from BIO tags over the
 same tokens. The report, including focused NER-field and rule-field summaries,
@@ -22,7 +24,7 @@ import torch
 
 from resumind.parsing.api import NER_FIELDS, RULE_FIELDS, extract_rules, merge_entities
 from resumind.parsing.ner import bio_tags_to_entities, load_ner_model, predict_tags
-from resumind.parsing.ner_data import DATASET_NAME, spans_to_bio
+from resumind.parsing.ner_data import DATASET_NAME, resolve_overlaps, spans_to_bio
 from resumind.parsing.ner_metrics import ner_metrics
 
 TEST_FILE = Path("data/processed/ner/test.jsonl")
@@ -64,6 +66,12 @@ def to_spans(entities):
 def text_tags(text, entities):
     """BIO tags over the text's tokens for a list of entities."""
     return spans_to_bio(text, to_spans(entities))
+
+
+def resolved_tags(text, entities):
+    """BIO tags after the non-SKILL > SKILL overlap rule used for the gold tags."""
+    kept, _ = resolve_overlaps(to_spans(entities))
+    return spans_to_bio(text, kept)
 
 
 def keep_labels(tags, labels):
@@ -108,7 +116,7 @@ def evaluate_documents(documents, tokenizer, model):
 
         ner_entities = bio_tags_to_entities(text, document["token_spans"], ner_tags)
         hybrid_entities = merge_entities(rules.entities, ner_entities)
-        predicted["hybrid"].append(text_tags(text, without_phone(hybrid_entities)))
+        predicted["hybrid"].append(resolved_tags(text, without_phone(hybrid_entities)))
 
     return true_sequences, predicted
 
@@ -126,9 +134,11 @@ def make_report(documents, true_sequences, predicted, device):
             "Single-pass evaluation on the held-out test split: these 21 resumes were never "
             "seen during training or epoch selection. PHONE is excluded because DataTurks has "
             "no PHONE gold label. DataTurks SKILL annotations are often paragraph-long, so "
-            "exact-boundary SKILL F1 understates the deterministic skill-list extraction. "
-            "DataTurks EMAIL annotations are mostly Indeed profile URLs rather than email "
-            "addresses, so the regex EMAIL extraction finds none of them."
+            "exact-boundary SKILL F1 understates the deterministic skill-list extraction; "
+            "SKILL matches are kept alongside overlapping NER entities, and predicted spans "
+            "are resolved with the same non-SKILL > SKILL rule as the gold tags. DataTurks "
+            "EMAIL annotations are mostly Indeed profile URLs rather than email addresses, so "
+            "the regex EMAIL extraction finds none of them."
         ),
     }
 
