@@ -1,17 +1,25 @@
 # Scripts
 
-Command-line scripts for downloading data, training and evaluating
-models. Run each script from the repository root, for example:
+Command-line scripts for downloading data, training and evaluating models.
+Run each script from the repository root, for example:
 
 ```
 python scripts/download_category_data.py
 python scripts/prepare_category_data.py
+python scripts/train_category_baseline.py
 python scripts/prepare_fit_data.py
 python scripts/prepare_ner_data.py
 ```
 
-Scripts take no command-line options: their settings are constants at the
-top of each file, and the docstring at the top explains what the script does.
+## Category classifier
+
+- `download_category_data.py` fetches the Kaggle category dataset.
+- `prepare_category_data.py` cleans it, writes the saved split, labels and EDA.
+- `train_category_baseline.py` trains and tunes TF-IDF + Logistic Regression,
+  evaluates the validation split, and saves the model, model card and metrics.
+  Run `python scripts/train_category_baseline.py --help` for its options.
+
+## Ranking
 
 | Script | What it does |
 |---|---|
@@ -20,3 +28,5 @@ top of each file, and the docstring at the top explains what the script does.
 | `eval_bi_encoder.py` | Sentence-BERT baseline: tunes the fit-label cut-offs on train, reports validation metrics and saves `results/bi_encoder.json`. Run `prepare_fit_data.py` first. |
 | `train_cross_encoder.py` | Fine-tunes the ms-marco MiniLM cross-encoder (new 3-label head) on masked resumes, keeps the best epoch by validation macro-F1 in `models/cross_encoder/` (git-ignored) and saves `results/cross_encoder_training.json`. Run `prepare_fit_data.py` first. |
 | `eval_cross_encoder.py` | Compares the trained cross-encoder (truncated and chunked) with the mpnet baseline on validation, with a bootstrap over job descriptions, and saves `results/cross_encoder.json`. Run after `train_cross_encoder.py` and `eval_bi_encoder.py`. |
+
+The docstring at the top of each script explains its outputs.

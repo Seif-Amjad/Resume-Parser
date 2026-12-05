@@ -1,8 +1,8 @@
 """Public classification interface.
 
-Owner: Abdelrahman. **This file is currently a STUB written by saif** so the
-pipeline can run before the real classifier exists. Abdelrahman replaces the
-body of ``classify``; its name, argument and return type must stay the same.
+**This file is currently a STUB written by saif** so the pipeline can run
+before the real classifier exists. The body of ``classify`` will be replaced
+later; its name, argument and return type must stay the same.
 """
 
 from __future__ import annotations
