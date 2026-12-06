@@ -5,8 +5,8 @@ Run from the repository root, after scripts/prepare_fit_data.py:
 
 For each fit label (No Fit, Potential Fit, Good Fit) on train, prints how often
 the score is known (the job asks for skills / years) and its average when known.
-Train is used because step 11 learns the score weights on train; validation
-stays untouched until then. Saves results/matching.json.
+This is a first look at the two scores, so it uses train and keeps validation
+clean for learn_weights.py and eval_ranking.py. Saves results/matching.json.
 """
 
 import json

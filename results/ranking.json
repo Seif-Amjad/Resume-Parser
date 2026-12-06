@@ -125,6 +125,30 @@
       "ci_low": -0.0001,
       "ci_high": 0.1314,
       "a_wins_share": 0.974
+    },
+    "learned weights (A) vs semantic only (B), P@10": {
+      "rounds": 1000,
+      "groups": 10,
+      "mean_difference": -0.0008,
+      "ci_low": -0.04,
+      "ci_high": 0.04,
+      "a_wins_share": 0.401
+    },
+    "learned weights (A) vs semantic only (B), MRR": {
+      "rounds": 1000,
+      "groups": 10,
+      "mean_difference": 0.083,
+      "ci_low": -0.1171,
+      "ci_high": 0.2833,
+      "a_wins_share": 0.769
+    },
+    "learned weights (A) vs semantic only (B), NDCG@10": {
+      "rounds": 1000,
+      "groups": 26,
+      "mean_difference": -0.0502,
+      "ci_low": -0.1022,
+      "ci_high": -0.0061,
+      "a_wins_share": 0.011
     }
   }
 }

@@ -34,7 +34,11 @@ GRADED = ["NDCG@5", "NDCG@10"]
 LENIENT = ["P@5 (lenient)", "P@10 (lenient)", "MRR (lenient)"]
 
 # Pairs to compare with the bootstrap (A, B), on these metrics.
-COMPARISONS = [("learned weights", "hand-set weights"), ("learned weights", "fit only")]
+COMPARISONS = [
+    ("learned weights", "hand-set weights"),
+    ("learned weights", "fit only"),
+    ("learned weights", "semantic only"),
+]
 COMPARE_ON = ["P@10", "MRR", "NDCG@10"]
 
 

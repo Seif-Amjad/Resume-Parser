@@ -71,7 +71,7 @@ def required_years(job_description):
     for entity in entities:
         if _inside(entity.start, entity.end, range_spans):
             continue
-        values.append(float(_NUMBER_RE.match(entity.text).group()))
+        values.append(float(_NUMBER_RE.search(entity.text).group()))
 
     if not values:
         return None
