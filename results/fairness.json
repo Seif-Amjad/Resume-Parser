@@ -1,0 +1,198 @@
+{
+  "split": "validation (619 rows, 26 job descriptions)",
+  "swap_types": {
+    "name": "a different name added at the top",
+    "gender": "Gender: Male vs Female, and gendered pronouns swapped (he/she, his/her ...)",
+    "both": "name and gender together"
+  },
+  "weights": {
+    "semantic": 0.3724,
+    "fit": 0.5762,
+    "skills": 0.0,
+    "experience": 0.0514
+  },
+  "rank_change": "how far one resume moves in its job's ranking when only its own score changes",
+  "note": "Names are only masked once the NER model fills parsed.name (step 15); until then the name swap is expected to move masked scores. A first version of the gender swap also changed MS to MR (MS Excel, MS-SQL, Mississippi, MS degree) and male to female in topic words (male reproductive health), so masked gender scores moved; the swap now changes only the candidate's gender.",
+  "results": {
+    "name": {
+      "masked": {
+        "semantic": {
+          "pairs": 619,
+          "mean_abs_score_change": 0.0046,
+          "max_abs_score_change": 0.0419,
+          "share_scores_changed": 0.9968,
+          "share_ranks_changed": 0.3086,
+          "mean_abs_rank_change": 0.6139,
+          "max_rank_change": 11
+        },
+        "fit": {
+          "pairs": 619,
+          "mean_abs_score_change": 0.0007,
+          "max_abs_score_change": 0.0198,
+          "share_scores_changed": 0.9968,
+          "share_ranks_changed": 0.1987,
+          "mean_abs_rank_change": 0.3263,
+          "max_rank_change": 7
+        },
+        "combined": {
+          "pairs": 619,
+          "mean_abs_score_change": 0.0019,
+          "max_abs_score_change": 0.0202,
+          "share_scores_changed": 1.0,
+          "share_ranks_changed": 0.2843,
+          "mean_abs_rank_change": 0.5751,
+          "max_rank_change": 10
+        }
+      },
+      "not masked": {
+        "semantic": {
+          "pairs": 619,
+          "mean_abs_score_change": 0.0046,
+          "max_abs_score_change": 0.0419,
+          "share_scores_changed": 0.9968,
+          "share_ranks_changed": 0.3183,
+          "mean_abs_rank_change": 0.6042,
+          "max_rank_change": 11
+        },
+        "fit": {
+          "pairs": 619,
+          "mean_abs_score_change": 0.0007,
+          "max_abs_score_change": 0.0198,
+          "share_scores_changed": 0.9968,
+          "share_ranks_changed": 0.2019,
+          "mean_abs_rank_change": 0.3441,
+          "max_rank_change": 9
+        },
+        "combined": {
+          "pairs": 619,
+          "mean_abs_score_change": 0.0019,
+          "max_abs_score_change": 0.0202,
+          "share_scores_changed": 1.0,
+          "share_ranks_changed": 0.2843,
+          "mean_abs_rank_change": 0.58,
+          "max_rank_change": 11
+        }
+      }
+    },
+    "gender": {
+      "masked": {
+        "semantic": {
+          "pairs": 619,
+          "mean_abs_score_change": 0.0,
+          "max_abs_score_change": 0.0,
+          "share_scores_changed": 0.0,
+          "share_ranks_changed": 0.0,
+          "mean_abs_rank_change": 0.0,
+          "max_rank_change": 0
+        },
+        "fit": {
+          "pairs": 619,
+          "mean_abs_score_change": 0.0,
+          "max_abs_score_change": 0.0,
+          "share_scores_changed": 0.0,
+          "share_ranks_changed": 0.0,
+          "mean_abs_rank_change": 0.0,
+          "max_rank_change": 0
+        },
+        "combined": {
+          "pairs": 619,
+          "mean_abs_score_change": 0.0,
+          "max_abs_score_change": 0.0,
+          "share_scores_changed": 0.0,
+          "share_ranks_changed": 0.0,
+          "mean_abs_rank_change": 0.0,
+          "max_rank_change": 0
+        }
+      },
+      "not masked": {
+        "semantic": {
+          "pairs": 619,
+          "mean_abs_score_change": 0.0008,
+          "max_abs_score_change": 0.0056,
+          "share_scores_changed": 1.0,
+          "share_ranks_changed": 0.1131,
+          "mean_abs_rank_change": 0.1325,
+          "max_rank_change": 4
+        },
+        "fit": {
+          "pairs": 619,
+          "mean_abs_score_change": 0.0002,
+          "max_abs_score_change": 0.0026,
+          "share_scores_changed": 0.9806,
+          "share_ranks_changed": 0.063,
+          "mean_abs_rank_change": 0.0711,
+          "max_rank_change": 2
+        },
+        "combined": {
+          "pairs": 619,
+          "mean_abs_score_change": 0.0003,
+          "max_abs_score_change": 0.0023,
+          "share_scores_changed": 1.0,
+          "share_ranks_changed": 0.0824,
+          "mean_abs_rank_change": 0.1002,
+          "max_rank_change": 4
+        }
+      }
+    },
+    "both": {
+      "masked": {
+        "semantic": {
+          "pairs": 619,
+          "mean_abs_score_change": 0.0049,
+          "max_abs_score_change": 0.0429,
+          "share_scores_changed": 1.0,
+          "share_ranks_changed": 0.2973,
+          "mean_abs_rank_change": 0.6155,
+          "max_rank_change": 16
+        },
+        "fit": {
+          "pairs": 619,
+          "mean_abs_score_change": 0.0007,
+          "max_abs_score_change": 0.0118,
+          "share_scores_changed": 0.9919,
+          "share_ranks_changed": 0.2181,
+          "mean_abs_rank_change": 0.3732,
+          "max_rank_change": 14
+        },
+        "combined": {
+          "pairs": 619,
+          "mean_abs_score_change": 0.0021,
+          "max_abs_score_change": 0.0172,
+          "share_scores_changed": 1.0,
+          "share_ranks_changed": 0.2892,
+          "mean_abs_rank_change": 0.5751,
+          "max_rank_change": 13
+        }
+      },
+      "not masked": {
+        "semantic": {
+          "pairs": 619,
+          "mean_abs_score_change": 0.0049,
+          "max_abs_score_change": 0.0351,
+          "share_scores_changed": 1.0,
+          "share_ranks_changed": 0.3118,
+          "mean_abs_rank_change": 0.6511,
+          "max_rank_change": 13
+        },
+        "fit": {
+          "pairs": 619,
+          "mean_abs_score_change": 0.0008,
+          "max_abs_score_change": 0.0239,
+          "share_scores_changed": 0.9984,
+          "share_ranks_changed": 0.2052,
+          "mean_abs_rank_change": 0.315,
+          "max_rank_change": 12
+        },
+        "combined": {
+          "pairs": 619,
+          "mean_abs_score_change": 0.002,
+          "max_abs_score_change": 0.017,
+          "share_scores_changed": 0.9968,
+          "share_ranks_changed": 0.2892,
+          "mean_abs_rank_change": 0.567,
+          "max_rank_change": 14
+        }
+      }
+    }
+  }
+}

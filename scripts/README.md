@@ -34,6 +34,7 @@ python scripts/train_ner.py
 | `eval_cross_encoder.py` | Compares the trained cross-encoder (truncated and chunked) with the mpnet baseline on validation, with a bootstrap over job descriptions, and saves `results/cross_encoder.json`. Run after `train_cross_encoder.py` and `eval_bi_encoder.py`. |
 | `learn_weights.py` | Scores every validation pair four ways (semantic, fit, skills, experience), learns the score weights with logistic regression in 5-fold cross-validation grouped by job description, and saves `results/scoring_weights.json` plus `data/processed/fit/validation_scores.parquet` (git-ignored). Run after `train_cross_encoder.py`. |
 | `eval_ranking.py` | Ranking metrics on validation (P@5/10 and MRR strict and lenient, graded NDCG@5/10) for the learned and hand-set weights, each single score and random order, with a bootstrap over job descriptions. Saves `results/ranking.json`. Run after `learn_weights.py`. |
+| `eval_fairness.py` | Fairness swap test: gives each validation resume two versions that differ only in name, gender or both, scores them with and without masking, and reports how much scores and ranks move. Saves `results/fairness.json`. Run after `learn_weights.py`. |
 | `train_ner.py` | Fine-tunes `distilbert-base-cased` for BIO NER on overlapping 512-token windows (128-token stride), keeps the best epoch by validation entity micro-F1 in `models/ner/` (git-ignored) and saves `results/ner_training.json`. Run `prepare_ner_data.py` first. |
 
 The docstring at the top of each script explains its outputs.
