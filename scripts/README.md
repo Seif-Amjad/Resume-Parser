@@ -10,6 +10,7 @@ python scripts/train_category_baseline.py
 python scripts/prepare_fit_data.py
 python scripts/prepare_ner_data.py
 python scripts/train_ner.py
+python scripts/eval_ner.py
 ```
 
 ## Category classifier
@@ -32,5 +33,6 @@ python scripts/train_ner.py
 | `train_cross_encoder.py` | Fine-tunes the ms-marco MiniLM cross-encoder (new 3-label head) on masked resumes, keeps the best epoch by validation macro-F1 in `models/cross_encoder/` (git-ignored) and saves `results/cross_encoder_training.json`. Run `prepare_fit_data.py` first. |
 | `eval_cross_encoder.py` | Compares the trained cross-encoder (truncated and chunked) with the mpnet baseline on validation, with a bootstrap over job descriptions, and saves `results/cross_encoder.json`. Run after `train_cross_encoder.py` and `eval_bi_encoder.py`. |
 | `train_ner.py` | Fine-tunes `distilbert-base-cased` for BIO NER on overlapping 512-token windows (128-token stride), keeps the best epoch by validation entity micro-F1 in `models/ner/` (git-ignored) and saves `results/ner_training.json`. Run `prepare_ner_data.py` first. |
+| `eval_ner.py` | Evaluates rules-only, NER-only (from `models/ner/`) and the hybrid parser on the 21 held-out test resumes, with focused NER-field and rule-field summaries, and saves `results/ner_test.json`. Run after `train_ner.py`. |
 
 The docstring at the top of each script explains its outputs.
