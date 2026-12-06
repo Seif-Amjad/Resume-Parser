@@ -35,6 +35,9 @@ NER_FIELDS = ("NAME", "COMPANY", "DESIGNATION", "COLLEGE", "DEGREE", "LOCATION")
 #: Deterministic entities: the regex rules and the skills dictionary are the authority.
 RULE_FIELDS = ("EMAIL", "PHONE", "GRADUATION_YEAR", "YEARS_EXPERIENCE", "SKILL")
 
+# Loaded NER models, by path, so each one is loaded only once.
+_NER_MODELS = {}
+
 
 @dataclass
 class RuleOutput:
@@ -153,13 +156,21 @@ def extract_rules(text: str) -> RuleOutput:
     )
 
 
+def _get_ner_model(model_path):
+    """Load the NER model the first time it is needed, then reuse it."""
+    key = str(model_path)
+    if key not in _NER_MODELS:
+        _NER_MODELS[key] = load_ner_model(key)
+    return _NER_MODELS[key]
+
+
 def _ner_entities(text, model_dir, ner_predictor):
     """NER entities for one text, from an injected predictor/model or from ``model_dir``."""
     if callable(ner_predictor):
         return ner_predictor(text)
 
     if ner_predictor is not None:
-        model, tokenizer = ner_predictor
+        tokenizer, model = ner_predictor
         return predict_entities(text, model, tokenizer)
 
     model_path = Path(model_dir)
@@ -170,7 +181,7 @@ def _ner_entities(text, model_dir, ner_predictor):
             "through ner_predictor=..."
         )
 
-    tokenizer, model = load_ner_model(str(model_path))
+    tokenizer, model = _get_ner_model(model_path)
     return predict_entities(text, model, tokenizer)
 
 
@@ -185,10 +196,11 @@ def parse_text(
 
     ``raw_text`` is the cleaned text, so entity offsets index into it. The
     default is deterministic (rules and skills only). With ``use_ner=True``
-    the NER model is loaded from ``model_dir`` unless ``ner_predictor`` gives
-    a callable ``text -> list[Entity]`` or an already loaded
-    ``(model, tokenizer)`` pair, which is reused across documents. ``is_stub``
-    is True for the deterministic default and False once NER runs.
+    the NER model is loaded from ``model_dir`` and cached for later calls,
+    unless ``ner_predictor`` gives a callable ``text -> list[Entity]`` or an
+    already loaded ``(tokenizer, model)`` pair, which is reused across
+    documents. ``is_stub`` is True for the deterministic default and False
+    once NER runs.
     """
     cleaned = clean_text(text)
     sections = split_sections(cleaned)

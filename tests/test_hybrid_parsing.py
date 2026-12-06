@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+import resumind.parsing.api as parsing_api
 from resumind.parsing.api import NER_FIELDS, RULE_FIELDS, merge_entities, parse_text
 from resumind.schema import Entity
 
@@ -48,6 +49,12 @@ def stub_predictor(text):
         find_entity(text, "B.Sc in Computer Science", "DEGREE"),
         find_entity(text, "Cairo", "LOCATION", from_end=True),
     ]
+
+
+@pytest.fixture(autouse=True)
+def clear_ner_model_cache(monkeypatch):
+    """Every test starts with an empty module-level NER model cache."""
+    monkeypatch.setattr(parsing_api, "_NER_MODELS", {})
 
 
 # ---------------------------------------------------------------------------
@@ -201,8 +208,8 @@ def test_parse_text_unpacks_tokenizer_then_model_from_model_dir(tmp_path, monkey
         calls.append(("predict", text, received_model, received_tokenizer))
         return []
 
-    monkeypatch.setattr("resumind.parsing.api.load_ner_model", fake_load_ner_model)
-    monkeypatch.setattr("resumind.parsing.api.predict_entities", fake_predict_entities)
+    monkeypatch.setattr(parsing_api, "load_ner_model", fake_load_ner_model)
+    monkeypatch.setattr(parsing_api, "predict_entities", fake_predict_entities)
 
     parsed = parse_text(RESUME, use_ner=True, model_dir=tmp_path)
 
@@ -211,6 +218,47 @@ def test_parse_text_unpacks_tokenizer_then_model_from_model_dir(tmp_path, monkey
     assert calls[1][1] == parsed.raw_text
     assert calls[1][2] is model
     assert calls[1][3] is tokenizer
+    assert parsed.is_stub is False
+
+
+def test_parse_text_loads_the_model_once_for_repeated_calls(tmp_path, monkeypatch):
+    tokenizer = object()
+    model = object()
+    loaded = []
+
+    def fake_load_ner_model(name_or_path):
+        loaded.append(name_or_path)
+        return tokenizer, model
+
+    def fake_predict_entities(text, received_model, received_tokenizer):
+        return []
+
+    monkeypatch.setattr(parsing_api, "load_ner_model", fake_load_ner_model)
+    monkeypatch.setattr(parsing_api, "predict_entities", fake_predict_entities)
+
+    first = parse_text(RESUME, use_ner=True, model_dir=tmp_path)
+    second = parse_text(RESUME, use_ner=True, model_dir=tmp_path)
+
+    assert loaded == [str(tmp_path)]
+    assert first.to_dict() == second.to_dict()
+
+
+def test_parse_text_accepts_tokenizer_model_pair_ordered_like_load_ner_model(monkeypatch):
+    tokenizer = object()
+    model = object()
+    calls = []
+
+    def fake_predict_entities(text, received_model, received_tokenizer):
+        calls.append((text, received_model, received_tokenizer))
+        return []
+
+    monkeypatch.setattr(parsing_api, "predict_entities", fake_predict_entities)
+
+    parsed = parse_text(RESUME, use_ner=True, ner_predictor=(tokenizer, model))
+
+    assert calls[0][0] == parsed.raw_text
+    assert calls[0][1] is model
+    assert calls[0][2] is tokenizer
     assert parsed.is_stub is False
 
 
