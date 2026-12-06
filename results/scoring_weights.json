@@ -1,0 +1,149 @@
+{
+  "split": "validation (619 rows, 26 job descriptions)",
+  "folds": 5,
+  "grouped_by": "job description",
+  "target": "Good Fit vs the rest (logistic regression)",
+  "components": [
+    "semantic",
+    "fit",
+    "skills",
+    "experience"
+  ],
+  "hand_weights": {
+    "semantic": 0.3,
+    "fit": 0.5,
+    "skills": 0.2,
+    "experience": 0.0
+  },
+  "final_weights": {
+    "semantic": 0.3724,
+    "fit": 0.5762,
+    "skills": 0.0,
+    "experience": 0.0514
+  },
+  "final_coefficients": {
+    "semantic": 2.3235,
+    "fit": 3.595,
+    "skills": -0.2891,
+    "experience": 0.3209
+  },
+  "fold_weight_stability": {
+    "semantic": {
+      "mean": 0.3714,
+      "std": 0.0634,
+      "min": 0.2812,
+      "max": 0.4689
+    },
+    "fit": {
+      "mean": 0.5731,
+      "std": 0.0879,
+      "min": 0.4307,
+      "max": 0.7006
+    },
+    "skills": {
+      "mean": 0.0105,
+      "std": 0.0172,
+      "min": 0.0,
+      "max": 0.0443
+    },
+    "experience": {
+      "mean": 0.045,
+      "std": 0.0168,
+      "min": 0.0183,
+      "max": 0.0628
+    }
+  },
+  "per_fold": [
+    {
+      "fold": 1,
+      "train_rows": 497,
+      "held_out_rows": 122,
+      "held_out_job_descriptions": 4,
+      "weights": {
+        "semantic": 0.3841,
+        "fit": 0.5834,
+        "skills": 0.0,
+        "experience": 0.0325
+      },
+      "coefficients": {
+        "semantic": 2.4437,
+        "fit": 3.7111,
+        "skills": -0.7672,
+        "experience": 0.2067
+      }
+    },
+    {
+      "fold": 2,
+      "train_rows": 496,
+      "held_out_rows": 123,
+      "held_out_job_descriptions": 5,
+      "weights": {
+        "semantic": 0.3934,
+        "fit": 0.5438,
+        "skills": 0.0,
+        "experience": 0.0628
+      },
+      "coefficients": {
+        "semantic": 2.1989,
+        "fit": 3.0399,
+        "skills": -0.6463,
+        "experience": 0.3509
+      }
+    },
+    {
+      "fold": 3,
+      "train_rows": 495,
+      "held_out_rows": 124,
+      "held_out_job_descriptions": 5,
+      "weights": {
+        "semantic": 0.3292,
+        "fit": 0.607,
+        "skills": 0.0083,
+        "experience": 0.0555
+      },
+      "coefficients": {
+        "semantic": 2.1834,
+        "fit": 4.0258,
+        "skills": 0.0549,
+        "experience": 0.3683
+      }
+    },
+    {
+      "fold": 4,
+      "train_rows": 493,
+      "held_out_rows": 126,
+      "held_out_job_descriptions": 6,
+      "weights": {
+        "semantic": 0.4689,
+        "fit": 0.4307,
+        "skills": 0.0443,
+        "experience": 0.056
+      },
+      "coefficients": {
+        "semantic": 2.4574,
+        "fit": 2.2572,
+        "skills": 0.2324,
+        "experience": 0.2936
+      }
+    },
+    {
+      "fold": 5,
+      "train_rows": 495,
+      "held_out_rows": 124,
+      "held_out_job_descriptions": 6,
+      "weights": {
+        "semantic": 0.2812,
+        "fit": 0.7006,
+        "skills": 0.0,
+        "experience": 0.0183
+      },
+      "coefficients": {
+        "semantic": 1.1486,
+        "fit": 2.8619,
+        "skills": -0.3426,
+        "experience": 0.0746
+      }
+    }
+  ],
+  "note": "Weights are the logistic-regression coefficients clipped at 0 and scaled to sum to 1. Final weights are learned on all of validation and used by screen(); the learned_score column in validation_scores.parquet comes from the held-out folds. The cross-encoder's best epoch was also chosen on validation, so its fit scores here are slightly optimistic."
+}
