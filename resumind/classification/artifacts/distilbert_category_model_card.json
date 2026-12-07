@@ -1,0 +1,125 @@
+{
+  "model": "distilbert_category",
+  "base_model": "distilbert-base-uncased",
+  "trained_at": "2026-12-07T15:13:34+00:00",
+  "dataset": "snehaanbhawal/resume-dataset",
+  "dataset_sha256": "816a7cd985a9a41e3ce8d1e83cb7e1beb1e854a89c1cf1fd0d75494faaa0559d",
+  "split_file": "data/splits/category_split.json",
+  "seed": 42,
+  "rows": {
+    "train": 1984,
+    "validation": 248,
+    "test_sealed": 249
+  },
+  "chunks": {
+    "train": 5760,
+    "validation": 719
+  },
+  "test_evaluated": false,
+  "labels": [
+    "ACCOUNTANT",
+    "ADVOCATE",
+    "AGRICULTURE",
+    "APPAREL",
+    "ARTS",
+    "AUTOMOBILE",
+    "AVIATION",
+    "BANKING",
+    "BPO",
+    "BUSINESS-DEVELOPMENT",
+    "CHEF",
+    "CONSTRUCTION",
+    "CONSULTANT",
+    "DESIGNER",
+    "DIGITAL-MEDIA",
+    "ENGINEERING",
+    "FINANCE",
+    "FITNESS",
+    "HEALTHCARE",
+    "HR",
+    "INFORMATION-TECHNOLOGY",
+    "PUBLIC-RELATIONS",
+    "SALES",
+    "TEACHER"
+  ],
+  "hyperparameters": {
+    "max_length": 512,
+    "stride": 128,
+    "epochs": 5,
+    "batch_size": 8,
+    "eval_batch_size": 16,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "max_grad_norm": 1.0,
+    "class_weights": true,
+    "fp16": true,
+    "patience": 2
+  },
+  "best_epoch": 5,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.516947944296731,
+      "validation": {
+        "accuracy": 0.6975806451612904,
+        "macro_f1": 0.6183859397446354,
+        "weighted_f1": 0.663610955430731
+      }
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.4575179578115542,
+      "validation": {
+        "accuracy": 0.7540322580645161,
+        "macro_f1": 0.6922835082596777,
+        "weighted_f1": 0.7379080438124578
+      }
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.0952644855197933,
+      "validation": {
+        "accuracy": 0.7741935483870968,
+        "macro_f1": 0.7322479668225298,
+        "weighted_f1": 0.7682149872415817
+      }
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.8623977731188966,
+      "validation": {
+        "accuracy": 0.7540322580645161,
+        "macro_f1": 0.7156433115877704,
+        "weighted_f1": 0.7504094132756918
+      }
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.6965585636699365,
+      "validation": {
+        "accuracy": 0.782258064516129,
+        "macro_f1": 0.7379856358574894,
+        "weighted_f1": 0.7765808731756912
+      }
+    }
+  ],
+  "validation": {
+    "accuracy": 0.782258064516129,
+    "macro_f1": 0.7379856358574894,
+    "weighted_f1": 0.7765808731756912
+  },
+  "artifact": {
+    "path": "models/distilbert_category",
+    "size_bytes": 268614224,
+    "size_mb": 256.17
+  },
+  "device": "cuda",
+  "library_versions": {
+    "torch": "2.14.1+cu126",
+    "transformers": "5.26.0",
+    "scikit-learn": "1.7.2",
+    "pandas": "2.3.2",
+    "numpy": "2.2.6"
+  }
+}

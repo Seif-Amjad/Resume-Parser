@@ -7,6 +7,7 @@ Run each script from the repository root, for example:
 python scripts/download_category_data.py
 python scripts/prepare_category_data.py
 python scripts/train_category_baseline.py
+python scripts/train_category_distilbert.py
 python scripts/prepare_fit_data.py
 python scripts/prepare_ner_data.py
 python scripts/train_ner.py
@@ -22,6 +23,11 @@ python scripts/eval_ner.py
   Run `python scripts/train_category_baseline.py --help` for its options. The
   `.joblib` model is generated locally and ignored by Git; rerun the script to
   recreate it.
+- `train_category_distilbert.py` fine-tunes `distilbert-base-uncased` on
+  overlapping 512-token chunks, averages chunk probabilities per resume, selects
+  the best validation epoch, and saves the model, model card and validation
+  metrics. The model directory is ignored by Git. Use `--max-train-rows` and
+  `--max-validation-rows` for quick smoke tests.
 
 ## Ranking
 
