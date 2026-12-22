@@ -14,7 +14,7 @@ the same**, so nobody else's code has to change.
 | `parse(file)` | Ahmed | `resumind/parsing/api.py` | `ParsedResume` |
 | `parse_text(text, resume_id=None)` | Ahmed | `resumind/parsing/api.py` | `ParsedResume` |
 | `classify(text)` | Abdelrahman | `resumind/classification/api.py` | `CategoryPrediction` |
-| `screen(job_description, resumes, top_k=10)` | saif | `resumind/pipeline.py` | `ScreeningResult` |
+| `screen(job_description, resumes, top_k=10, scorer="semantic")` | saif | `resumind/pipeline.py` | `ScreeningResult` |
 
 Every record has `.to_dict()` (plain, JSON-friendly dict) and
 `.from_dict(d)` (rebuild the record).
@@ -102,7 +102,7 @@ every model and let bias masking replace exactly the right characters.
 
 ---
 
-## 3. `screen(job_description, resumes, top_k=10) -> ScreeningResult` (saif)
+## 3. `screen(job_description, resumes, top_k=10, scorer="semantic") -> ScreeningResult` (saif)
 
 **Input:**
 - `job_description`: the job description text.
@@ -110,6 +110,17 @@ every model and let bias masking replace exactly the right characters.
   string**, a `pathlib.Path`, or an open binary file. (A `str` is always
   treated as resume text, never as a path; wrap paths in `Path(...)`.)
 - `top_k`: shortlist size.
+- `scorer`: what to rank by. `"semantic"` (default, best NDCG@10 on
+  validation), `"learned"` or `"hand"` (weighted mixes of all four scores).
+
+An empty list of resumes gives an empty result. An empty job description
+raises `ValueError`.
+
+**Trained models:** `screen` looks in `models/cross_encoder` and `models/ner`
+first, then on Hugging Face Hub (`HUB_NAMES` in `resumind/model_loading.py`,
+empty until the models are uploaded). Without the cross-encoder it raises
+`FileNotFoundError`. Without the NER model it warns and uses the rules only,
+so names and locations are not masked.
 
 **Output: `ScreeningResult`**
 
@@ -119,7 +130,7 @@ every model and let bias masking replace exactly the right characters.
 | `candidates` | `list[CandidateResult]` | Every resume, sorted best first. |
 | `top_k` | `int` | Shortlist size. |
 | `shortlist` | property | `candidates[:top_k]`. |
-| `is_stub` | `bool` | `True` while the stub scorer is used. |
+| `is_stub` | `bool` | Always `False` now that the real scorer is used. |
 
 **`CandidateResult`**
 
@@ -128,9 +139,9 @@ every model and let bias masking replace exactly the right characters.
 | `resume_id` | `str` | Same id as the `ParsedResume`. |
 | `rank` | `int` | 1 = best. |
 | `score` | `float` | Final score, 0–1. |
-| `fit_label` | `str` | `"No Fit"`, `"Potential Fit"` or `"Good Fit"`. |
+| `fit_label` | `str` | `"No Fit"`, `"Potential Fit"` or `"Good Fit"`, from the cross-encoder. It can disagree with the rank, which comes from `score`. |
 | `fit_probabilities` | `dict[str, float]` | Cross-encoder probabilities per fit label. |
-| `component_scores` | `dict[str, float]` | Signals behind the score: `semantic`, `fit`, `skills`, `experience` (stub: `lexical` only). |
+| `component_scores` | `dict[str, float]` | The separate scores: `semantic`, `fit`, `skills`, `experience`. `skills` or `experience` is left out when unknown, e.g. the job asks for no years. |
 | `matched_skills`, `missing_skills` | `list[str]` | Job-description skills the resume has / lacks. |
 | `category` | `CategoryPrediction \| None` | From `classify`. |
 | `parsed` | `ParsedResume \| None` | The parsed resume, for showing fields in the app. |
@@ -156,4 +167,3 @@ rows = [c.to_dict() for c in result.candidates]   # e.g. for a CSV export
 | `parse` | Extracts `.pdf`, `.docx` and `.txt` text, cleans it and splits sections. | Ahmed's rule, skills and NER layers |
 | `parse_text` | Cleans text, splits sections, runs the regex rules (email, phone, links, graduation years, years of experience) and the skills dictionary. NER fields stay empty and `is_stub=True`. | Ahmed's NER layer |
 | `classify` | Always `"Unknown"`, confidence 0. | Abdelrahman's classifier |
-| `screen` scorer | Share of job-description words found in the resume, after bias masking (`resumind/masking.py`) hides name, contact details, gender, age, address, marital/military status, nationality and religion. | saif's SBERT, cross-encoder, skill and experience scoring |

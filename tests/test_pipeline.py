@@ -1,7 +1,7 @@
-"""Tests for the stubs and the screen() entry point.
+"""Tests for parsing, the classification stub and the screen() entry point.
 
-These check the *interfaces* (types, ordering, shortlist size), which stay
-the same when the stubs are replaced by the real models.
+The fast screen() tests use the stand-in models from conftest.py; the slow one
+uses the real models.
 """
 
 import io
@@ -9,6 +9,7 @@ import io
 import pytest
 
 import resumind
+from resumind import model_loading, pipeline
 from resumind.classification import classify
 from resumind.parsing import parse, parse_text
 from resumind.schema import CategoryPrediction, ParsedResume, ScreeningResult
@@ -69,14 +70,34 @@ def test_classify_stub_returns_category_prediction():
 # --- screen() ------------------------------------------------------------------
 
 
-def test_screen_ranks_matching_resume_first():
+def test_screen_ranks_matching_resume_first(fake_models):
     result = resumind.screen(JOB, [UNRELATED, MATCHING])
     assert isinstance(result, ScreeningResult)
+    assert not result.is_stub
     assert result.candidates[0].parsed.raw_text == MATCHING
     assert result.candidates[0].score > result.candidates[1].score
 
 
-def test_screen_ranks_are_consecutive_and_scores_sorted():
+def test_screen_explains_each_candidate(fake_models):
+    best = resumind.screen(JOB, [UNRELATED, MATCHING]).candidates[0]
+    assert best.fit_label == "Good Fit"
+    assert best.fit_probabilities["Good Fit"] == 0.7
+    assert best.matched_skills == ["machine learning", "python", "sql"]
+    assert best.missing_skills == []
+    # The job asks for no years, so experience is unknown and left out.
+    assert set(best.component_scores) == {"semantic", "fit", "skills"}
+
+
+def test_screen_scorer_changes_what_is_ranked_by(fake_models):
+    semantic = resumind.screen(JOB, [MATCHING]).candidates[0]
+    hand = resumind.screen(JOB, [MATCHING], scorer="hand").candidates[0]
+    parts = hand.component_scores
+    assert semantic.score == semantic.component_scores["semantic"]
+    expected = 0.3 * parts["semantic"] + 0.5 * parts["fit"] + 0.2 * parts["skills"]
+    assert hand.score == pytest.approx(expected)
+
+
+def test_screen_ranks_are_consecutive_and_scores_sorted(fake_models):
     result = resumind.screen(JOB, [UNRELATED, MATCHING, "SQL analyst"])
     assert [c.rank for c in result.candidates] == [1, 2, 3]
     scores = [c.score for c in result.candidates]
@@ -84,13 +105,13 @@ def test_screen_ranks_are_consecutive_and_scores_sorted():
     assert all(0.0 <= s <= 1.0 for s in scores)
 
 
-def test_screen_shortlist_respects_top_k():
+def test_screen_shortlist_respects_top_k(fake_models):
     result = resumind.screen(JOB, [UNRELATED, MATCHING, "SQL analyst"], top_k=2)
     assert len(result.candidates) == 3
     assert len(result.shortlist) == 2
 
 
-def test_screen_accepts_mixed_inputs(tmp_path):
+def test_screen_accepts_mixed_inputs(fake_models, tmp_path):
     path = tmp_path / "file_cv.txt"
     path.write_text(UNRELATED, encoding="utf-8")
     result = resumind.screen(JOB, [parse_text(MATCHING), path, "Python"])
@@ -98,7 +119,13 @@ def test_screen_accepts_mixed_inputs(tmp_path):
     assert len(result.candidates) == 3
 
 
-def test_screen_is_deterministic():
+def test_screen_keeps_two_files_with_the_same_name(fake_models):
+    resumes = [parse_text(MATCHING, resume_id="cv"), parse_text(UNRELATED, resume_id="cv")]
+    result = resumind.screen(JOB, resumes)
+    assert [c.parsed.raw_text for c in result.candidates] == [MATCHING, UNRELATED]
+
+
+def test_screen_is_deterministic(fake_models):
     inputs = [UNRELATED, MATCHING, "SQL analyst"]
     first = resumind.screen(JOB, inputs)
     second = resumind.screen(JOB, list(reversed(inputs)))
@@ -107,6 +134,21 @@ def test_screen_is_deterministic():
 
 def test_screen_with_no_resumes_returns_empty():
     assert resumind.screen(JOB, []).candidates == []
+
+
+def test_screen_warns_when_the_ner_model_is_missing(fake_models):
+    with pytest.warns(UserWarning, match="NER model not found"):
+        resumind.screen(JOB, [MATCHING])
+
+
+def no_models(name, loader):
+    return None
+
+
+def test_screen_needs_the_cross_encoder(fake_models, monkeypatch):
+    monkeypatch.setattr(pipeline, "load_trained_model", no_models)
+    with pytest.raises(FileNotFoundError, match="train_cross_encoder.py"):
+        resumind.screen(JOB, [MATCHING])
 
 
 @pytest.mark.parametrize("bad_args", [("", ["x"]), ("   ", ["x"])])
@@ -118,3 +160,33 @@ def test_screen_rejects_empty_job_description(bad_args):
 def test_screen_rejects_bad_top_k():
     with pytest.raises(ValueError):
         resumind.screen(JOB, [MATCHING], top_k=0)
+
+
+def test_screen_rejects_unknown_scorer():
+    with pytest.raises(ValueError):
+        resumind.screen(JOB, [MATCHING], scorer="magic")
+
+
+# --- Finding the trained models --------------------------------------------------
+
+
+def test_find_model_prefers_the_local_folder(tmp_path, monkeypatch):
+    monkeypatch.setattr(model_loading, "LOCAL_FOLDER", tmp_path)
+    monkeypatch.setattr(model_loading, "HUB_NAMES", {"ner": "team/ner"})
+    assert model_loading.find_model("ner") == "team/ner"
+
+    (tmp_path / "ner").mkdir()
+    (tmp_path / "ner" / "config.json").write_text("{}", encoding="utf-8")
+    assert model_loading.find_model("ner") == str(tmp_path / "ner")
+
+
+@pytest.mark.slow
+def test_screen_with_the_real_models():
+    if model_loading.find_model("cross_encoder") is None:
+        pytest.skip("models/cross_encoder is not trained (run scripts/train_cross_encoder.py)")
+
+    result = resumind.screen(JOB, [UNRELATED, MATCHING])
+
+    assert result.candidates[0].parsed.raw_text == MATCHING
+    for candidate in result.candidates:
+        assert sum(candidate.fit_probabilities.values()) == pytest.approx(1.0, abs=1e-4)

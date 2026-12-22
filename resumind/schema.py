@@ -171,9 +171,8 @@ class CandidateResult:
 
     ``score`` is the final combined score in [0, 1] used for ranking.
     ``component_scores`` holds the separate signals it was built from
-    (final keys: "semantic", "fit", "skills", "experience"; the current stub
-    scorer reports only "lexical"), so the app and the report can explain
-    *why* a candidate ranked where they did.
+    ("semantic", "fit", "skills", "experience"; unknown ones are left out), so
+    the app and the report can explain *why* a candidate ranked where they did.
     """
 
     resume_id: str

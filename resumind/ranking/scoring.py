@@ -22,6 +22,18 @@ COMPONENTS = ("semantic", "fit", "skills", "experience")
 # Fit is the strongest signal, experience showed no signal in step 10.
 HAND_WEIGHTS = {"semantic": 0.3, "fit": 0.5, "skills": 0.2, "experience": 0.0}
 
+# final_weights in results/scoring_weights.json (scripts/learn_weights.py).
+LEARNED_WEIGHTS = {"semantic": 0.3724, "fit": 0.5762, "skills": 0.0, "experience": 0.0514}
+
+# The scorers screen() can rank with. "semantic" is the default: it had the
+# best NDCG@10 on validation (results/ranking.json).
+SCORERS = {
+    "semantic": {"semantic": 1.0},
+    "learned": LEARNED_WEIGHTS,
+    "hand": HAND_WEIGHTS,
+}
+DEFAULT_SCORER = "semantic"
+
 
 def fit_score(probabilities):
     """Expected fit in [0, 1]: Good Fit counts 1, Potential Fit 0.5, No Fit 0."""
