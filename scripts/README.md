@@ -38,5 +38,6 @@ python scripts/eval_ner.py
 | `eval_fairness.py` | Fairness swap test: gives each validation resume two versions that differ only in name, gender or both, scores them with and without masking, and reports how much scores and ranks move. Saves `results/fairness.json`. Run after `learn_weights.py`. |
 | `train_ner.py` | Fine-tunes `distilbert-base-cased` for BIO NER on overlapping 512-token windows (128-token stride), keeps the best epoch by validation entity micro-F1 in `models/ner/` (git-ignored) and saves `results/ner_training.json`. Run `prepare_ner_data.py` first. |
 | `eval_ner.py` | Evaluates rules-only, NER-only (from `models/ner/`) and the hybrid parser on the 21 held-out test resumes, with focused NER-field and rule-field summaries, and saves `results/ner_test.json`. Run after `train_ner.py`. |
+| `train_hmm.py` | HMM baseline for NER: picks its settings on validation, scores the 21 test resumes, compares with DistilBERT and saves `results/hmm_ner.json`. Run `prepare_ner_data.py` first. |
 
 The docstring at the top of each script explains its outputs.
