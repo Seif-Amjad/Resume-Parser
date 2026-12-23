@@ -405,6 +405,23 @@ def test_extract_pdf_joins_non_empty_pages_in_order():
     assert extract_text(path) == "Page One Header\nPage Three Footer"
 
 
+def test_extract_pdf_reads_two_columns_one_at_a_time():
+    parsed = parse(FIXTURES / "two_column_resume.pdf")
+
+    assert parsed.sections == {
+        "other": "Jane Doe, Data Engineer in Cairo",
+        "experience": "Intern at Acme\nJul 2024 - Jul 2025\nBuilt a parser",
+        "skills": "Python\nSQL\nDocker",
+    }
+    assert parsed.years_experience == 1.0
+
+
+def test_extract_pdf_keeps_right_aligned_dates_on_their_line():
+    text = extract_text(FIXTURES / "right_aligned_dates.pdf")
+
+    assert text == "EXPERIENCE\nIntern at Acme Jul 2024 - Jul 2025\nSKILLS\nPython, SQL"
+
+
 def test_extract_pdf_from_named_stream():
     stream = io.BytesIO((FIXTURES / "sample_resume.pdf").read_bytes())
     stream.name = "upload.pdf"
