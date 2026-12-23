@@ -141,7 +141,9 @@ def extract_skills(
     """
     excluded = excluded_spans or []
     nlp, lower, orth = _matchers()
-    doc = nlp.make_doc(text)
+    # spaCy counts a line break as a token; a space keeps "machine\nlearning" together.
+    flat = text.replace("\n", " ")
+    doc = nlp.make_doc(flat)
 
     spans: list[tuple[int, int]] = []
     for _, start, end in lower(doc):
@@ -157,7 +159,7 @@ def extract_skills(
             continue
         spans.append((span_start, span_end))
 
-    for match in _REGEX_RE.finditer(text):
+    for match in _REGEX_RE.finditer(flat):
         spans.append(match.span())
 
     skills: set[str] = set()

@@ -358,6 +358,17 @@ def test_extract_skills_matches_short_skills_only_in_exact_case():
     assert extract_skills("go and r")[0] == []
 
 
+def test_extract_skills_matches_names_wrapped_over_two_lines():
+    text = "Built machine\nlearning models and Power\nBI reports"
+    skills, entities = extract_skills(text)
+
+    assert skills == ["machine learning", "power bi"]
+    for entity in entities:
+        assert text[entity.start : entity.end] == entity.text
+
+    assert extract_skills("Machine\n\nLearning")[0] == []
+
+
 def test_extract_skills_ignores_skill_names_used_as_normal_words():
     for text in (
         "I excel at teamwork",
