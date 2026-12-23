@@ -1,0 +1,249 @@
+{
+  "dataset": "Entity Recognition in Resumes (DataTurks)",
+  "documents": {
+    "train": 174,
+    "val": 22,
+    "test": 21
+  },
+  "note": "The setting was picked on validation by micro-F1; test was scored once.",
+  "best_setting": {
+    "min_count": 5,
+    "smoothing": 0.1,
+    "micro_f1": 0.3487,
+    "macro_f1": 0.3698
+  },
+  "validation": {
+    "precision": 0.3143,
+    "recall": 0.3915,
+    "micro_f1": 0.3487,
+    "macro_f1": 0.3698,
+    "per_label": {
+      "COLLEGE": {
+        "precision": 0.1,
+        "recall": 0.1111,
+        "f1": 0.1053,
+        "support": 36.0
+      },
+      "COMPANY": {
+        "precision": 0.1739,
+        "recall": 0.1778,
+        "f1": 0.1758,
+        "support": 45.0
+      },
+      "DEGREE": {
+        "precision": 0.3714,
+        "recall": 0.4483,
+        "f1": 0.4062,
+        "support": 29.0
+      },
+      "DESIGNATION": {
+        "precision": 0.26,
+        "recall": 0.3171,
+        "f1": 0.2857,
+        "support": 41.0
+      },
+      "EMAIL": {
+        "precision": 0.3684,
+        "recall": 0.913,
+        "f1": 0.525,
+        "support": 23.0
+      },
+      "GRADUATION_YEAR": {
+        "precision": 0.3333,
+        "recall": 0.3478,
+        "f1": 0.3404,
+        "support": 23.0
+      },
+      "LOCATION": {
+        "precision": 0.5556,
+        "recall": 0.5263,
+        "f1": 0.5405,
+        "support": 38.0
+      },
+      "NAME": {
+        "precision": 0.8636,
+        "recall": 0.9048,
+        "f1": 0.8837,
+        "support": 21.0
+      },
+      "SKILL": {
+        "precision": 0.0789,
+        "recall": 0.1429,
+        "f1": 0.1017,
+        "support": 21.0
+      },
+      "YEARS_EXPERIENCE": {
+        "precision": 0.5,
+        "recall": 0.25,
+        "f1": 0.3333,
+        "support": 4.0
+      }
+    }
+  },
+  "test": {
+    "precision": 0.3695,
+    "recall": 0.2923,
+    "micro_f1": 0.3264,
+    "macro_f1": 0.3435,
+    "per_label": {
+      "COLLEGE": {
+        "precision": 0.2333,
+        "recall": 0.2692,
+        "f1": 0.25,
+        "support": 26.0
+      },
+      "COMPANY": {
+        "precision": 0.3019,
+        "recall": 0.1135,
+        "f1": 0.1649,
+        "support": 141.0
+      },
+      "DEGREE": {
+        "precision": 0.2857,
+        "recall": 0.3478,
+        "f1": 0.3137,
+        "support": 23.0
+      },
+      "DESIGNATION": {
+        "precision": 0.3913,
+        "recall": 0.3857,
+        "f1": 0.3885,
+        "support": 70.0
+      },
+      "EMAIL": {
+        "precision": 0.3704,
+        "recall": 0.9524,
+        "f1": 0.5333,
+        "support": 21.0
+      },
+      "GRADUATION_YEAR": {
+        "precision": 0.2143,
+        "recall": 0.1667,
+        "f1": 0.1875,
+        "support": 18.0
+      },
+      "LOCATION": {
+        "precision": 0.6176,
+        "recall": 0.5122,
+        "f1": 0.56,
+        "support": 41.0
+      },
+      "NAME": {
+        "precision": 1.0,
+        "recall": 0.9545,
+        "f1": 0.9767,
+        "support": 22.0
+      },
+      "SKILL": {
+        "precision": 0.0811,
+        "recall": 0.0476,
+        "f1": 0.06,
+        "support": 63.0
+      },
+      "YEARS_EXPERIENCE": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 6.0
+      }
+    }
+  },
+  "tried": [
+    {
+      "min_count": 2,
+      "smoothing": 0.001,
+      "micro_f1": 0.207,
+      "macro_f1": 0.2278
+    },
+    {
+      "min_count": 2,
+      "smoothing": 0.01,
+      "micro_f1": 0.2253,
+      "macro_f1": 0.2439
+    },
+    {
+      "min_count": 2,
+      "smoothing": 0.1,
+      "micro_f1": 0.2341,
+      "macro_f1": 0.2411
+    },
+    {
+      "min_count": 2,
+      "smoothing": 1.0,
+      "micro_f1": 0.1199,
+      "macro_f1": 0.1242
+    },
+    {
+      "min_count": 3,
+      "smoothing": 0.001,
+      "micro_f1": 0.2185,
+      "macro_f1": 0.2378
+    },
+    {
+      "min_count": 3,
+      "smoothing": 0.01,
+      "micro_f1": 0.2454,
+      "macro_f1": 0.2612
+    },
+    {
+      "min_count": 3,
+      "smoothing": 0.1,
+      "micro_f1": 0.2588,
+      "macro_f1": 0.2981
+    },
+    {
+      "min_count": 3,
+      "smoothing": 1.0,
+      "micro_f1": 0.1581,
+      "macro_f1": 0.1532
+    },
+    {
+      "min_count": 5,
+      "smoothing": 0.001,
+      "micro_f1": 0.3102,
+      "macro_f1": 0.326
+    },
+    {
+      "min_count": 5,
+      "smoothing": 0.01,
+      "micro_f1": 0.3274,
+      "macro_f1": 0.3375
+    },
+    {
+      "min_count": 5,
+      "smoothing": 0.1,
+      "micro_f1": 0.3487,
+      "macro_f1": 0.3698
+    },
+    {
+      "min_count": 5,
+      "smoothing": 1.0,
+      "micro_f1": 0.3029,
+      "macro_f1": 0.2754
+    },
+    {
+      "min_count": 10,
+      "smoothing": 0.001,
+      "micro_f1": 0.3024,
+      "macro_f1": 0.3172
+    },
+    {
+      "min_count": 10,
+      "smoothing": 0.01,
+      "micro_f1": 0.3147,
+      "macro_f1": 0.3238
+    },
+    {
+      "min_count": 10,
+      "smoothing": 0.1,
+      "micro_f1": 0.32,
+      "macro_f1": 0.314
+    },
+    {
+      "min_count": 10,
+      "smoothing": 1.0,
+      "micro_f1": 0.3186,
+      "macro_f1": 0.3038
+    }
+  ]
+}
