@@ -5,6 +5,8 @@ Owner: Ahmed.
 
 from __future__ import annotations
 
+import time
+
 from resumind.parsing.api import parse_text
 from resumind.parsing.rules import (
     extract_emails,
@@ -51,6 +53,14 @@ def test_extract_emails_returns_exact_spans():
         assert email.label == "EMAIL"
         assert email.source == "regex"
         assert email.confidence == 1.0
+
+
+def test_extract_emails_is_fast_on_long_text_without_spaces():
+    text = "a." * 50_000
+
+    start = time.perf_counter()
+    assert extract_emails(text) == []
+    assert time.perf_counter() - start < 1
 
 
 def test_extract_phones_support_international_and_egyptian_numbers():

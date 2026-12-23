@@ -12,7 +12,10 @@ from datetime import date
 from resumind.parsing.cleaner import parse_heading
 from resumind.schema import Entity
 
-_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+# The lookbehind starts each match at the first character, so long text stays fast.
+_EMAIL_RE = re.compile(
+    r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+)
 
 # Phone-shaped runs; the digit count and date-style contents are checked after.
 _PHONE_RE = re.compile(r"(?<![\w/+])(?:\+?\d|\(\d{1,4}\))[\d ().-]{6,16}\d(?![\w@/])")
