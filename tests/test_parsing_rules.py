@@ -5,6 +5,8 @@ Owner: Ahmed.
 
 from __future__ import annotations
 
+import time
+
 from resumind.parsing.api import parse_text
 from resumind.parsing.rules import (
     extract_emails,
@@ -51,6 +53,14 @@ def test_extract_emails_returns_exact_spans():
         assert email.label == "EMAIL"
         assert email.source == "regex"
         assert email.confidence == 1.0
+
+
+def test_extract_emails_is_fast_on_long_text_without_spaces():
+    text = "a." * 50_000
+
+    start = time.perf_counter()
+    assert extract_emails(text) == []
+    assert time.perf_counter() - start < 1
 
 
 def test_extract_phones_support_international_and_egyptian_numbers():
@@ -142,6 +152,8 @@ def test_extract_graduation_years_keeps_only_the_end_of_a_range():
         "B.Sc. Computer Science (2018 - 2022)",
         "B.Sc. Computer Science (2018–2022)",
         "B.Sc. Computer Science (2018 to 2022)",
+        "B.Sc. Computer Science (Sep 2018 - Jul 2022)",
+        "B.Sc. Computer Science (09/2018 - 07/2022)",
     ):
         years, entities = extract_graduation_years(text)
         assert years == [2022]
@@ -161,6 +173,19 @@ def test_extract_graduation_years_dedupes_and_ignores_unrelated_dates():
     assert extract_graduation_years(text)[0] == [2021]
 
 
+def test_extract_graduation_years_ignores_sections_after_education():
+    text = (
+        "EDUCATION\n"
+        "B.Sc. Computer Science, 2018 - 2022\n"
+        "Awards: Hackathon 2020\n"
+        "\n"
+        "COURSES\n"
+        "Machine Learning, 2024\n"
+    )
+
+    assert extract_graduation_years(text)[0] == [2022]
+
+
 def test_extract_years_experience_reads_common_phrases():
     text = "I have 5+ years of experience. Before that, 3.5 yrs exp."
 
@@ -175,6 +200,11 @@ def test_extract_years_experience_reads_common_phrases():
 
 def test_extract_years_experience_reads_over_and_professional():
     assert extract_years_experience("over 4 years of professional experience")[0] == 4.0
+
+
+def test_extract_years_experience_reads_possessive_years():
+    assert extract_years_experience("3 years' experience")[0] == 3.0
+    assert extract_years_experience("3 years’ work experience")[0] == 3.0
 
 
 def test_extract_years_experience_ignores_ages():
@@ -203,6 +233,21 @@ def test_extract_years_experience_sums_month_ranges():
     assert extract_years_experience(text, current_year=2026)[0] == 2.5
 
 
+def test_extract_years_experience_reads_numeric_and_short_dates():
+    for dates in (
+        "01/2020 - 07/2022",
+        "1/2020 – 7/2022",
+        "2020-01 to 2022-07",
+        "Jan '20 - Jul '22",
+        "Jan. 2020 - 07/2022",
+    ):
+        text = f"EXPERIENCE\nEngineer, {dates}"
+        assert extract_years_experience(text, current_year=2026)[0] == 2.5
+
+    text = "EXPERIENCE\nEngineer, 01/2024 - Present"
+    assert extract_years_experience(text, current_year=2026, current_month=7)[0] == 2.5
+
+
 def test_extract_years_experience_reads_present_month_range():
     text = "EXPERIENCE\nEngineer, Jan 2024 - Present"
 
@@ -219,6 +264,21 @@ def test_extract_years_experience_ignores_education_ranges():
     text = "EDUCATION\nB.Sc., 2018 - 2022"
 
     assert extract_years_experience(text, current_year=2026) == (None, [])
+
+
+def test_extract_years_experience_ignores_sections_after_experience():
+    text = (
+        "EXPERIENCE\n"
+        "Intern at Acme, Jul 2025 - Sep 2025\n"
+        "\n"
+        "CERTIFICATIONS\n"
+        "CCNA, 2019 - 2022\n"
+        "\n"
+        "VOLUNTEERING\n"
+        "IEEE member, 2020 - 2024\n"
+    )
+
+    assert extract_years_experience(text, current_year=2026)[0] == 0.2
 
 
 def test_extract_years_experience_explicit_phrase_beats_ranges():
@@ -306,6 +366,42 @@ def test_extract_skills_ignores_short_skills_in_normal_words():
 def test_extract_skills_matches_short_skills_only_in_exact_case():
     assert extract_skills("Go and R")[0] == ["go", "r"]
     assert extract_skills("go and r")[0] == []
+
+
+def test_extract_skills_matches_names_wrapped_over_two_lines():
+    text = "Built machine\nlearning models and Power\nBI reports"
+    skills, entities = extract_skills(text)
+
+    assert skills == ["machine learning", "power bi"]
+    for entity in entities:
+        assert text[entity.start : entity.end] == entity.text
+
+    assert extract_skills("Machine\n\nLearning")[0] == []
+
+
+def test_extract_skills_ignores_skill_names_used_as_normal_words():
+    for text in (
+        "I excel at teamwork",
+        "Worked at American Express",
+        "express my ideas",
+        "SWIFT transfers",
+        "Go to market strategy",
+        "Grade C",
+        "Graduated in Spring 2024",
+    ):
+        assert extract_skills(text)[0] == []
+
+
+def test_extract_skills_matches_ambiguous_names_in_lists():
+    assert extract_skills("Java, Spring, Hibernate")[0] == ["java", "spring"]
+    assert extract_skills("node.js, express and excel")[0] == ["excel", "express", "node.js"]
+    assert extract_skills("Built apps in Swift with Spark")[0] == ["apache spark", "swift"]
+
+
+def test_extract_skills_matches_embedded_and_parallel_tools():
+    skills, _ = extract_skills("Arduino, Verilog, ROS2, OpenMP, MPI and REST APIs")
+
+    assert skills == ["arduino", "mpi", "openmp", "rest api", "ros", "verilog"]
 
 
 def test_extract_skills_ignores_excluded_spans():

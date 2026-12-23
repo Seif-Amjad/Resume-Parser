@@ -8,10 +8,16 @@ from __future__ import annotations
 
 import io
 import os
+import warnings
 from pathlib import Path
 from typing import Any, BinaryIO
 
+from resumind.parsing.cleaner import parse_heading
+
 SUPPORTED_EXTENSIONS: frozenset[str] = frozenset({".pdf", ".docx", ".txt"})
+
+# Narrowest empty strip, in PDF points, that counts as a gap between columns.
+_COLUMN_GAP = 10
 
 
 def source_name(file: str | os.PathLike[str] | BinaryIO) -> str:
@@ -49,7 +55,7 @@ def _read_bytes(file: str | os.PathLike[str] | BinaryIO) -> bytes:
 
 
 def _extract_pdf(data: bytes, name: str) -> str:
-    """Extract PDF text page by page, skipping empty pages."""
+    """Extract PDF text page by page, skipping empty pages. Warns if there is none."""
     try:
         import pdfplumber
     except ImportError as exc:
@@ -59,11 +65,95 @@ def _extract_pdf(data: bytes, name: str) -> str:
 
     try:
         with pdfplumber.open(io.BytesIO(data)) as pdf:
-            pages = [(page.extract_text() or "").strip() for page in pdf.pages]
+            pages = [_page_text(page).strip() for page in pdf.pages]
     except Exception as exc:
         raise ValueError(f"Could not read PDF file {name!r}: invalid or corrupt.") from exc
 
-    return "\n".join(page for page in pages if page)
+    text = "\n".join(page for page in pages if page)
+    if not text:
+        warnings.warn(f"No text found in PDF file {name!r}: it may be a scanned image.")
+    return text
+
+
+def _page_text(page: Any) -> str:
+    """Page text, with the left column before the right one in a two-column block."""
+    block = _find_columns(page)
+    if block is None:
+        return page.extract_text() or ""
+
+    top, bottom, middle = block
+    parts = [
+        _page_text(page.filter(lambda obj: _center(obj)[1] < top)),
+        page.filter(
+            lambda obj: top <= _center(obj)[1] <= bottom and _center(obj)[0] < middle
+        ).extract_text(),
+        page.filter(
+            lambda obj: top <= _center(obj)[1] <= bottom and _center(obj)[0] >= middle
+        ).extract_text(),
+        _page_text(page.filter(lambda obj: _center(obj)[1] > bottom)),
+    ]
+    return "\n".join(part for part in parts if part)
+
+
+def _center(obj: dict[str, Any]) -> tuple[float, float]:
+    return (obj["x0"] + obj["x1"]) / 2, (obj["top"] + obj["bottom"]) / 2
+
+
+def _find_columns(page: Any) -> tuple[float, float, float] | None:
+    """(top, bottom, middle x) of the tallest two-column block, or None.
+
+    Both sides need a section heading of their own, so right-aligned dates in
+    a one-column resume are not taken for a column.
+    """
+    from pdfplumber.utils import cluster_objects
+
+    rows = cluster_objects(page.extract_words(), "top", tolerance=3)
+    middles = set()
+    for row in rows:
+        row.sort(key=lambda word: word["x0"])
+        for index, word in enumerate(row):
+            if _is_heading(row[index:]):
+                middles.add(word["x0"] - _COLUMN_GAP / 2)
+
+    best = None
+    best_rows = 0
+    for middle in sorted(middles):
+        block: list[list[dict[str, Any]]] = []
+        for row in rows + [None]:
+            if row is not None and not _crosses(row, middle):
+                block.append(row)
+                continue
+            if len(block) > best_rows and _has_two_headings(block, middle):
+                best_rows = len(block)
+                best = (
+                    min(word["top"] for word in block[0]),
+                    max(word["bottom"] for word in block[-1]),
+                    middle,
+                )
+            block = []
+    return best
+
+
+def _crosses(row: list[dict[str, Any]], middle: float) -> bool:
+    """True when a word of the row is inside the gap around ``middle``."""
+    for word in row:
+        if word["x0"] < middle + _COLUMN_GAP / 2 and word["x1"] > middle - _COLUMN_GAP / 2:
+            return True
+    return False
+
+
+def _has_two_headings(rows: list[list[dict[str, Any]]], middle: float) -> bool:
+    """True when there is a section heading on each side of ``middle``."""
+    left = right = False
+    for row in rows:
+        left = left or _is_heading([word for word in row if word["x1"] <= middle])
+        right = right or _is_heading([word for word in row if word["x0"] >= middle])
+    return left and right
+
+
+def _is_heading(words: list[dict[str, Any]]) -> bool:
+    heading = parse_heading(" ".join(word["text"] for word in words))
+    return heading is not None and not heading[1]
 
 
 def _extract_docx(data: bytes, name: str) -> str:

@@ -12,7 +12,10 @@ from datetime import date
 from resumind.parsing.cleaner import parse_heading
 from resumind.schema import Entity
 
-_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+# The lookbehind starts each match at the first character, so long text stays fast.
+_EMAIL_RE = re.compile(
+    r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+)
 
 # Phone-shaped runs; the digit count and date-style contents are checked after.
 _PHONE_RE = re.compile(r"(?<![\w/+])(?:\+?\d|\(\d{1,4}\))[\d ().-]{6,16}\d(?![\w@/])")
@@ -45,7 +48,7 @@ _GRADUATION_CUE_RE = re.compile(
 )
 
 _YEARS_EXPERIENCE_RE = re.compile(
-    r"(?<!\d)(\d{1,2}(?:\.\d)?)\s*\+?\s*(?:years?|yrs?)\s+(?:of\s+)?"
+    r"(?<!\d)(\d{1,2}(?:\.\d)?)\s*\+?\s*(?:years?|yrs?)['’]?\s+(?:of\s+)?"
     r"(?:professional\s+|relevant\s+|work\s+|industry\s+)?(?:experience|exp)\b",
     re.IGNORECASE,
 )
@@ -81,15 +84,18 @@ _MONTH_PATTERN = (
     r"(?:january|jan|february|feb|march|mar|april|apr|may|june|jun|"
     r"july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)"
 )
+# "Jan 2020", "Jan '20", "01/2020" or "2020-01".
+_MONTH_DATE = (
+    rf"(?:{_MONTH_PATTERN}\.?\s+(?:(?:19|20)\d{{2}}|['’]\d{{2}})"
+    r"|(?:0?[1-9]|1[0-2])/(?:19|20)\d{2}"
+    r"|(?:19|20)\d{2}-(?:0[1-9]|1[0-2]))"
+)
 _MONTH_RANGE_RE = re.compile(
-    rf"\b(?P<start_month>{_MONTH_PATTERN})\.?\s+(?P<start_year>(?:19|20)\d{{2}})\s*"
-    rf"(?:-|–|—|to)\s*"
-    rf"(?P<end_month>{_MONTH_PATTERN})\.?\s+(?P<end_year>(?:19|20)\d{{2}})\b",
+    rf"(?<![\w/])(?P<start>{_MONTH_DATE})\s*(?:-|–|—|to)\s*(?P<end>{_MONTH_DATE})(?![\w/])",
     re.IGNORECASE,
 )
 _MONTH_PRESENT_RE = re.compile(
-    rf"\b(?P<month>{_MONTH_PATTERN})\.?\s+(?P<year>(?:19|20)\d{{2}})\s*"
-    rf"(?:-|–|—|to)\s*(?:present|current|now)\b",
+    rf"(?<![\w/])(?P<start>{_MONTH_DATE})\s*(?:-|–|—|to)\s*(?:present|current|now)\b",
     re.IGNORECASE,
 )
 _EXPERIENCE_YEAR_RANGE_RE = re.compile(
@@ -203,26 +209,27 @@ def extract_graduation_years(text: str) -> tuple[list[int], list[Entity]]:
         line_start = offset
         offset += len(line)
 
+        section = current_section
         heading = parse_heading(line)
-        inline_education = False
         if heading:
-            key, inline = heading
-            if inline:
-                inline_education = key == "education"
-            else:
-                current_section = key
+            section, inline = heading
+            if not inline:
+                current_section = section
 
-        eligible = (
-            current_section == "education"
-            or inline_education
-            or _GRADUATION_CUE_RE.search(line)
-        )
-        if not eligible:
+        if section != "education" and not _GRADUATION_CUE_RE.search(line):
             continue
 
         range_spans: list[tuple[int, int]] = []
         for match in _PRESENT_RANGE_RE.finditer(line):
             range_spans.append(match.span())
+        for match in _MONTH_RANGE_RE.finditer(line):
+            range_spans.append(match.span())
+            year = _YEAR_RE.search(line, match.start("end"), match.end("end"))
+            if year:
+                years.append(int(year.group()))
+                entities.append(
+                    _year_entity(text, line_start + year.start(), line_start + year.end())
+                )
         for match in _YEAR_RANGE_RE.finditer(line):
             range_spans.append(match.span())
             start = line_start + match.start("end")
@@ -242,13 +249,24 @@ def extract_graduation_years(text: str) -> tuple[list[int], list[Entity]]:
     return sorted(set(years)), entities
 
 
-def _month_number(name: str) -> int:
-    return _MONTHS[name.lower()]
-
-
 def _month_index(year: int, month: int) -> int:
     """Month index used for date arithmetic; January is month 1."""
     return year * 12 + month - 1
+
+
+def _parse_month(value: str) -> int:
+    """Month index of a date matched by ``_MONTH_DATE``."""
+    if "/" in value:
+        month, year = value.split("/")
+    elif value[0].isdigit():
+        year, month = value.split("-")
+    else:
+        name, year = value.split()
+        month = _MONTHS[name.rstrip(".").lower()]
+    year = year.lstrip("'’")
+    if len(year) == 2:
+        year = ("19" if year >= "70" else "20") + year
+    return _month_index(int(year), int(month))
 
 
 def _append_interval(intervals: list[tuple[int, int]], start: int, end: int) -> None:
@@ -266,37 +284,26 @@ def _experience_intervals(
     current_section = "other"
 
     for line in text.splitlines():
+        section = current_section
         heading = parse_heading(line)
-        inline_experience = False
         if heading:
-            key, inline = heading
-            if inline:
-                inline_experience = key == "experience"
-            else:
-                current_section = key
+            section, inline = heading
+            if not inline:
+                current_section = section
 
-        if current_section != "experience" and not inline_experience:
+        if section != "experience":
             continue
 
         used_spans: list[tuple[int, int]] = []
 
         for match in _MONTH_RANGE_RE.finditer(line):
-            start = _month_index(
-                int(match.group("start_year")),
-                _month_number(match.group("start_month")),
-            )
-            end = _month_index(
-                int(match.group("end_year")),
-                _month_number(match.group("end_month")),
-            )
+            start = _parse_month(match.group("start"))
+            end = _parse_month(match.group("end"))
             _append_interval(intervals, start, end)
             used_spans.append(match.span())
 
         for match in _MONTH_PRESENT_RE.finditer(line):
-            start = _month_index(
-                int(match.group("year")),
-                _month_number(match.group("month")),
-            )
+            start = _parse_month(match.group("start"))
             end = _month_index(current_year, current_month)
             _append_interval(intervals, start, end)
             used_spans.append(match.span())
