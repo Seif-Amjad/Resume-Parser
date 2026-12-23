@@ -161,6 +161,19 @@ def test_extract_graduation_years_dedupes_and_ignores_unrelated_dates():
     assert extract_graduation_years(text)[0] == [2021]
 
 
+def test_extract_graduation_years_ignores_sections_after_education():
+    text = (
+        "EDUCATION\n"
+        "B.Sc. Computer Science, 2018 - 2022\n"
+        "Awards: Hackathon 2020\n"
+        "\n"
+        "COURSES\n"
+        "Machine Learning, 2024\n"
+    )
+
+    assert extract_graduation_years(text)[0] == [2022]
+
+
 def test_extract_years_experience_reads_common_phrases():
     text = "I have 5+ years of experience. Before that, 3.5 yrs exp."
 
@@ -219,6 +232,21 @@ def test_extract_years_experience_ignores_education_ranges():
     text = "EDUCATION\nB.Sc., 2018 - 2022"
 
     assert extract_years_experience(text, current_year=2026) == (None, [])
+
+
+def test_extract_years_experience_ignores_sections_after_experience():
+    text = (
+        "EXPERIENCE\n"
+        "Intern at Acme, Jul 2025 - Sep 2025\n"
+        "\n"
+        "CERTIFICATIONS\n"
+        "CCNA, 2019 - 2022\n"
+        "\n"
+        "VOLUNTEERING\n"
+        "IEEE member, 2020 - 2024\n"
+    )
+
+    assert extract_years_experience(text, current_year=2026)[0] == 0.2
 
 
 def test_extract_years_experience_explicit_phrase_beats_ranges():

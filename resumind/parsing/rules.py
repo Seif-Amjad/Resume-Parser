@@ -203,21 +203,14 @@ def extract_graduation_years(text: str) -> tuple[list[int], list[Entity]]:
         line_start = offset
         offset += len(line)
 
+        section = current_section
         heading = parse_heading(line)
-        inline_education = False
         if heading:
-            key, inline = heading
-            if inline:
-                inline_education = key == "education"
-            else:
-                current_section = key
+            section, inline = heading
+            if not inline:
+                current_section = section
 
-        eligible = (
-            current_section == "education"
-            or inline_education
-            or _GRADUATION_CUE_RE.search(line)
-        )
-        if not eligible:
+        if section != "education" and not _GRADUATION_CUE_RE.search(line):
             continue
 
         range_spans: list[tuple[int, int]] = []
@@ -266,16 +259,14 @@ def _experience_intervals(
     current_section = "other"
 
     for line in text.splitlines():
+        section = current_section
         heading = parse_heading(line)
-        inline_experience = False
         if heading:
-            key, inline = heading
-            if inline:
-                inline_experience = key == "experience"
-            else:
-                current_section = key
+            section, inline = heading
+            if not inline:
+                current_section = section
 
-        if current_section != "experience" and not inline_experience:
+        if section != "experience":
             continue
 
         used_spans: list[tuple[int, int]] = []

@@ -139,6 +139,22 @@ def test_split_sections_inline_heading_does_not_change_current_section():
     assert "Built dashboards for sales" not in sections["skills"]
 
 
+@pytest.mark.parametrize(
+    "heading",
+    ["CERTIFICATIONS", "Honors & Awards", "Languages:", "Volunteering", "Courses"],
+)
+def test_split_sections_ends_a_section_at_other_headings(heading):
+    sections = split_sections(f"EXPERIENCE\nIntern at Acme\n{heading}\nSome text")
+
+    assert sections == {"experience": "Intern at Acme", "other": "Some text"}
+
+
+def test_split_sections_keeps_programming_languages_in_skills():
+    text = "SKILLS\nLanguages: Python, C++\nTools: Git"
+
+    assert split_sections(text) == {"skills": "Python, C++\nGit"}
+
+
 def test_split_sections_puts_preamble_in_other():
     sections = split_sections("Jane Doe\nCairo, Egypt\n\nSKILLS\nPython")
     assert sections["other"] == "Jane Doe\nCairo, Egypt"
