@@ -131,6 +131,7 @@ so names and locations are not masked.
 | `top_k` | `int` | Shortlist size. |
 | `shortlist` | property | `candidates[:top_k]`. |
 | `is_stub` | `bool` | Always `False` now that the real scorer is used. |
+| `ner_used` | `bool` | `False` when any resume was parsed without the NER model, so its name and location were **not masked**. The app should show this. |
 
 **`CandidateResult`**
 

@@ -209,12 +209,17 @@ class CandidateResult:
 
 @dataclass
 class ScreeningResult:
-    """All candidates for one job description, best first."""
+    """All candidates for one job description, best first.
+
+    ``ner_used`` is False when any resume was parsed without the NER model, so
+    its name and location were not masked before scoring.
+    """
 
     job_description: str
     candidates: list[CandidateResult]
     top_k: int = 10
     is_stub: bool = False
+    ner_used: bool = False
 
     @property
     def shortlist(self) -> list[CandidateResult]:

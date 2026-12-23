@@ -145,6 +145,13 @@ def no_models(name, loader):
     return None
 
 
+def test_screen_says_if_ner_was_used(fake_models):
+    with_ner = parse_text(MATCHING)
+    with_ner.is_stub = False  # what parse_text sets once NER has run
+    assert resumind.screen(JOB, [with_ner]).ner_used
+    assert not resumind.screen(JOB, [with_ner, UNRELATED]).ner_used
+
+
 def test_screen_needs_the_cross_encoder(fake_models, monkeypatch):
     monkeypatch.setattr(pipeline, "load_trained_model", no_models)
     with pytest.raises(FileNotFoundError, match="train_cross_encoder.py"):

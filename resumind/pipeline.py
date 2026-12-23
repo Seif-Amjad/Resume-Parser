@@ -158,4 +158,10 @@ def screen(
                 parsed=parsed_resumes[i],
             )
         )
-    return ScreeningResult(job_description=job_description, candidates=candidates, top_k=top_k)
+    return ScreeningResult(
+        job_description=job_description,
+        candidates=candidates,
+        top_k=top_k,
+        # is_stub means the resume was parsed without NER.
+        ner_used=not any(parsed.is_stub for parsed in parsed_resumes),
+    )
