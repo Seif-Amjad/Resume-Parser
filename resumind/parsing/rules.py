@@ -219,6 +219,14 @@ def extract_graduation_years(text: str) -> tuple[list[int], list[Entity]]:
         range_spans: list[tuple[int, int]] = []
         for match in _PRESENT_RANGE_RE.finditer(line):
             range_spans.append(match.span())
+        for match in _MONTH_RANGE_RE.finditer(line):
+            range_spans.append(match.span())
+            year = _YEAR_RE.search(line, match.start("end"), match.end("end"))
+            if year:
+                years.append(int(year.group()))
+                entities.append(
+                    _year_entity(text, line_start + year.start(), line_start + year.end())
+                )
         for match in _YEAR_RANGE_RE.finditer(line):
             range_spans.append(match.span())
             start = line_start + match.start("end")

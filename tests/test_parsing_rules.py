@@ -142,6 +142,8 @@ def test_extract_graduation_years_keeps_only_the_end_of_a_range():
         "B.Sc. Computer Science (2018 - 2022)",
         "B.Sc. Computer Science (2018–2022)",
         "B.Sc. Computer Science (2018 to 2022)",
+        "B.Sc. Computer Science (Sep 2018 - Jul 2022)",
+        "B.Sc. Computer Science (09/2018 - 07/2022)",
     ):
         years, entities = extract_graduation_years(text)
         assert years == [2022]
