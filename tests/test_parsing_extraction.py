@@ -422,6 +422,11 @@ def test_extract_pdf_keeps_right_aligned_dates_on_their_line():
     assert text == "EXPERIENCE\nIntern at Acme Jul 2024 - Jul 2025\nSKILLS\nPython, SQL"
 
 
+def test_extract_pdf_warns_when_there_is_no_text():
+    with pytest.warns(UserWarning, match="blank_page.pdf"):
+        assert extract_text(FIXTURES / "blank_page.pdf") == ""
+
+
 def test_extract_pdf_from_named_stream():
     stream = io.BytesIO((FIXTURES / "sample_resume.pdf").read_bytes())
     stream.name = "upload.pdf"

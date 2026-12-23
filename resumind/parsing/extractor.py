@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import io
 import os
+import warnings
 from pathlib import Path
 from typing import Any, BinaryIO
 
@@ -54,7 +55,7 @@ def _read_bytes(file: str | os.PathLike[str] | BinaryIO) -> bytes:
 
 
 def _extract_pdf(data: bytes, name: str) -> str:
-    """Extract PDF text page by page, skipping empty pages."""
+    """Extract PDF text page by page, skipping empty pages. Warns if there is none."""
     try:
         import pdfplumber
     except ImportError as exc:
@@ -68,7 +69,10 @@ def _extract_pdf(data: bytes, name: str) -> str:
     except Exception as exc:
         raise ValueError(f"Could not read PDF file {name!r}: invalid or corrupt.") from exc
 
-    return "\n".join(page for page in pages if page)
+    text = "\n".join(page for page in pages if page)
+    if not text:
+        warnings.warn(f"No text found in PDF file {name!r}: it may be a scanned image.")
+    return text
 
 
 def _page_text(page: Any) -> str:
