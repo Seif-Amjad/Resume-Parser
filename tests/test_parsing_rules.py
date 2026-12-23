@@ -190,6 +190,11 @@ def test_extract_years_experience_reads_over_and_professional():
     assert extract_years_experience("over 4 years of professional experience")[0] == 4.0
 
 
+def test_extract_years_experience_reads_possessive_years():
+    assert extract_years_experience("3 years' experience")[0] == 3.0
+    assert extract_years_experience("3 years’ work experience")[0] == 3.0
+
+
 def test_extract_years_experience_ignores_ages():
     assert extract_years_experience("10 years old") == (None, [])
 
@@ -214,6 +219,21 @@ def test_extract_years_experience_sums_month_ranges():
     text = "EXPERIENCE\nEngineer, Jan 2020 - Jul 2022"
 
     assert extract_years_experience(text, current_year=2026)[0] == 2.5
+
+
+def test_extract_years_experience_reads_numeric_and_short_dates():
+    for dates in (
+        "01/2020 - 07/2022",
+        "1/2020 – 7/2022",
+        "2020-01 to 2022-07",
+        "Jan '20 - Jul '22",
+        "Jan. 2020 - 07/2022",
+    ):
+        text = f"EXPERIENCE\nEngineer, {dates}"
+        assert extract_years_experience(text, current_year=2026)[0] == 2.5
+
+    text = "EXPERIENCE\nEngineer, 01/2024 - Present"
+    assert extract_years_experience(text, current_year=2026, current_month=7)[0] == 2.5
 
 
 def test_extract_years_experience_reads_present_month_range():

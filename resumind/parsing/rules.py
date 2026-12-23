@@ -45,7 +45,7 @@ _GRADUATION_CUE_RE = re.compile(
 )
 
 _YEARS_EXPERIENCE_RE = re.compile(
-    r"(?<!\d)(\d{1,2}(?:\.\d)?)\s*\+?\s*(?:years?|yrs?)\s+(?:of\s+)?"
+    r"(?<!\d)(\d{1,2}(?:\.\d)?)\s*\+?\s*(?:years?|yrs?)['’]?\s+(?:of\s+)?"
     r"(?:professional\s+|relevant\s+|work\s+|industry\s+)?(?:experience|exp)\b",
     re.IGNORECASE,
 )
@@ -81,15 +81,18 @@ _MONTH_PATTERN = (
     r"(?:january|jan|february|feb|march|mar|april|apr|may|june|jun|"
     r"july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)"
 )
+# "Jan 2020", "Jan '20", "01/2020" or "2020-01".
+_MONTH_DATE = (
+    rf"(?:{_MONTH_PATTERN}\.?\s+(?:(?:19|20)\d{{2}}|['’]\d{{2}})"
+    r"|(?:0?[1-9]|1[0-2])/(?:19|20)\d{2}"
+    r"|(?:19|20)\d{2}-(?:0[1-9]|1[0-2]))"
+)
 _MONTH_RANGE_RE = re.compile(
-    rf"\b(?P<start_month>{_MONTH_PATTERN})\.?\s+(?P<start_year>(?:19|20)\d{{2}})\s*"
-    rf"(?:-|–|—|to)\s*"
-    rf"(?P<end_month>{_MONTH_PATTERN})\.?\s+(?P<end_year>(?:19|20)\d{{2}})\b",
+    rf"(?<![\w/])(?P<start>{_MONTH_DATE})\s*(?:-|–|—|to)\s*(?P<end>{_MONTH_DATE})(?![\w/])",
     re.IGNORECASE,
 )
 _MONTH_PRESENT_RE = re.compile(
-    rf"\b(?P<month>{_MONTH_PATTERN})\.?\s+(?P<year>(?:19|20)\d{{2}})\s*"
-    rf"(?:-|–|—|to)\s*(?:present|current|now)\b",
+    rf"(?<![\w/])(?P<start>{_MONTH_DATE})\s*(?:-|–|—|to)\s*(?:present|current|now)\b",
     re.IGNORECASE,
 )
 _EXPERIENCE_YEAR_RANGE_RE = re.compile(
@@ -235,13 +238,24 @@ def extract_graduation_years(text: str) -> tuple[list[int], list[Entity]]:
     return sorted(set(years)), entities
 
 
-def _month_number(name: str) -> int:
-    return _MONTHS[name.lower()]
-
-
 def _month_index(year: int, month: int) -> int:
     """Month index used for date arithmetic; January is month 1."""
     return year * 12 + month - 1
+
+
+def _parse_month(value: str) -> int:
+    """Month index of a date matched by ``_MONTH_DATE``."""
+    if "/" in value:
+        month, year = value.split("/")
+    elif value[0].isdigit():
+        year, month = value.split("-")
+    else:
+        name, year = value.split()
+        month = _MONTHS[name.rstrip(".").lower()]
+    year = year.lstrip("'’")
+    if len(year) == 2:
+        year = ("19" if year >= "70" else "20") + year
+    return _month_index(int(year), int(month))
 
 
 def _append_interval(intervals: list[tuple[int, int]], start: int, end: int) -> None:
@@ -272,22 +286,13 @@ def _experience_intervals(
         used_spans: list[tuple[int, int]] = []
 
         for match in _MONTH_RANGE_RE.finditer(line):
-            start = _month_index(
-                int(match.group("start_year")),
-                _month_number(match.group("start_month")),
-            )
-            end = _month_index(
-                int(match.group("end_year")),
-                _month_number(match.group("end_month")),
-            )
+            start = _parse_month(match.group("start"))
+            end = _parse_month(match.group("end"))
             _append_interval(intervals, start, end)
             used_spans.append(match.span())
 
         for match in _MONTH_PRESENT_RE.finditer(line):
-            start = _month_index(
-                int(match.group("year")),
-                _month_number(match.group("month")),
-            )
+            start = _parse_month(match.group("start"))
             end = _month_index(current_year, current_month)
             _append_interval(intervals, start, end)
             used_spans.append(match.span())
