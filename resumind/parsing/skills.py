@@ -26,6 +26,12 @@ _CASE_SENSITIVE = set()
 for term in _VOCAB["case_sensitive"]:
     _CASE_SENSITIVE.add(term.lower())
 
+# Everyday words that only count inside a list, unless written in their exact form.
+_AMBIGUOUS = set(_VOCAB["ambiguous"])
+
+# Phrases that contain a skill name but are not a skill, like "American Express".
+_NOT_SKILLS = set(_VOCAB["not_skills"])
+
 # spaCy splits terms with punctuation into several tokens, so match those with regex.
 _REGEX_SKILLS = set()
 for term in _CANONICAL:
@@ -50,7 +56,7 @@ _REGEX_RE = re.compile(
 # Normal terms match in any case; short or ambiguous ones only in exact form.
 _LOWER_TERMS = {}
 for term, canonical in _CANONICAL.items():
-    if term in _REGEX_SKILLS or term in _CASE_SENSITIVE:
+    if term in _REGEX_SKILLS or (term in _CASE_SENSITIVE and term not in _AMBIGUOUS):
         continue
     _LOWER_TERMS[term] = canonical
 
@@ -73,7 +79,7 @@ def _matchers():
         orth = PhraseMatcher(nlp.vocab, attr="ORTH")
 
         lower_patterns = []
-        for term in _LOWER_TERMS:
+        for term in [*_LOWER_TERMS, *_NOT_SKILLS]:
             lower_patterns.append(nlp.make_doc(term))
         lower.add("SKILL", lower_patterns)
 
@@ -108,6 +114,15 @@ def _blocked_by_symbol(text: str, start: int, end: int) -> bool:
     return False
 
 
+def _in_list(text: str, start: int, end: int) -> bool:
+    """True when the word is an item of its own, as in "Java, Spring, SQL"."""
+    before = text[max(0, start - 5) : start].rstrip(" ").lower()
+    after = text[end : end + 5].lstrip(" ").lower()
+    starts = not before or before[-1] in ",;:|/•·-(\n" or before.endswith(" and")
+    ends = not after or after[0] in ",;|/.)\n" or after.startswith("and ")
+    return starts and ends
+
+
 def _span_sort_key(span: tuple[int, int]) -> tuple[int, int]:
     return (-(span[1] - span[0]), span[0])
 
@@ -130,7 +145,11 @@ def extract_skills(
 
     spans: list[tuple[int, int]] = []
     for _, start, end in lower(doc):
-        spans.append(_match_span(doc, start, end))
+        span_start, span_end = _match_span(doc, start, end)
+        if text[span_start:span_end].lower() in _AMBIGUOUS:
+            if not _in_list(text, span_start, span_end):
+                continue
+        spans.append((span_start, span_end))
 
     for _, start, end in orth(doc):
         span_start, span_end = _match_span(doc, start, end)
@@ -150,7 +169,11 @@ def extract_skills(
     for start, end in sorted(set(spans), key=_span_sort_key):
         if _overlaps(start, end, excluded) or _overlaps(start, end, kept):
             continue
-        canonical = _CANONICAL.get(" ".join(text[start:end].lower().split()))
+        term = " ".join(text[start:end].lower().split())
+        if term in _NOT_SKILLS:
+            kept.append((start, end))
+            continue
+        canonical = _CANONICAL.get(term)
         if not canonical:
             continue
         kept.append((start, end))

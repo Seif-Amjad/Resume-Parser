@@ -358,6 +358,31 @@ def test_extract_skills_matches_short_skills_only_in_exact_case():
     assert extract_skills("go and r")[0] == []
 
 
+def test_extract_skills_ignores_skill_names_used_as_normal_words():
+    for text in (
+        "I excel at teamwork",
+        "Worked at American Express",
+        "express my ideas",
+        "SWIFT transfers",
+        "Go to market strategy",
+        "Grade C",
+        "Graduated in Spring 2024",
+    ):
+        assert extract_skills(text)[0] == []
+
+
+def test_extract_skills_matches_ambiguous_names_in_lists():
+    assert extract_skills("Java, Spring, Hibernate")[0] == ["java", "spring"]
+    assert extract_skills("node.js, express and excel")[0] == ["excel", "express", "node.js"]
+    assert extract_skills("Built apps in Swift with Spark")[0] == ["apache spark", "swift"]
+
+
+def test_extract_skills_matches_embedded_and_parallel_tools():
+    skills, _ = extract_skills("Arduino, Verilog, ROS2, OpenMP, MPI and REST APIs")
+
+    assert skills == ["arduino", "mpi", "openmp", "rest api", "ros", "verilog"]
+
+
 def test_extract_skills_ignores_excluded_spans():
     assert extract_skills("python@mail.com", [(0, 15)]) == ([], [])
     assert extract_skills("github.com/java-repo", [(0, 20)]) == ([], [])
