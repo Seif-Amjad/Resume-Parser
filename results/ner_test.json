@@ -20,10 +20,10 @@
   ],
   "note": "Single-pass evaluation on the held-out test split: these 21 resumes were never seen during training or epoch selection. PHONE is excluded because DataTurks has no PHONE gold label. DataTurks SKILL annotations are often paragraph-long, so exact-boundary SKILL F1 understates the deterministic skill-list extraction; SKILL matches are kept alongside overlapping NER entities, and predicted spans are resolved with the same non-SKILL > SKILL rule as the gold tags. DataTurks EMAIL annotations are mostly Indeed profile URLs rather than email addresses, so the regex EMAIL extraction finds none of them.",
   "rules_only": {
-    "precision": 0.0728,
+    "precision": 0.0733,
     "recall": 0.0766,
-    "micro_f1": 0.0747,
-    "macro_f1": 0.0361,
+    "micro_f1": 0.0749,
+    "macro_f1": 0.0403,
     "per_label": {
       "COLLEGE": {
         "precision": 0.0,
@@ -56,9 +56,9 @@
         "support": 21.0
       },
       "GRADUATION_YEAR": {
-        "precision": 0.1778,
+        "precision": 0.2222,
         "recall": 0.4444,
-        "f1": 0.254,
+        "f1": 0.2963,
         "support": 18.0
       },
       "LOCATION": {
@@ -74,9 +74,9 @@
         "support": 22.0
       },
       "SKILL": {
-        "precision": 0.0622,
+        "precision": 0.0614,
         "recall": 0.3968,
-        "f1": 0.1075,
+        "f1": 0.1064,
         "support": 63.0
       },
       "YEARS_EXPERIENCE": {
@@ -156,10 +156,10 @@
     }
   },
   "hybrid": {
-    "precision": 0.2559,
+    "precision": 0.257,
     "recall": 0.4246,
-    "micro_f1": 0.3194,
-    "macro_f1": 0.3399,
+    "micro_f1": 0.3202,
+    "macro_f1": 0.344,
     "per_label": {
       "COLLEGE": {
         "precision": 0.2222,
@@ -192,9 +192,9 @@
         "support": 21.0
       },
       "GRADUATION_YEAR": {
-        "precision": 0.1778,
+        "precision": 0.2222,
         "recall": 0.4444,
-        "f1": 0.254,
+        "f1": 0.2963,
         "support": 18.0
       },
       "LOCATION": {
@@ -210,9 +210,9 @@
         "support": 22.0
       },
       "SKILL": {
-        "precision": 0.0689,
+        "precision": 0.0679,
         "recall": 0.3968,
-        "f1": 0.1174,
+        "f1": 0.116,
         "support": 63.0
       },
       "YEARS_EXPERIENCE": {
@@ -431,10 +431,10 @@
   },
   "rule_routed_fields": {
     "rules_only": {
-      "precision": 0.0728,
+      "precision": 0.0733,
       "recall": 0.3056,
-      "micro_f1": 0.1176,
-      "macro_f1": 0.0904,
+      "micro_f1": 0.1183,
+      "macro_f1": 0.1007,
       "per_label": {
         "COLLEGE": {
           "precision": 0.0,
@@ -467,9 +467,9 @@
           "support": 21.0
         },
         "GRADUATION_YEAR": {
-          "precision": 0.1778,
+          "precision": 0.2222,
           "recall": 0.4444,
-          "f1": 0.254,
+          "f1": 0.2963,
           "support": 18.0
         },
         "LOCATION": {
@@ -485,9 +485,9 @@
           "support": 0.0
         },
         "SKILL": {
-          "precision": 0.0622,
+          "precision": 0.0614,
           "recall": 0.3968,
-          "f1": 0.1075,
+          "f1": 0.1064,
           "support": 63.0
         },
         "YEARS_EXPERIENCE": {
@@ -567,10 +567,10 @@
       }
     },
     "hybrid": {
-      "precision": 0.0797,
+      "precision": 0.0803,
       "recall": 0.3056,
-      "micro_f1": 0.1264,
-      "macro_f1": 0.0928,
+      "micro_f1": 0.1272,
+      "macro_f1": 0.1031,
       "per_label": {
         "COLLEGE": {
           "precision": 0.0,
@@ -603,9 +603,9 @@
           "support": 21.0
         },
         "GRADUATION_YEAR": {
-          "precision": 0.1778,
+          "precision": 0.2222,
           "recall": 0.4444,
-          "f1": 0.254,
+          "f1": 0.2963,
           "support": 18.0
         },
         "LOCATION": {
@@ -621,9 +621,9 @@
           "support": 0.0
         },
         "SKILL": {
-          "precision": 0.0689,
+          "precision": 0.0679,
           "recall": 0.3968,
-          "f1": 0.1174,
+          "f1": 0.116,
           "support": 63.0
         },
         "YEARS_EXPERIENCE": {
