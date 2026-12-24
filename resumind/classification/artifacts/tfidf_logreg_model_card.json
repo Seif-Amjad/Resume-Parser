@@ -1,6 +1,6 @@
 {
   "model": "tfidf_logreg",
-  "trained_at": "2026-12-04T15:40:30+00:00",
+  "trained_at": "2026-12-24T07:01:20+00:00",
   "dataset": "snehaanbhawal/resume-dataset",
   "dataset_sha256": "816a7cd985a9a41e3ce8d1e83cb7e1beb1e854a89c1cf1fd0d75494faaa0559d",
   "split_file": "data/splits/category_split.json",
@@ -71,13 +71,13 @@
   },
   "artifact": {
     "path": "resumind/classification/artifacts/tfidf_logreg.joblib",
-    "size_bytes": 9799055,
-    "size_mb": 9.35
+    "size_bytes": 9760763,
+    "size_mb": 9.31
   },
   "library_versions": {
-    "scikit-learn": "1.9.1",
-    "pandas": "3.1.2",
-    "numpy": "2.5.5",
-    "joblib": "1.6.0"
+    "scikit-learn": "1.7.2",
+    "pandas": "2.3.2",
+    "numpy": "2.2.6",
+    "joblib": "1.5.2"
   }
 }
