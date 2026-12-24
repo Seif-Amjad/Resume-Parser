@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import random
 from dataclasses import dataclass
@@ -177,6 +178,13 @@ def resolve_device(device: str | torch.device | None = None) -> torch.device:
     if device is None:
         return torch.device("cuda" if torch.cuda.is_available() else "cpu")
     return torch.device(device)
+
+
+def _ensure_device(model: nn.Module, device: torch.device) -> None:
+    """Move ``model`` only when its parameters are not already on ``device``."""
+    first_param = next(model.parameters(), None)
+    if first_param is None or first_param.device != device:
+        model.to(device)
 
 
 def _validate_frame(frame: pd.DataFrame, name: str) -> pd.DataFrame:
@@ -382,7 +390,7 @@ def train_distilbert(
         if fp16 is None
         else bool(fp16 and resolved.type == "cuda")
     )
-    scaler = torch.amp.GradScaler(resolved.type, enabled=use_amp)
+    scaler = torch.amp.GradScaler("cuda", enabled=True) if use_amp else None
 
     best_state: dict[str, torch.Tensor] | None = None
     best_epoch = 0
@@ -401,11 +409,16 @@ def train_distilbert(
             target = batch["labels"].to(resolved, non_blocking=True)
 
             optimizer.zero_grad(set_to_none=True)
-            with torch.amp.autocast(resolved.type, enabled=use_amp):
+            amp_context = (
+                torch.amp.autocast("cuda", enabled=True)
+                if use_amp
+                else contextlib.nullcontext()
+            )
+            with amp_context:
                 logits = model(input_ids=input_ids, attention_mask=attention_mask).logits
                 loss = loss_function(logits, target)
 
-            if use_amp:
+            if scaler is not None:
                 scaler.scale(loss).backward()
                 scaler.unscale_(optimizer)
                 torch.nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
@@ -471,6 +484,62 @@ def train_distilbert(
     )
 
 
+def predict_batch(
+    model: AutoModelForSequenceClassification,
+    tokenizer,
+    texts: Sequence[object],
+    labels: Sequence[str],
+    *,
+    max_length: int = DEFAULT_MAX_LENGTH,
+    stride: int = DEFAULT_STRIDE,
+    batch_size: int = 16,
+    device: str | torch.device | None = None,
+) -> tuple[np.ndarray, list[str]]:
+    """Return averaged resume-level probability rows and predicted labels."""
+    if isinstance(texts, str):
+        raise TypeError("texts must be a sequence of strings, not one string")
+    label_names = _validate_labels(labels)
+    if batch_size < 1:
+        raise ValueError("batch_size must be at least 1")
+
+    cleaned_texts = [clean_text(text) for text in texts]
+    if not cleaned_texts:
+        return np.empty((0, len(label_names)), dtype=np.float64), []
+
+    resolved = resolve_device(device)
+    dataset = ResumeChunkDataset(
+        cleaned_texts,
+        None,
+        tokenizer,
+        label_names,
+        max_length=max_length,
+        stride=stride,
+    )
+    _ensure_device(model, resolved)
+    model.eval()
+    loader = _make_loader(dataset, batch_size=batch_size, shuffle=False, device=resolved)
+
+    totals = np.zeros((dataset.resume_count, len(label_names)), dtype=np.float64)
+    counts = np.zeros(dataset.resume_count, dtype=np.float64)
+
+    with torch.inference_mode():
+        for batch in loader:
+            input_ids = batch["input_ids"].to(resolved, non_blocking=True)
+            attention_mask = batch["attention_mask"].to(resolved, non_blocking=True)
+            resume_indices = batch["resume_index"].cpu().numpy()
+            logits = model(input_ids=input_ids, attention_mask=attention_mask).logits
+            probabilities = torch.softmax(logits, dim=-1).float().cpu().numpy()
+            np.add.at(totals, resume_indices, probabilities)
+            np.add.at(counts, resume_indices, 1.0)
+
+    if np.any(counts == 0):
+        raise ValueError("At least one resume produced no chunks")
+
+    averaged = totals / counts[:, None]
+    predictions = [label_names[int(index)] for index in averaged.argmax(axis=1)]
+    return averaged, predictions
+
+
 def predict_probabilities(
     model: AutoModelForSequenceClassification,
     tokenizer,
@@ -493,7 +562,7 @@ def predict_probabilities(
         max_length=max_length,
         stride=stride,
     )
-    model.to(resolved)
+    _ensure_device(model, resolved)
     model.eval()
     loader = _make_loader(dataset, batch_size=batch_size, shuffle=False, device=resolved)
 
@@ -570,6 +639,20 @@ def load_model(
     labels = [str(label) for label in payload["labels"]]
     tokenizer = AutoTokenizer.from_pretrained(path)
     model = AutoModelForSequenceClassification.from_pretrained(path)
+    if int(model.config.num_labels) != len(labels):
+        raise ValueError(
+            f"Label count mismatch in {path}: labels.json has {len(labels)}, "
+            f"model config has {model.config.num_labels}"
+        )
+    id2label = getattr(model.config, "id2label", None)
+    if isinstance(id2label, dict) and len(id2label) == len(labels):
+        config_labels = [str(id2label[index]) for index in range(len(labels))]
+        if config_labels != labels and not all(
+            name.startswith("LABEL_") for name in config_labels
+        ):
+            raise ValueError(
+                f"Label order mismatch between {labels_path} and model config id2label"
+            )
     return model, tokenizer, labels
 
 

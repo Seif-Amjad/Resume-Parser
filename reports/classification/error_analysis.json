@@ -1,0 +1,1128 @@
+{
+  "validation": {
+    "tfidf_logreg": {
+      "total_errors": 85,
+      "total_rows": 248,
+      "error_rate": 0.3427,
+      "high_confidence_examples": [
+        {
+          "id": "25497147",
+          "true_label": "FINANCE",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.7877,
+          "true_label_probability": 0.1052,
+          "text_length_chars": 5121,
+          "snippet": "FINANCE ACCOUNTANT Summary Staff Accountant proficient flexible who adapts seamlessly to constantly evolving accounting processes and technology. Adept at budget forecasting, financial reporting and successful at managing multiple projects. Consistently meeting deadlines under pr..."
+        },
+        {
+          "id": "15636923",
+          "true_label": "HEALTHCARE",
+          "predicted_label": "FITNESS",
+          "predicted_confidence": 0.6521,
+          "true_label_probability": 0.0402,
+          "text_length_chars": 6354,
+          "snippet": "CERTIFIED PERSONAL TRAINER Professional Summary Certified Personal Trainer 4+ years of experience with formal training in business development, leadership, health and fitness. Extensive sales and customer service experience.Passionate about designing exercise and nutrition plans ..."
+        },
+        {
+          "id": "26994282",
+          "true_label": "SALES",
+          "predicted_label": "CONSTRUCTION",
+          "predicted_confidence": 0.6431,
+          "true_label_probability": 0.0234,
+          "text_length_chars": 5143,
+          "snippet": "SALES Professional Summary Talented Construction Manager with more than twenty years of success on various projects as an Independent Contractor. Solid experience managing all levels of small to large scale projects. Extensive experience in the preparation of complete cost estima..."
+        },
+        {
+          "id": "70750649",
+          "true_label": "APPAREL",
+          "predicted_label": "PUBLIC-RELATIONS",
+          "predicted_confidence": 0.5467,
+          "true_label_probability": 0.0353,
+          "text_length_chars": 8626,
+          "snippet": "DIRECTOR OF PR & SOCIAL MEDIA Executive Profile Dynamic and results-driven Senior Public Relations Executive with over 7 years of experience in impacting brand presence, performance and profitability internationally. Strategic leader with notable success in development and execut..."
+        },
+        {
+          "id": "23752500",
+          "true_label": "ARTS",
+          "predicted_label": "TEACHER",
+          "predicted_confidence": 0.5348,
+          "true_label_probability": 0.1572,
+          "text_length_chars": 7241,
+          "snippet": "LANGUAGE ARTS TEACHER Professional Summary To continue working with children, as well as youth where I will be able to utilize all skills in my expertise area (elementary/middle school.) Core Qualifications Ability to communicate, inspire trust and confidence, and motivate childr..."
+        },
+        {
+          "id": "21568833",
+          "true_label": "CONSULTANT",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.5292,
+          "true_label_probability": 0.0266,
+          "text_length_chars": 5083,
+          "snippet": "CONSULTANT Summary Position in Accounting/Regulatory or banking operations Highlights Microsoft Office, Lotus Notes, QuickBooks, ACBS, BCS, OTG, AP, RECON+, FMS (G/L System), REVAL (evaluation of hedged funding) and Bloomberg. Accomplishments I was awarded Certificate of Recognit..."
+        },
+        {
+          "id": "39441617",
+          "true_label": "CONSULTANT",
+          "predicted_label": "INFORMATION-TECHNOLOGY",
+          "predicted_confidence": 0.5228,
+          "true_label_probability": 0.1583,
+          "text_length_chars": 8876,
+          "snippet": "IT CONSULTANT Career Overview Director of Information Technology More than two decades of sound IT leadership in areas including IT strategy and security; systems analysis, architecting, installation, integration and streamlining; software development and management; network desi..."
+        },
+        {
+          "id": "31948488",
+          "true_label": "FINANCE",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.4845,
+          "true_label_probability": 0.2336,
+          "text_length_chars": 4946,
+          "snippet": "FINANCE MANAGER Summary Highly organized and detail-focused Accounting Technician with an exceptional track record of accurately handling financial reporting in deadline-oriented environments. Skilled in recording transactions, posting debits and credits, reconciling accounts, an..."
+        },
+        {
+          "id": "24670867",
+          "true_label": "FINANCE",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.4809,
+          "true_label_probability": 0.2147,
+          "text_length_chars": 9194,
+          "snippet": "GLOBAL FINANCE ACCOUNTANT Summary Honest, reliable, dependable, hardworking, quick learner, enthusiastic, motivated individual with strong work ethics, who is results driven, detail oriented, and well organized with a fervent desire to learn and be part of a professional team whi..."
+        },
+        {
+          "id": "46055835",
+          "true_label": "ARTS",
+          "predicted_label": "TEACHER",
+          "predicted_confidence": 0.4498,
+          "true_label_probability": 0.1626,
+          "text_length_chars": 4713,
+          "snippet": "6 - 8 LANGUAGE ARTS GRADE TEACHER Summary Enthusiastic Language Arts educator seeking growth as an education specialist within a school that is dedicated to the academic and socio-emotional success of its student population. Core Qualifications Motivating students Learning style ..."
+        },
+        {
+          "id": "18319061",
+          "true_label": "ARTS",
+          "predicted_label": "TEACHER",
+          "predicted_confidence": 0.4165,
+          "true_label_probability": 0.2191,
+          "text_length_chars": 4948,
+          "snippet": "EIGHTH, NINTH AND TENTH ENGLISH TEACHER Summary Motivated Literacy Specialist, Reading/ LA Teacher with extensive knowledge of the education system and educational testing standards. Exceptional communicator with advanced problem-solving skills. Versed in working well with all le..."
+        },
+        {
+          "id": "18072085",
+          "true_label": "FINANCE",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.3913,
+          "true_label_probability": 0.1938,
+          "text_length_chars": 6418,
+          "snippet": "FINANCE ASSISTANT Summary Accurate, Alert, Ambitious, Analytical, Articulate, Efficient, Dependable, Responsible, People-Oriented, Honest, Independent and Hardworking. Integrity, Competence, Honesty, Growth, Family, Decisiveness, Stability and Leadership Accomplishments Awards :M..."
+        },
+        {
+          "id": "11005406",
+          "true_label": "DIGITAL-MEDIA",
+          "predicted_label": "INFORMATION-TECHNOLOGY",
+          "predicted_confidence": 0.3839,
+          "true_label_probability": 0.0246,
+          "text_length_chars": 5706,
+          "snippet": "SPRINT ISP MANAGEMENT TO THE VENDOR Qualifications Windows 95-XP-Windows 7/8.8,1/10 Windows NT/2000/2003/2008/2012 Red Hat (limited) Ubuntu (limited) VIRTUALIZATION TECHNOLOGY: ESX/ESXi 3.5-5.5 MS Hyperv 2005-2008 SECURITY SYSTEMS/LOAD BALANCERS: Brocade SSL Load Balancer F5 BigI..."
+        },
+        {
+          "id": "17392859",
+          "true_label": "FINANCE",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.3791,
+          "true_label_probability": 0.2692,
+          "text_length_chars": 6462,
+          "snippet": "DIRECTOR OF FINANCE Professional Summary Seeking a position in financial/general accounting. Highly meticulous and reliable Finance Director with an outstanding client service record. Adept multitasker able to handle a number of cash management projects with professionalism and a..."
+        },
+        {
+          "id": "95792386",
+          "true_label": "CONSULTANT",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.3773,
+          "true_label_probability": 0.0616,
+          "text_length_chars": 10333,
+          "snippet": "CONSULTANT Summary Results-oriented California CPA who adapts seamlessly to constantly evolving accounting processes and technology. Capable at managing multiple projects and consistently meeting deadlines under pressure. Extensive knowledge of accounting software and processes. ..."
+        },
+        {
+          "id": "12155206",
+          "true_label": "CHEF",
+          "predicted_label": "TEACHER",
+          "predicted_confidence": 0.3625,
+          "true_label_probability": 0.036,
+          "text_length_chars": 4769,
+          "snippet": "KINDERGARTEN TEACHER Professional Summary Energetic, results-oriented team-player eager to bring strong administrative skills to a growing company in need of top-level support. High-performing Administrative Assistant with extensive experience working with a diverse client base a..."
+        },
+        {
+          "id": "88691367",
+          "true_label": "CONSULTANT",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.3395,
+          "true_label_probability": 0.0546,
+          "text_length_chars": 4817,
+          "snippet": "CONSULTANT Summary Accomplished and highly skilled Controller with a proven ability to impact corporate performance through skillful orchestration of fiscal management and team leadership. Keen ability to influence processes integral to company growth driving operational excellen..."
+        },
+        {
+          "id": "17584743",
+          "true_label": "DIGITAL-MEDIA",
+          "predicted_label": "PUBLIC-RELATIONS",
+          "predicted_confidence": 0.2939,
+          "true_label_probability": 0.1501,
+          "text_length_chars": 5408,
+          "snippet": "OWNER/PRESIDENT Professional Profile A seasoned marketing professional who delivers results in alignment with strategic business plans by developing and executing marketing campaigns as well as managing external agencies. Qualifications Strategic marketing planning Results measur..."
+        },
+        {
+          "id": "12544735",
+          "true_label": "ADVOCATE",
+          "predicted_label": "HEALTHCARE",
+          "predicted_confidence": 0.2918,
+          "true_label_probability": 0.2299,
+          "text_length_chars": 3423,
+          "snippet": "PATIENT ADVOCATE Summary Highly driven, organized and motivated Patient Advocate with over 7 years of experience in the healthcare field and customer relations. Skilled in providing compassionate, efficient patient care with a background in clinical settings. Experience in leadin..."
+        },
+        {
+          "id": "15224503",
+          "true_label": "FINANCE",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.2752,
+          "true_label_probability": 0.2385,
+          "text_length_chars": 5583,
+          "snippet": "SENIOR MANAGER -NATIONAL SALES FINANCE Executive Profile Ambitious [Job Title] who creates strategic alliances with organization leaders to effectively align with and support key business initiatives. Builds and retains high performance teams by hiring, developing and motivating ..."
+        }
+      ]
+    },
+    "bigru_category": {
+      "total_errors": 41,
+      "total_rows": 248,
+      "error_rate": 0.1653,
+      "high_confidence_examples": [
+        {
+          "id": "12144825",
+          "true_label": "AVIATION",
+          "predicted_label": "ENGINEERING",
+          "predicted_confidence": 0.9996,
+          "true_label_probability": 0.0,
+          "text_length_chars": 3929,
+          "snippet": "SOFTWARE ENGINEERING CO-OP Summary Highly skilled and Accomplished computer software specialist with more than 7+ years of technical experience in programming development across multiple platforms, software design, development and integration. Advanced knowledge of MySQL, CSS, C+..."
+        },
+        {
+          "id": "26046878",
+          "true_label": "APPAREL",
+          "predicted_label": "SALES",
+          "predicted_confidence": 0.9988,
+          "true_label_probability": 0.0001,
+          "text_length_chars": 4722,
+          "snippet": "SALES CONSULTANT Summary Talented sales professional who effectively multi-tasks and balances customer needs with company demands. Efficiently builds loyalty and long-term relationships with customers, while consistently reaching sales targets. Accomplishments Golden Eagle Award ..."
+        },
+        {
+          "id": "62700506",
+          "true_label": "DIGITAL-MEDIA",
+          "predicted_label": "CONSULTANT",
+          "predicted_confidence": 0.9799,
+          "true_label_probability": 0.018,
+          "text_length_chars": 7616,
+          "snippet": "DIGITAL CONSULTANT Summary I am seeking a position to continue my growth in strategic leadership position in the mobile. Continue to drive and design complex new products/services and enhancements that lead the financial industry. Constantly ask myself and others, \"What if?\" Skil..."
+        },
+        {
+          "id": "17584743",
+          "true_label": "DIGITAL-MEDIA",
+          "predicted_label": "PUBLIC-RELATIONS",
+          "predicted_confidence": 0.9795,
+          "true_label_probability": 0.007,
+          "text_length_chars": 5408,
+          "snippet": "OWNER/PRESIDENT Professional Profile A seasoned marketing professional who delivers results in alignment with strategic business plans by developing and executing marketing campaigns as well as managing external agencies. Qualifications Strategic marketing planning Results measur..."
+        },
+        {
+          "id": "12239749",
+          "true_label": "AVIATION",
+          "predicted_label": "FITNESS",
+          "predicted_confidence": 0.9761,
+          "true_label_probability": 0.0004,
+          "text_length_chars": 4851,
+          "snippet": "SPECIALIST OF INFANTRY Professional Summary Professional learning, occupational consultant and life-skills counselor seeking a position as a Social Services Provider. Disabled veteran and education specialist conversant with social and personal barriers to employment, civic life ..."
+        },
+        {
+          "id": "26994282",
+          "true_label": "SALES",
+          "predicted_label": "CONSTRUCTION",
+          "predicted_confidence": 0.9701,
+          "true_label_probability": 0.028,
+          "text_length_chars": 5143,
+          "snippet": "SALES Professional Summary Talented Construction Manager with more than twenty years of success on various projects as an Independent Contractor. Solid experience managing all levels of small to large scale projects. Extensive experience in the preparation of complete cost estima..."
+        },
+        {
+          "id": "79261033",
+          "true_label": "BPO",
+          "predicted_label": "AUTOMOBILE",
+          "predicted_confidence": 0.9696,
+          "true_label_probability": 0.0008,
+          "text_length_chars": 4341,
+          "snippet": "DIRECTOR OF OPERATIONS, BPO Executive Summary Results-Focused management professional offering 15 years of progressive leadership experience. Transforms high-potential staff into outstanding leaders who demonstrate the creativity and savvy that is critical to financial and operat..."
+        },
+        {
+          "id": "15636923",
+          "true_label": "HEALTHCARE",
+          "predicted_label": "FITNESS",
+          "predicted_confidence": 0.9649,
+          "true_label_probability": 0.0222,
+          "text_length_chars": 6354,
+          "snippet": "CERTIFIED PERSONAL TRAINER Professional Summary Certified Personal Trainer 4+ years of experience with formal training in business development, leadership, health and fitness. Extensive sales and customer service experience.Passionate about designing exercise and nutrition plans ..."
+        },
+        {
+          "id": "21867728",
+          "true_label": "ARTS",
+          "predicted_label": "CONSULTANT",
+          "predicted_confidence": 0.9628,
+          "true_label_probability": 0.0001,
+          "text_length_chars": 6116,
+          "snippet": "SENIOR MARKETING AUTOMATION CONSULTANT Summary I am a passionate and technically-skilled marketing automation consultant, committed to building trusted relationships with clients, vendors, colleagues, and people who dream big. My mission is to empower modern marketers and organiz..."
+        },
+        {
+          "id": "12155206",
+          "true_label": "CHEF",
+          "predicted_label": "TEACHER",
+          "predicted_confidence": 0.9543,
+          "true_label_probability": 0.001,
+          "text_length_chars": 4769,
+          "snippet": "KINDERGARTEN TEACHER Professional Summary Energetic, results-oriented team-player eager to bring strong administrative skills to a growing company in need of top-level support. High-performing Administrative Assistant with extensive experience working with a diverse client base a..."
+        },
+        {
+          "id": "11005406",
+          "true_label": "DIGITAL-MEDIA",
+          "predicted_label": "BPO",
+          "predicted_confidence": 0.9259,
+          "true_label_probability": 0.0003,
+          "text_length_chars": 5706,
+          "snippet": "SPRINT ISP MANAGEMENT TO THE VENDOR Qualifications Windows 95-XP-Windows 7/8.8,1/10 Windows NT/2000/2003/2008/2012 Red Hat (limited) Ubuntu (limited) VIRTUALIZATION TECHNOLOGY: ESX/ESXi 3.5-5.5 MS Hyperv 2005-2008 SECURITY SYSTEMS/LOAD BALANCERS: Brocade SSL Load Balancer F5 BigI..."
+        },
+        {
+          "id": "11555549",
+          "true_label": "ARTS",
+          "predicted_label": "TEACHER",
+          "predicted_confidence": 0.9159,
+          "true_label_probability": 0.0839,
+          "text_length_chars": 4775,
+          "snippet": "STUDENT TEACHER Summary Visual Arts Specialist with 11 years experience in elementary art education. Demonstrated skill in individualizing instruction based on students' needs and interests. Highlights Adobe Creative Cloud: Illustrator, InDesign, Photoshop, Muse Microsoft Office:..."
+        },
+        {
+          "id": "70750649",
+          "true_label": "APPAREL",
+          "predicted_label": "PUBLIC-RELATIONS",
+          "predicted_confidence": 0.904,
+          "true_label_probability": 0.0019,
+          "text_length_chars": 8626,
+          "snippet": "DIRECTOR OF PR & SOCIAL MEDIA Executive Profile Dynamic and results-driven Senior Public Relations Executive with over 7 years of experience in impacting brand presence, performance and profitability internationally. Strategic leader with notable success in development and execut..."
+        },
+        {
+          "id": "15154822",
+          "true_label": "APPAREL",
+          "predicted_label": "DESIGNER",
+          "predicted_confidence": 0.8914,
+          "true_label_probability": 0.1033,
+          "text_length_chars": 4884,
+          "snippet": "CREATIVE DIRECTOR & FASHION DESIGNER Summary Passionate about the fashion industry, I wish to deploy my skills by working with a dedicated and innovative team of designers and fashion professionals. Seeking to obtain a challenging position as a fashion designer or creative direct..."
+        },
+        {
+          "id": "18319061",
+          "true_label": "ARTS",
+          "predicted_label": "TEACHER",
+          "predicted_confidence": 0.8768,
+          "true_label_probability": 0.1202,
+          "text_length_chars": 4948,
+          "snippet": "EIGHTH, NINTH AND TENTH ENGLISH TEACHER Summary Motivated Literacy Specialist, Reading/ LA Teacher with extensive knowledge of the education system and educational testing standards. Exceptional communicator with advanced problem-solving skills. Versed in working well with all le..."
+        },
+        {
+          "id": "39608848",
+          "true_label": "ARTS",
+          "predicted_label": "PUBLIC-RELATIONS",
+          "predicted_confidence": 0.8597,
+          "true_label_probability": 0.016,
+          "text_length_chars": 5014,
+          "snippet": "MARKETING MANAGER Summary To use my skills, knowledge and enthusiasm to advance the public image and credibility of a business-driven company, in a manner consistent with its existing core values. Almost twenty years of experience in providing top-quality customer service, office..."
+        },
+        {
+          "id": "27090089",
+          "true_label": "HEALTHCARE",
+          "predicted_label": "ARTS",
+          "predicted_confidence": 0.8204,
+          "true_label_probability": 0.125,
+          "text_length_chars": 6517,
+          "snippet": "OWNER Summary Results-oriented individual with diverse background in management and customer service. Dedicated to providing excellent customer service and Strong work ethic, professional demeanor and great initiative. Highlights Microsoft Office proficiency Employee training and..."
+        },
+        {
+          "id": "19714635",
+          "true_label": "APPAREL",
+          "predicted_label": "DIGITAL-MEDIA",
+          "predicted_confidence": 0.7728,
+          "true_label_probability": 0.0724,
+          "text_length_chars": 10763,
+          "snippet": "CEO / PRESIDENT Executive Profile Senior marketing executive experienced in the music, sports and entertainment industry with an ability to build market presence. Track record of accelerating growth by creating and executing integrated marketing and strategic marketing programs t..."
+        },
+        {
+          "id": "27549075",
+          "true_label": "APPAREL",
+          "predicted_label": "ARTS",
+          "predicted_confidence": 0.7463,
+          "true_label_probability": 0.0049,
+          "text_length_chars": 4767,
+          "snippet": "COORDINATOR Career Overview Committed and detail-oriented administrative professional with exceptional customer service and problem solving skills. Organized and energetic team player with a strong work ethic. Skill Highlights Microsoft Word, Excel Microsoft Power point, Outlook ..."
+        },
+        {
+          "id": "96761538",
+          "true_label": "FITNESS",
+          "predicted_label": "ADVOCATE",
+          "predicted_confidence": 0.7392,
+          "true_label_probability": 0.052,
+          "text_length_chars": 1973,
+          "snippet": "KIDS CLUB ATTENDANT Summary Reliable and friendly Customer Service and Sales Associate who quickly learns and masters new concepts and skills. Passionate about helping customers and creating a satisfying experience. Objective Seeking part-time/full-time position as a budtender wh..."
+        }
+      ]
+    },
+    "distilbert_category": {
+      "total_errors": 54,
+      "total_rows": 248,
+      "error_rate": 0.2177,
+      "high_confidence_examples": [
+        {
+          "id": "12144825",
+          "true_label": "AVIATION",
+          "predicted_label": "ENGINEERING",
+          "predicted_confidence": 0.9383,
+          "true_label_probability": 0.0089,
+          "text_length_chars": 3929,
+          "snippet": "SOFTWARE ENGINEERING CO-OP Summary Highly skilled and Accomplished computer software specialist with more than 7+ years of technical experience in programming development across multiple platforms, software design, development and integration. Advanced knowledge of MySQL, CSS, C+..."
+        },
+        {
+          "id": "70750649",
+          "true_label": "APPAREL",
+          "predicted_label": "PUBLIC-RELATIONS",
+          "predicted_confidence": 0.9327,
+          "true_label_probability": 0.0078,
+          "text_length_chars": 8626,
+          "snippet": "DIRECTOR OF PR & SOCIAL MEDIA Executive Profile Dynamic and results-driven Senior Public Relations Executive with over 7 years of experience in impacting brand presence, performance and profitability internationally. Strategic leader with notable success in development and execut..."
+        },
+        {
+          "id": "19818707",
+          "true_label": "AVIATION",
+          "predicted_label": "FINANCE",
+          "predicted_confidence": 0.9096,
+          "true_label_probability": 0.0016,
+          "text_length_chars": 5037,
+          "snippet": "TRIP COORDINATOR Accomplishments Developing new processes to captures procurement and minimize work flow time for other departments. Maintaining a competitive cost structure while restructuring in response to a changing market and acquisitions. Changed a Non-Manager Financial Tec..."
+        },
+        {
+          "id": "27187994",
+          "true_label": "CONSTRUCTION",
+          "predicted_label": "FITNESS",
+          "predicted_confidence": 0.8936,
+          "true_label_probability": 0.0021,
+          "text_length_chars": 1251,
+          "snippet": "PHYSICAL THERAPIST TECHNICIAN Education Glencoe High School 2002-2006 Gadsden State Community College Skills Customer satisfaction, Software:Word Outlook, Word, AS400, Knowledge of medical equipment, Physical therapy, Advanced problem-solving, Enthusiastic people person, Great or..."
+        },
+        {
+          "id": "26994282",
+          "true_label": "SALES",
+          "predicted_label": "CONSTRUCTION",
+          "predicted_confidence": 0.8234,
+          "true_label_probability": 0.0839,
+          "text_length_chars": 5143,
+          "snippet": "SALES Professional Summary Talented Construction Manager with more than twenty years of success on various projects as an Independent Contractor. Solid experience managing all levels of small to large scale projects. Extensive experience in the preparation of complete cost estima..."
+        },
+        {
+          "id": "23752500",
+          "true_label": "ARTS",
+          "predicted_label": "TEACHER",
+          "predicted_confidence": 0.7109,
+          "true_label_probability": 0.2499,
+          "text_length_chars": 7241,
+          "snippet": "LANGUAGE ARTS TEACHER Professional Summary To continue working with children, as well as youth where I will be able to utilize all skills in my expertise area (elementary/middle school.) Core Qualifications Ability to communicate, inspire trust and confidence, and motivate childr..."
+        },
+        {
+          "id": "18448085",
+          "true_label": "AUTOMOBILE",
+          "predicted_label": "CONSULTANT",
+          "predicted_confidence": 0.6795,
+          "true_label_probability": 0.0619,
+          "text_length_chars": 3241,
+          "snippet": "DATA ANALYST Professional Summary Industrial and Systems Engineering graduate, certified Base SAS Programmer and a Lean Six Sigma Green Belt with strong background in statistics, mathematics and logical problem solving looking for a dynamic opportunity in data driven fields of an..."
+        },
+        {
+          "id": "25497147",
+          "true_label": "FINANCE",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.6594,
+          "true_label_probability": 0.282,
+          "text_length_chars": 5121,
+          "snippet": "FINANCE ACCOUNTANT Summary Staff Accountant proficient flexible who adapts seamlessly to constantly evolving accounting processes and technology. Adept at budget forecasting, financial reporting and successful at managing multiple projects. Consistently meeting deadlines under pr..."
+        },
+        {
+          "id": "99806115",
+          "true_label": "APPAREL",
+          "predicted_label": "SALES",
+          "predicted_confidence": 0.6347,
+          "true_label_probability": 0.1564,
+          "text_length_chars": 6183,
+          "snippet": "Rachel Guardado Summary Polished and professional team member skilled at counting money, processing payments and building relationships with patrons. Effectively meet front-end needs with skilled merchandising, customer support and register management. Proficient in processing pu..."
+        },
+        {
+          "id": "24590489",
+          "true_label": "PUBLIC-RELATIONS",
+          "predicted_label": "FINANCE",
+          "predicted_confidence": 0.6265,
+          "true_label_probability": 0.0141,
+          "text_length_chars": 7477,
+          "snippet": "BILLING SERVICES ASSOCIATE Professional Summary Detail-oriented and versatile government, commercial, and non-profit billing professional with proven ability to efficiently manage multiple assignments while meeting strict deadlines. Excels at cultivating and managing internal and..."
+        },
+        {
+          "id": "13593241",
+          "true_label": "ADVOCATE",
+          "predicted_label": "ARTS",
+          "predicted_confidence": 0.6223,
+          "true_label_probability": 0.3079,
+          "text_length_chars": 6984,
+          "snippet": "SCHOOL SUCCESS ADVOCATE Accomplishments YMCA Camp Orkila (Orcas Island, WA) Adventure Team Facilitator, 2011 Facilitated all of the Low and High Challenge Course elements, many group 'initiatives,' the rock climbing wall, and the BMX course at camp; planned activities to encourag..."
+        },
+        {
+          "id": "15224503",
+          "true_label": "FINANCE",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.6164,
+          "true_label_probability": 0.3374,
+          "text_length_chars": 5583,
+          "snippet": "SENIOR MANAGER -NATIONAL SALES FINANCE Executive Profile Ambitious [Job Title] who creates strategic alliances with organization leaders to effectively align with and support key business initiatives. Builds and retains high performance teams by hiring, developing and motivating ..."
+        },
+        {
+          "id": "18072085",
+          "true_label": "FINANCE",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.6069,
+          "true_label_probability": 0.345,
+          "text_length_chars": 6418,
+          "snippet": "FINANCE ASSISTANT Summary Accurate, Alert, Ambitious, Analytical, Articulate, Efficient, Dependable, Responsible, People-Oriented, Honest, Independent and Hardworking. Integrity, Competence, Honesty, Growth, Family, Decisiveness, Stability and Leadership Accomplishments Awards :M..."
+        },
+        {
+          "id": "38698573",
+          "true_label": "ADVOCATE",
+          "predicted_label": "HR",
+          "predicted_confidence": 0.6014,
+          "true_label_probability": 0.0178,
+          "text_length_chars": 5372,
+          "snippet": "HUMAN RESOURCES PROFESSIONAL Professional Summary Experienced working in fast-paced environments demanding strong organizational, technical, and interpersonal skills. Highly trustworthy, ethical, and discreet; committed to superior customer service. Confident and poised in intera..."
+        },
+        {
+          "id": "22622351",
+          "true_label": "FINANCE",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.5949,
+          "true_label_probability": 0.3524,
+          "text_length_chars": 5233,
+          "snippet": "FINANCE DIRECTOR Summary Seasoned professional accountant with extensive experience in financial accounting in both private and public sector entities. Recruited to multiple positions to restructure/reorganize/revitalize non-performing teams. Skills Accounting, General Accounting..."
+        },
+        {
+          "id": "21283733",
+          "true_label": "DESIGNER",
+          "predicted_label": "BUSINESS-DEVELOPMENT",
+          "predicted_confidence": 0.5717,
+          "true_label_probability": 0.326,
+          "text_length_chars": 6442,
+          "snippet": "WEB DESIGNER/GRAPHIC DESIGNER Summary To obtain a dynamic, challenging opportunity that contributes to the success of the business via eight years proposal coordination experience and 15 years' experience in graphic layout and design. Make a strong contribution by utilizing and e..."
+        },
+        {
+          "id": "24670867",
+          "true_label": "FINANCE",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.5573,
+          "true_label_probability": 0.3416,
+          "text_length_chars": 9194,
+          "snippet": "GLOBAL FINANCE ACCOUNTANT Summary Honest, reliable, dependable, hardworking, quick learner, enthusiastic, motivated individual with strong work ethics, who is results driven, detail oriented, and well organized with a fervent desire to learn and be part of a professional team whi..."
+        },
+        {
+          "id": "21568833",
+          "true_label": "CONSULTANT",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.5527,
+          "true_label_probability": 0.3081,
+          "text_length_chars": 5083,
+          "snippet": "CONSULTANT Summary Position in Accounting/Regulatory or banking operations Highlights Microsoft Office, Lotus Notes, QuickBooks, ACBS, BCS, OTG, AP, RECON+, FMS (G/L System), REVAL (evaluation of hedged funding) and Bloomberg. Accomplishments I was awarded Certificate of Recognit..."
+        },
+        {
+          "id": "34511655",
+          "true_label": "DESIGNER",
+          "predicted_label": "DIGITAL-MEDIA",
+          "predicted_confidence": 0.531,
+          "true_label_probability": 0.3335,
+          "text_length_chars": 5379,
+          "snippet": "SENIOR DIGITAL DESIGNER Experience 02/2012 to Current Senior Digital Designer Company Name \uff0d City , State Provided designs and creative direction for custom content in Best Buy's Digital Weekly Ad. Worked as a leader in following brand standards and best practices while exploring..."
+        },
+        {
+          "id": "14743911",
+          "true_label": "DESIGNER",
+          "predicted_label": "AVIATION",
+          "predicted_confidence": 0.5188,
+          "true_label_probability": 0.3343,
+          "text_length_chars": 5430,
+          "snippet": "TECHNICAL TRAINER/ INSTRUCTIONAL DESIGNER Professional Summary Enthusiastic, hard working, former military trainer and course delvoper who has designed and taught course for use in the United States Air Force and JCM Global. Qualifications Currently Working on MS in Instructional..."
+        }
+      ]
+    }
+  },
+  "test": {
+    "tfidf_logreg": {
+      "total_errors": 87,
+      "total_rows": 249,
+      "error_rate": 0.3494,
+      "high_confidence_examples": [
+        {
+          "id": "15265464",
+          "true_label": "ARTS",
+          "predicted_label": "TEACHER",
+          "predicted_confidence": 0.6353,
+          "true_label_probability": 0.1277,
+          "text_length_chars": 4399,
+          "snippet": "INTERVENTION SPECIALIST TEACHER OF MATH AND LANGUAGE ARTS Objective To gain the position as the resource room teacher at Howell Township Public Schools. Summary of Qualifications Demonstrated ability to design developmentally appropriate lessons and activities allowing integratio..."
+        },
+        {
+          "id": "27409087",
+          "true_label": "FINANCE",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.4907,
+          "true_label_probability": 0.2587,
+          "text_length_chars": 9520,
+          "snippet": "HEAD OF ACCOUNTS AND FINANCE Summary Flexible Accountant who adapts seamlessly to constantly evolving accounting processes and technology. Adept at budget forecasting, financial reporting and corporate tax planning. Highlights Financial statement analysis Understands foreign tax ..."
+        },
+        {
+          "id": "31710562",
+          "true_label": "BANKING",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.4618,
+          "true_label_probability": 0.04,
+          "text_length_chars": 6658,
+          "snippet": "CORPORATE CONTROLLER Summary Flexible Controller who adapts seamlessly to constantly evolving accounting processes and technologies. 20 years of accounting / finance experience; leadership - staff & executive team \u200bMerger & acquisition experience - international, public, private ..."
+        },
+        {
+          "id": "35579812",
+          "true_label": "HEALTHCARE",
+          "predicted_label": "CHEF",
+          "predicted_confidence": 0.4303,
+          "true_label_probability": 0.0388,
+          "text_length_chars": 5148,
+          "snippet": "DINING SERVICES COORDINATOR Professional Summary I have worked in fine dining, in hotels, for more than half of my career, and I also have experience in the hospitalsetting. I have been in the elderly care field for the last 20 years. I have menu creativity, and I can work a smal..."
+        },
+        {
+          "id": "14879257",
+          "true_label": "ARTS",
+          "predicted_label": "TEACHER",
+          "predicted_confidence": 0.4047,
+          "true_label_probability": 0.162,
+          "text_length_chars": 4901,
+          "snippet": "BILINGUAL LANGUAGE ARTS SIXTH GRADE TEACHER Summary Dedicated and enthusiastic professional with over four years' experience in education. Proven expertise in establishing rapport and building trust among students, parents, administrators and community members. Possess strong com..."
+        },
+        {
+          "id": "24833063",
+          "true_label": "FINANCE",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.3896,
+          "true_label_probability": 0.3099,
+          "text_length_chars": 10839,
+          "snippet": "ACTING FINANCE MANAGER Summary Innovative Accountant proficient in extracting financial data from various reporting systems and suggesting key operational changes. Accommodating [Job Title] who effectively manages strict deadlines, schedules and repetitive tasks with a positive, ..."
+        },
+        {
+          "id": "26767199",
+          "true_label": "FINANCE",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.3893,
+          "true_label_probability": 0.2882,
+          "text_length_chars": 5502,
+          "snippet": "FINANCE MANAGER Summary Flexible Financial Manager with the ability to multi-task, meet deadlines, communicate effectively, develop and motivate staff, general accounting and financial reporting for private and public companies. Highlights Excellent analytical, communication and ..."
+        },
+        {
+          "id": "56151548",
+          "true_label": "APPAREL",
+          "predicted_label": "HR",
+          "predicted_confidence": 0.3832,
+          "true_label_probability": 0.0406,
+          "text_length_chars": 4746,
+          "snippet": "SUBSTITUTE TEACHER Summary Seeking an Administrative position where my professional experience and education will allow me to make an immediate contribution as an integral part of a progressive company, which will require me to apply my knowledge to assist the company in the acco..."
+        },
+        {
+          "id": "33344933",
+          "true_label": "ARTS",
+          "predicted_label": "TEACHER",
+          "predicted_confidence": 0.366,
+          "true_label_probability": 0.3061,
+          "text_length_chars": 6468,
+          "snippet": "SIXTH GRADE ENGLISH LANGUAGE ARTS TEACHER Profile Middle School/Secondary Teacher committed to nurturing and inspiring students to explore, define and transform their world. Through Literature, History, Biblical Reflection and Creative Christian Interpretation, this teacher seeks..."
+        },
+        {
+          "id": "22890839",
+          "true_label": "ENGINEERING",
+          "predicted_label": "INFORMATION-TECHNOLOGY",
+          "predicted_confidence": 0.3585,
+          "true_label_probability": 0.0499,
+          "text_length_chars": 5887,
+          "snippet": "CORPORATE ENGINEERING SUPPORT TECHNICIAN Summary TECHNICAL SUPPORT ENGINEER Technical Support Telecom Support Networking Support Software/PC/LAN Troubleshooting Accomplished in Technical Support with 4 years of experience troubleshooting and maintaining user applications, worksta..."
+        },
+        {
+          "id": "85421438",
+          "true_label": "HEALTHCARE",
+          "predicted_label": "DIGITAL-MEDIA",
+          "predicted_confidence": 0.3456,
+          "true_label_probability": 0.0325,
+          "text_length_chars": 6527,
+          "snippet": "PA MEDIA GROUP Summary Be in a position involving and utilizing my marketing and management skills and knowledge gained throughout my education and on the job experience. Highlights Deep understanding of Google Analytics; analyzing website traffic and trends to help make business..."
+        },
+        {
+          "id": "31395742",
+          "true_label": "CONSULTANT",
+          "predicted_label": "INFORMATION-TECHNOLOGY",
+          "predicted_confidence": 0.3407,
+          "true_label_probability": 0.1561,
+          "text_length_chars": 5225,
+          "snippet": "CONSULTANT Summary PC Technician, Security Analyst, and Security Services - Identity Management Solutions-oriented with notable success in a broad range of corporate IT initiatives, while participating in planning and the implementation of policy and procedures, set standards for..."
+        },
+        {
+          "id": "23719943",
+          "true_label": "APPAREL",
+          "predicted_label": "DESIGNER",
+          "predicted_confidence": 0.3115,
+          "true_label_probability": 0.2721,
+          "text_length_chars": 5294,
+          "snippet": "SR. FREELANCE DESIGNER/PRODUCT DEVELOPMENT MANAGER Summary Product Development Manager/Sr. Designer of Apparel, Packaging, and Graphics. Responsible for delivering the fashion needs on a wide range of products. Ability to collaborate with the Product Development team, to execute ..."
+        },
+        {
+          "id": "54201930",
+          "true_label": "DESIGNER",
+          "predicted_label": "PUBLIC-RELATIONS",
+          "predicted_confidence": 0.3073,
+          "true_label_probability": 0.202,
+          "text_length_chars": 6853,
+          "snippet": "GRAPHIC DESIGNER Summary \u27a2 While working as Front Desk Receptionist at Meyer Sound, contributed to Marketing Team by updating and translating marketing materials, updating website, and improving sales collateral. Promoted to Marketing Coordinator for Latin America. \u27a2 Contributed ..."
+        },
+        {
+          "id": "46772262",
+          "true_label": "ADVOCATE",
+          "predicted_label": "HEALTHCARE",
+          "predicted_confidence": 0.2924,
+          "true_label_probability": 0.1457,
+          "text_length_chars": 4655,
+          "snippet": "PRACTICUM EXPERIENCE Summary Nurse Practitioner focused on providing quality care and maintaining direct lines of communication with patients and the entire health-care team. Superb interpersonal and leadership skills and enjoys challenges and learning new concepts and skill sets..."
+        },
+        {
+          "id": "28396528",
+          "true_label": "CHEF",
+          "predicted_label": "HEALTHCARE",
+          "predicted_confidence": 0.2857,
+          "true_label_probability": 0.078,
+          "text_length_chars": 8483,
+          "snippet": "KITCHEN UTILITY WORKER/EVENING WEEKEND CHEF Professional Summary Fast-learning recent CNA graduate , fast-paced, enthusiastic about working in a hospital , adult family home, and/or retirement home. I have 4+ years experience taking care of mentally ill, dementia, Alzheimer, schi..."
+        },
+        {
+          "id": "17714174",
+          "true_label": "APPAREL",
+          "predicted_label": "BUSINESS-DEVELOPMENT",
+          "predicted_confidence": 0.2728,
+          "true_label_probability": 0.0463,
+          "text_length_chars": 12573,
+          "snippet": "ACCOUNT MANAGER/BUSINESS DEVELOPMENT Experience Account Manager/Business Development , 07/2018 to 07/2019 Company Name \u2013 City , State Responsible for simplifying diagnostics and improving global health by providing advanced and supporting advanced health care solutions. Identify,..."
+        },
+        {
+          "id": "14945250",
+          "true_label": "DIGITAL-MEDIA",
+          "predicted_label": "BUSINESS-DEVELOPMENT",
+          "predicted_confidence": 0.2718,
+          "true_label_probability": 0.081,
+          "text_length_chars": 7633,
+          "snippet": "DIGITAL MEDIA CONSULTANT Summary Dynamic and results-driven Outside Sales and Territory Manager with over 15 years of successful new business development, competitive market share expansion, and customer relationship development. Creative,goal oriented and motivated team leader w..."
+        },
+        {
+          "id": "85417107",
+          "true_label": "HEALTHCARE",
+          "predicted_label": "HR",
+          "predicted_confidence": 0.2616,
+          "true_label_probability": 0.1476,
+          "text_length_chars": 8178,
+          "snippet": "HIRING MANAGER/RECRUITING MANAGER Summary Self-motivated Human Resources Professional with 9+ years Healthcare and Social Services Recruitment, Management Business Development, Marketing and Staffing experience. Expertise in locating highly qualified candidates for a comprehensiv..."
+        },
+        {
+          "id": "20255404",
+          "true_label": "FITNESS",
+          "predicted_label": "BUSINESS-DEVELOPMENT",
+          "predicted_confidence": 0.2531,
+          "true_label_probability": 0.1223,
+          "text_length_chars": 5634,
+          "snippet": "OWNER/OPERATOR Summary Business development expert and top sales performer with 12+ years experience in Texas, California, and Oklahoma markets. Comfortable with new ideas, innovative products and start-up environments. Equipped with excellent negotiation skills, market insight a..."
+        }
+      ]
+    },
+    "bigru_category": {
+      "total_errors": 36,
+      "total_rows": 249,
+      "error_rate": 0.1446,
+      "high_confidence_examples": [
+        {
+          "id": "85421438",
+          "true_label": "HEALTHCARE",
+          "predicted_label": "DIGITAL-MEDIA",
+          "predicted_confidence": 0.9975,
+          "true_label_probability": 0.0001,
+          "text_length_chars": 6527,
+          "snippet": "PA MEDIA GROUP Summary Be in a position involving and utilizing my marketing and management skills and knowledge gained throughout my education and on the job experience. Highlights Deep understanding of Google Analytics; analyzing website traffic and trends to help make business..."
+        },
+        {
+          "id": "38115035",
+          "true_label": "ARTS",
+          "predicted_label": "HEALTHCARE",
+          "predicted_confidence": 0.99,
+          "true_label_probability": 0.0,
+          "text_length_chars": 5929,
+          "snippet": "MEDICAL BILLING SPECIALIST Skill Highlights Microsoft Office products such as Word, Excel, Access, and PowerPoint Can type 60 words per minute Experience with face-to-face customer service interaction Experience with communications with external clients via email and conference c..."
+        },
+        {
+          "id": "73030450",
+          "true_label": "ARTS",
+          "predicted_label": "BPO",
+          "predicted_confidence": 0.9749,
+          "true_label_probability": 0.0,
+          "text_length_chars": 5074,
+          "snippet": "SENIOR NETWORK SECURITY ENGINEER Professional Summary Overall 7+ years of experience in Network and Security Engineering which includes strong hands-on experience with Palo Alto Firewalls, Cisco ASA Firewalls, Check Point Firewalls along with comprehensive working knowledge of Lo..."
+        },
+        {
+          "id": "17714174",
+          "true_label": "APPAREL",
+          "predicted_label": "BUSINESS-DEVELOPMENT",
+          "predicted_confidence": 0.971,
+          "true_label_probability": 0.0,
+          "text_length_chars": 12573,
+          "snippet": "ACCOUNT MANAGER/BUSINESS DEVELOPMENT Experience Account Manager/Business Development , 07/2018 to 07/2019 Company Name \u2013 City , State Responsible for simplifying diagnostics and improving global health by providing advanced and supporting advanced health care solutions. Identify,..."
+        },
+        {
+          "id": "39413067",
+          "true_label": "INFORMATION-TECHNOLOGY",
+          "predicted_label": "CONSULTANT",
+          "predicted_confidence": 0.9544,
+          "true_label_probability": 0.043,
+          "text_length_chars": 5368,
+          "snippet": "FREELANCE IT CONSULTANT Career Overview Highly skilled, results-driven Information Technology Specialist/Consultant with experience in business operations, infrastructure management, software/hardware support, high/low end PC and Microsoft Server administration, and software deve..."
+        },
+        {
+          "id": "28176889",
+          "true_label": "CHEF",
+          "predicted_label": "ARTS",
+          "predicted_confidence": 0.9522,
+          "true_label_probability": 0.0069,
+          "text_length_chars": 2887,
+          "snippet": "FOOD SERVER Professional Summary Hardworking professional with a history of exceeding expectations and delivering quantifiable results. Known for boosting company morale by fostering interdepartmental communication. Skills Cash handling, Professional and friendly, Careful and act..."
+        },
+        {
+          "id": "46772262",
+          "true_label": "ADVOCATE",
+          "predicted_label": "HEALTHCARE",
+          "predicted_confidence": 0.9494,
+          "true_label_probability": 0.0467,
+          "text_length_chars": 4655,
+          "snippet": "PRACTICUM EXPERIENCE Summary Nurse Practitioner focused on providing quality care and maintaining direct lines of communication with patients and the entire health-care team. Superb interpersonal and leadership skills and enjoys challenges and learning new concepts and skill sets..."
+        },
+        {
+          "id": "15265464",
+          "true_label": "ARTS",
+          "predicted_label": "TEACHER",
+          "predicted_confidence": 0.9322,
+          "true_label_probability": 0.0673,
+          "text_length_chars": 4399,
+          "snippet": "INTERVENTION SPECIALIST TEACHER OF MATH AND LANGUAGE ARTS Objective To gain the position as the resource room teacher at Howell Township Public Schools. Summary of Qualifications Demonstrated ability to design developmentally appropriate lessons and activities allowing integratio..."
+        },
+        {
+          "id": "31761591",
+          "true_label": "APPAREL",
+          "predicted_label": "FITNESS",
+          "predicted_confidence": 0.9241,
+          "true_label_probability": 0.0,
+          "text_length_chars": 6155,
+          "snippet": "MEMBERSHIP SALES REPRESENTATIVE Professional Profile Motivated professional with over twenty years of experience in business management and customer service seeking Front Desk Manager position at The Claremont Club. Ability to turn around under-performing departments to create pr..."
+        },
+        {
+          "id": "15210069",
+          "true_label": "AUTOMOBILE",
+          "predicted_label": "BANKING",
+          "predicted_confidence": 0.8858,
+          "true_label_probability": 0.0718,
+          "text_length_chars": 4711,
+          "snippet": "SOFTWARE SUPPORT SPECIALIST Professional Summary Dedicated Customer Service Representative motivated to maintain customer satisfaction and contribute to company success. Skill Highlights Strong organizational skills Energetic work attitude Telephone inquiries specialist Customer ..."
+        },
+        {
+          "id": "56151548",
+          "true_label": "APPAREL",
+          "predicted_label": "TEACHER",
+          "predicted_confidence": 0.8831,
+          "true_label_probability": 0.0001,
+          "text_length_chars": 4746,
+          "snippet": "SUBSTITUTE TEACHER Summary Seeking an Administrative position where my professional experience and education will allow me to make an immediate contribution as an integral part of a progressive company, which will require me to apply my knowledge to assist the company in the acco..."
+        },
+        {
+          "id": "38216888",
+          "true_label": "AGRICULTURE",
+          "predicted_label": "ARTS",
+          "predicted_confidence": 0.8734,
+          "true_label_probability": 0.0005,
+          "text_length_chars": 1386,
+          "snippet": "DRIVER Summary Biological Science Technician with over 4 years of experience in vineyard and property maintenance. Customer service experience as well. Experience Company Name July 2017 to Current Driver City , State Company Name February 2016 to June 2017 Biological Science Tech..."
+        },
+        {
+          "id": "17659053",
+          "true_label": "APPAREL",
+          "predicted_label": "AUTOMOBILE",
+          "predicted_confidence": 0.8483,
+          "true_label_probability": 0.0351,
+          "text_length_chars": 6693,
+          "snippet": "CUSTOMER SERVICE SPECIALIST Summary Detail-oriented individual with strong technical skills and the ability to learn concepts quickly. Proficient and adaptable; looking for an opportunity to use my knowledge and experience to assist a customer-service focused company. Versatile s..."
+        },
+        {
+          "id": "16500168",
+          "true_label": "APPAREL",
+          "predicted_label": "SALES",
+          "predicted_confidence": 0.8146,
+          "true_label_probability": 0.1415,
+          "text_length_chars": 5530,
+          "snippet": "BEAUTY ADVISOR, MAKEUP ARTIST Summary I place great importance on working hard and being a reliable person. Therefore an employer can expect high quality performance and punctuality. I consider myself a student in every aspect of my life, therefore I am driven, and I am optimisti..."
+        },
+        {
+          "id": "31710562",
+          "true_label": "BANKING",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.8122,
+          "true_label_probability": 0.0109,
+          "text_length_chars": 6658,
+          "snippet": "CORPORATE CONTROLLER Summary Flexible Controller who adapts seamlessly to constantly evolving accounting processes and technologies. 20 years of accounting / finance experience; leadership - staff & executive team \u200bMerger & acquisition experience - international, public, private ..."
+        },
+        {
+          "id": "17963031",
+          "true_label": "HEALTHCARE",
+          "predicted_label": "INFORMATION-TECHNOLOGY",
+          "predicted_confidence": 0.8045,
+          "true_label_probability": 0.1881,
+          "text_length_chars": 7766,
+          "snippet": "SYSTEM ADMINISTRATOR/ASSISTANT SUPERVISOR Professional Background Over 20 years of experience with a diversified background Facilitator, contingency planning, A seasoned Information Technology leader, team player, and technologist with the ability to evaluate problems, develop st..."
+        },
+        {
+          "id": "12669075",
+          "true_label": "APPAREL",
+          "predicted_label": "ARTS",
+          "predicted_confidence": 0.792,
+          "true_label_probability": 0.0606,
+          "text_length_chars": 4756,
+          "snippet": "BRANCH ADMINISTRATOR Objective Obtain a challenging position which will demonstrate and highlight my organizational, customer service, communication, and project management skills. Summary Committed and motivated Administrative Assistant with exceptional customer service and deci..."
+        },
+        {
+          "id": "29990140",
+          "true_label": "CHEF",
+          "predicted_label": "AGRICULTURE",
+          "predicted_confidence": 0.7668,
+          "true_label_probability": 0.0047,
+          "text_length_chars": 6272,
+          "snippet": "PROJECT MANAGER AND PHOTOGRAPHER Summary Executive Assistant who is skilled at multi-tasking and maintaining a strong attention to detail. Employs professionalism and superior communication skills to meet client and company needs.Highly focused and results-oriented office profess..."
+        },
+        {
+          "id": "30344127",
+          "true_label": "APPAREL",
+          "predicted_label": "BPO",
+          "predicted_confidence": 0.7656,
+          "true_label_probability": 0.0003,
+          "text_length_chars": 6699,
+          "snippet": "SENIOR MATERIALS ANALYST Summary Requirements for this position include: Bachelor's Degree in Business, Management, or related field Minimum 5 years' directly relevant work or related experience 2 additional years' experience required in lieu of a degree Demonstrated knowledge of..."
+        },
+        {
+          "id": "32109048",
+          "true_label": "AUTOMOBILE",
+          "predicted_label": "BANKING",
+          "predicted_confidence": 0.7452,
+          "true_label_probability": 0.2092,
+          "text_length_chars": 5026,
+          "snippet": "CLAIMS SERVICE MANGER Professional Summary Service-oriented manager who delivers high quality customer service by accurately assessing client needs and recommending the most useful policies and products. Excellent investigation and attention to detail skills. Skills Property insu..."
+        }
+      ]
+    },
+    "distilbert_category": {
+      "total_errors": 40,
+      "total_rows": 249,
+      "error_rate": 0.1606,
+      "high_confidence_examples": [
+        {
+          "id": "17213671",
+          "true_label": "BANKING",
+          "predicted_label": "PUBLIC-RELATIONS",
+          "predicted_confidence": 0.9247,
+          "true_label_probability": 0.0021,
+          "text_length_chars": 5031,
+          "snippet": "PARK OPERATIONS HOSTESS Summary Highly experienced in banking, customer service, data entry, publicity, editing, and a wide range of computer skills Software (PC and MAC environments): Computerized cash registers, invoice, scheduling, and inventory software, Microsoft Windows\u00ae an..."
+        },
+        {
+          "id": "40882926",
+          "true_label": "AGRICULTURE",
+          "predicted_label": "PUBLIC-RELATIONS",
+          "predicted_confidence": 0.9053,
+          "true_label_probability": 0.0025,
+          "text_length_chars": 4726,
+          "snippet": "COMMUNICATIONS DIRECTOR/EVENT PLANNER Professional Experience Communications Director/Event Planner January 2008 to April 2014 Company Name \uff0d City , State Created and launched a comprehensive communications program for Department, which resulted in increased visibility and awaren..."
+        },
+        {
+          "id": "56151548",
+          "true_label": "APPAREL",
+          "predicted_label": "HR",
+          "predicted_confidence": 0.8585,
+          "true_label_probability": 0.0077,
+          "text_length_chars": 4746,
+          "snippet": "SUBSTITUTE TEACHER Summary Seeking an Administrative position where my professional experience and education will allow me to make an immediate contribution as an integral part of a progressive company, which will require me to apply my knowledge to assist the company in the acco..."
+        },
+        {
+          "id": "25157655",
+          "true_label": "ARTS",
+          "predicted_label": "SALES",
+          "predicted_confidence": 0.8505,
+          "true_label_probability": 0.0092,
+          "text_length_chars": 1785,
+          "snippet": "INSIDE ACCOUNT MANAGER Summary Inside Account Manager with eight years experience at SHI to fill Inside Sales Team Manager position. Strong organizational, analytical, problem resolution skills and vast account knowledge. Highlights Team leadership Customer service expert Experie..."
+        },
+        {
+          "id": "31710562",
+          "true_label": "BANKING",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.7089,
+          "true_label_probability": 0.007,
+          "text_length_chars": 6658,
+          "snippet": "CORPORATE CONTROLLER Summary Flexible Controller who adapts seamlessly to constantly evolving accounting processes and technologies. 20 years of accounting / finance experience; leadership - staff & executive team \u200bMerger & acquisition experience - international, public, private ..."
+        },
+        {
+          "id": "38115035",
+          "true_label": "ARTS",
+          "predicted_label": "HEALTHCARE",
+          "predicted_confidence": 0.7024,
+          "true_label_probability": 0.0067,
+          "text_length_chars": 5929,
+          "snippet": "MEDICAL BILLING SPECIALIST Skill Highlights Microsoft Office products such as Word, Excel, Access, and PowerPoint Can type 60 words per minute Experience with face-to-face customer service interaction Experience with communications with external clients via email and conference c..."
+        },
+        {
+          "id": "27409087",
+          "true_label": "FINANCE",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.6713,
+          "true_label_probability": 0.2224,
+          "text_length_chars": 9520,
+          "snippet": "HEAD OF ACCOUNTS AND FINANCE Summary Flexible Accountant who adapts seamlessly to constantly evolving accounting processes and technology. Adept at budget forecasting, financial reporting and corporate tax planning. Highlights Financial statement analysis Understands foreign tax ..."
+        },
+        {
+          "id": "35579812",
+          "true_label": "HEALTHCARE",
+          "predicted_label": "CHEF",
+          "predicted_confidence": 0.6271,
+          "true_label_probability": 0.2553,
+          "text_length_chars": 5148,
+          "snippet": "DINING SERVICES COORDINATOR Professional Summary I have worked in fine dining, in hotels, for more than half of my career, and I also have experience in the hospitalsetting. I have been in the elderly care field for the last 20 years. I have menu creativity, and I can work a smal..."
+        },
+        {
+          "id": "24679149",
+          "true_label": "DIGITAL-MEDIA",
+          "predicted_label": "APPAREL",
+          "predicted_confidence": 0.6086,
+          "true_label_probability": 0.3167,
+          "text_length_chars": 5033,
+          "snippet": "DIGITAL PROJECT MANAGER Highlights HTML, CSS, MS Office, Magento, Simparel, Active Collab, AS400, Visuality Pro - Familiar with Google Analytics, Photoshop, Axure and FTP systems - Managed integrations with: KWI, Blue Cherry, Avalara, Smart Focus, Exact Target, Quiet Logistics, B..."
+        },
+        {
+          "id": "26767199",
+          "true_label": "FINANCE",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.5767,
+          "true_label_probability": 0.3727,
+          "text_length_chars": 5502,
+          "snippet": "FINANCE MANAGER Summary Flexible Financial Manager with the ability to multi-task, meet deadlines, communicate effectively, develop and motivate staff, general accounting and financial reporting for private and public companies. Highlights Excellent analytical, communication and ..."
+        },
+        {
+          "id": "24833063",
+          "true_label": "FINANCE",
+          "predicted_label": "ACCOUNTANT",
+          "predicted_confidence": 0.5659,
+          "true_label_probability": 0.3863,
+          "text_length_chars": 10839,
+          "snippet": "ACTING FINANCE MANAGER Summary Innovative Accountant proficient in extracting financial data from various reporting systems and suggesting key operational changes. Accommodating [Job Title] who effectively manages strict deadlines, schedules and repetitive tasks with a positive, ..."
+        },
+        {
+          "id": "15265464",
+          "true_label": "ARTS",
+          "predicted_label": "TEACHER",
+          "predicted_confidence": 0.5375,
+          "true_label_probability": 0.4122,
+          "text_length_chars": 4399,
+          "snippet": "INTERVENTION SPECIALIST TEACHER OF MATH AND LANGUAGE ARTS Objective To gain the position as the resource room teacher at Howell Township Public Schools. Summary of Qualifications Demonstrated ability to design developmentally appropriate lessons and activities allowing integratio..."
+        },
+        {
+          "id": "22450718",
+          "true_label": "INFORMATION-TECHNOLOGY",
+          "predicted_label": "ENGINEERING",
+          "predicted_confidence": 0.5225,
+          "true_label_probability": 0.3344,
+          "text_length_chars": 7733,
+          "snippet": "INFORMATION TECHNOLOGY SPECIALIST Professional Profile Quality-driven and practical Systems Administrator with [Number] years aligning business systems with business policies and guidelines. Looking to bring strong analytical and problem-solving skills to an industry-leading soft..."
+        },
+        {
+          "id": "74236636",
+          "true_label": "ENGINEERING",
+          "predicted_label": "CONSTRUCTION",
+          "predicted_confidence": 0.5224,
+          "true_label_probability": 0.3867,
+          "text_length_chars": 5451,
+          "snippet": "ENGINEERING INTERN Summary To contribute my skills and experience to the further the development of an organization and achieve growth in my professional career path. Education and Training Bachelor of Science : Civil Engineering 2017 San Diego State University , City , State Pro..."
+        },
+        {
+          "id": "15353911",
+          "true_label": "DIGITAL-MEDIA",
+          "predicted_label": "ARTS",
+          "predicted_confidence": 0.5081,
+          "true_label_probability": 0.0565,
+          "text_length_chars": 1592,
+          "snippet": "LEAD ARTIST Summary I'm a fast-learning and enthusiastic animator seeking professional experience. I have over 7 years of formal art training, both digital and traditional. I'm skilled at design and character animation. Software Skills Animation: Toon Boom Harmony, TV Paint, Adob..."
+        },
+        {
+          "id": "14945250",
+          "true_label": "DIGITAL-MEDIA",
+          "predicted_label": "SALES",
+          "predicted_confidence": 0.4982,
+          "true_label_probability": 0.2357,
+          "text_length_chars": 7633,
+          "snippet": "DIGITAL MEDIA CONSULTANT Summary Dynamic and results-driven Outside Sales and Territory Manager with over 15 years of successful new business development, competitive market share expansion, and customer relationship development. Creative,goal oriented and motivated team leader w..."
+        },
+        {
+          "id": "15210069",
+          "true_label": "AUTOMOBILE",
+          "predicted_label": "BUSINESS-DEVELOPMENT",
+          "predicted_confidence": 0.4824,
+          "true_label_probability": 0.0174,
+          "text_length_chars": 4711,
+          "snippet": "SOFTWARE SUPPORT SPECIALIST Professional Summary Dedicated Customer Service Representative motivated to maintain customer satisfaction and contribute to company success. Skill Highlights Strong organizational skills Energetic work attitude Telephone inquiries specialist Customer ..."
+        },
+        {
+          "id": "14391434",
+          "true_label": "BANKING",
+          "predicted_label": "ADVOCATE",
+          "predicted_confidence": 0.4768,
+          "true_label_probability": 0.0119,
+          "text_length_chars": 6440,
+          "snippet": "PROGRAM ADMINISTRATOR Executive Summary Results-focused management professional offering 15 years of progressive leadership experience. Transforms high-potential staff into outstanding leaders who demonstrate the creativity and savvy that is critical to financial and operational ..."
+        },
+        {
+          "id": "28396528",
+          "true_label": "CHEF",
+          "predicted_label": "HEALTHCARE",
+          "predicted_confidence": 0.4767,
+          "true_label_probability": 0.2482,
+          "text_length_chars": 8483,
+          "snippet": "KITCHEN UTILITY WORKER/EVENING WEEKEND CHEF Professional Summary Fast-learning recent CNA graduate , fast-paced, enthusiastic about working in a hospital , adult family home, and/or retirement home. I have 4+ years experience taking care of mentally ill, dementia, Alzheimer, schi..."
+        },
+        {
+          "id": "17963031",
+          "true_label": "HEALTHCARE",
+          "predicted_label": "INFORMATION-TECHNOLOGY",
+          "predicted_confidence": 0.4622,
+          "true_label_probability": 0.3559,
+          "text_length_chars": 7766,
+          "snippet": "SYSTEM ADMINISTRATOR/ASSISTANT SUPERVISOR Professional Background Over 20 years of experience with a diversified background Facilitator, contingency planning, A seasoned Information Technology leader, team player, and technologist with the ability to evaluate problems, develop st..."
+        }
+      ]
+    }
+  }
+}

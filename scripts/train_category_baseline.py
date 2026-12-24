@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -20,6 +21,9 @@ import joblib
 import numpy as np
 import pandas as pd
 import sklearn
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from resumind.classification.baseline import (
     DEFAULT_CLASS_WEIGHTS,

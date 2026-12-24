@@ -1,0 +1,276 @@
+{
+  "evaluated_at": "2026-12-24T07:02:06+00:00",
+  "dataset_sha256": "816a7cd985a9a41e3ce8d1e83cb7e1beb1e854a89c1cf1fd0d75494faaa0559d",
+  "split_file": "data/splits/category_split.json",
+  "models_evaluated": [
+    "tfidf_logreg",
+    "bigru_category",
+    "distilbert_category"
+  ],
+  "splits_evaluated": [
+    "validation",
+    "test"
+  ],
+  "test_evaluated": true,
+  "comparison": [
+    {
+      "model": "tfidf_logreg",
+      "display_name": "TF-IDF + LogReg",
+      "split": "validation",
+      "rows": 248,
+      "accuracy": 0.6573,
+      "macro_precision": 0.6644,
+      "macro_recall": 0.621,
+      "macro_f1": 0.6131,
+      "weighted_precision": 0.6758,
+      "weighted_recall": 0.6573,
+      "weighted_f1": 0.6418
+    },
+    {
+      "model": "bigru_category",
+      "display_name": "BiGRU (2-layer)",
+      "split": "validation",
+      "rows": 248,
+      "accuracy": 0.8347,
+      "macro_precision": 0.7879,
+      "macro_recall": 0.7852,
+      "macro_f1": 0.7762,
+      "weighted_precision": 0.837,
+      "weighted_recall": 0.8347,
+      "weighted_f1": 0.8268
+    },
+    {
+      "model": "distilbert_category",
+      "display_name": "DistilBERT (chunked)",
+      "split": "validation",
+      "rows": 248,
+      "accuracy": 0.7823,
+      "macro_precision": 0.7745,
+      "macro_recall": 0.737,
+      "macro_f1": 0.738,
+      "weighted_precision": 0.7966,
+      "weighted_recall": 0.7823,
+      "weighted_f1": 0.7766
+    },
+    {
+      "model": "tfidf_logreg",
+      "display_name": "TF-IDF + LogReg",
+      "split": "test",
+      "rows": 249,
+      "accuracy": 0.6506,
+      "macro_precision": 0.6661,
+      "macro_recall": 0.6088,
+      "macro_f1": 0.5941,
+      "weighted_precision": 0.678,
+      "weighted_recall": 0.6506,
+      "weighted_f1": 0.6264
+    },
+    {
+      "model": "bigru_category",
+      "display_name": "BiGRU (2-layer)",
+      "split": "test",
+      "rows": 249,
+      "accuracy": 0.8554,
+      "macro_precision": 0.8151,
+      "macro_recall": 0.8273,
+      "macro_f1": 0.8127,
+      "weighted_precision": 0.855,
+      "weighted_recall": 0.8554,
+      "weighted_f1": 0.8506
+    },
+    {
+      "model": "distilbert_category",
+      "display_name": "DistilBERT (chunked)",
+      "split": "test",
+      "rows": 249,
+      "accuracy": 0.8394,
+      "macro_precision": 0.847,
+      "macro_recall": 0.821,
+      "macro_f1": 0.8254,
+      "weighted_precision": 0.852,
+      "weighted_recall": 0.8394,
+      "weighted_f1": 0.8374
+    }
+  ],
+  "top_confusions": {
+    "validation": {
+      "tfidf_logreg": [
+        {
+          "true": "FINANCE",
+          "predicted": "ACCOUNTANT",
+          "count": 6
+        },
+        {
+          "true": "APPAREL",
+          "predicted": "SALES",
+          "count": 4
+        },
+        {
+          "true": "ARTS",
+          "predicted": "TEACHER",
+          "count": 3
+        },
+        {
+          "true": "CONSULTANT",
+          "predicted": "ACCOUNTANT",
+          "count": 3
+        },
+        {
+          "true": "ACCOUNTANT",
+          "predicted": "SALES",
+          "count": 2
+        }
+      ],
+      "bigru_category": [
+        {
+          "true": "AGRICULTURE",
+          "predicted": "BANKING",
+          "count": 2
+        },
+        {
+          "true": "APPAREL",
+          "predicted": "DIGITAL-MEDIA",
+          "count": 2
+        },
+        {
+          "true": "ARTS",
+          "predicted": "TEACHER",
+          "count": 2
+        },
+        {
+          "true": "DIGITAL-MEDIA",
+          "predicted": "CONSULTANT",
+          "count": 2
+        },
+        {
+          "true": "ADVOCATE",
+          "predicted": "AUTOMOBILE",
+          "count": 1
+        }
+      ],
+      "distilbert_category": [
+        {
+          "true": "FINANCE",
+          "predicted": "ACCOUNTANT",
+          "count": 5
+        },
+        {
+          "true": "AVIATION",
+          "predicted": "ENGINEERING",
+          "count": 3
+        },
+        {
+          "true": "CONSULTANT",
+          "predicted": "ACCOUNTANT",
+          "count": 3
+        },
+        {
+          "true": "ACCOUNTANT",
+          "predicted": "SALES",
+          "count": 2
+        },
+        {
+          "true": "ADVOCATE",
+          "predicted": "APPAREL",
+          "count": 1
+        }
+      ]
+    },
+    "test": {
+      "tfidf_logreg": [
+        {
+          "true": "FINANCE",
+          "predicted": "ACCOUNTANT",
+          "count": 5
+        },
+        {
+          "true": "ARTS",
+          "predicted": "TEACHER",
+          "count": 4
+        },
+        {
+          "true": "SALES",
+          "predicted": "BUSINESS-DEVELOPMENT",
+          "count": 4
+        },
+        {
+          "true": "ADVOCATE",
+          "predicted": "HEALTHCARE",
+          "count": 3
+        },
+        {
+          "true": "CONSULTANT",
+          "predicted": "BUSINESS-DEVELOPMENT",
+          "count": 3
+        }
+      ],
+      "bigru_category": [
+        {
+          "true": "AUTOMOBILE",
+          "predicted": "BANKING",
+          "count": 2
+        },
+        {
+          "true": "CHEF",
+          "predicted": "ARTS",
+          "count": 2
+        },
+        {
+          "true": "DIGITAL-MEDIA",
+          "predicted": "APPAREL",
+          "count": 2
+        },
+        {
+          "true": "ADVOCATE",
+          "predicted": "ARTS",
+          "count": 1
+        },
+        {
+          "true": "ADVOCATE",
+          "predicted": "HEALTHCARE",
+          "count": 1
+        }
+      ],
+      "distilbert_category": [
+        {
+          "true": "FINANCE",
+          "predicted": "ACCOUNTANT",
+          "count": 3
+        },
+        {
+          "true": "ADVOCATE",
+          "predicted": "APPAREL",
+          "count": 1
+        },
+        {
+          "true": "AGRICULTURE",
+          "predicted": "PUBLIC-RELATIONS",
+          "count": 1
+        },
+        {
+          "true": "APPAREL",
+          "predicted": "ARTS",
+          "count": 1
+        },
+        {
+          "true": "APPAREL",
+          "predicted": "BUSINESS-DEVELOPMENT",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "figures": [
+    "reports/classification/figures/cm_bigru_category_test.png",
+    "reports/classification/figures/cm_bigru_category_validation.png",
+    "reports/classification/figures/cm_distilbert_category_test.png",
+    "reports/classification/figures/cm_distilbert_category_validation.png",
+    "reports/classification/figures/cm_tfidf_logreg_test.png",
+    "reports/classification/figures/cm_tfidf_logreg_validation.png",
+    "reports/classification/figures/eda_category_distribution.png",
+    "reports/classification/figures/eda_split_balance.png",
+    "reports/classification/figures/eda_text_length_distribution.png",
+    "reports/classification/figures/model_comparison.png",
+    "reports/classification/figures/per_class_f1_comparison.png"
+  ]
+}

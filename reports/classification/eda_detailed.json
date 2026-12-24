@@ -1,0 +1,88 @@
+{
+  "dataset": "snehaanbhawal/resume-dataset",
+  "dataset_sha256": "816a7cd985a9a41e3ce8d1e83cb7e1beb1e854a89c1cf1fd0d75494faaa0559d",
+  "rows_raw": 2484,
+  "rows_clean": 2481,
+  "rows_removed": 3,
+  "num_categories": 24,
+  "split_sizes": {
+    "train": 1984,
+    "validation": 248,
+    "test": 249
+  },
+  "class_imbalance": {
+    "most_common": {
+      "label": "INFORMATION-TECHNOLOGY",
+      "count": 120
+    },
+    "least_common": {
+      "label": "BPO",
+      "count": 22
+    },
+    "imbalance_ratio": 5.45
+  },
+  "char_count": {
+    "min": 688,
+    "p10": 2897.0,
+    "median": 5542.0,
+    "mean": 5925.6,
+    "p90": 8607.0,
+    "p95": 10265.0,
+    "max": 35217
+  },
+  "word_count": {
+    "min": 113,
+    "p10": 401.0,
+    "median": 757.0,
+    "mean": 811.6,
+    "p90": 1179.0,
+    "p95": 1399.0,
+    "max": 5190
+  },
+  "token_count": {
+    "method": "distilbert-base-uncased (exact WordPiece tokens)",
+    "min": 131,
+    "p10": 506.0,
+    "median": 975.0,
+    "mean": 1049.3,
+    "p90": 1549.0,
+    "p95": 1819.0,
+    "max": 6596,
+    "share_over_510_tokens": 0.8988,
+    "count_over_510_tokens": 2230,
+    "estimated_chunks_per_resume_mean": 2.91,
+    "estimated_chunks_per_resume_max": 17,
+    "estimated_total_chunks": 7219
+  },
+  "label_counts": {
+    "ACCOUNTANT": 118,
+    "ADVOCATE": 118,
+    "AGRICULTURE": 63,
+    "APPAREL": 97,
+    "ARTS": 103,
+    "AUTOMOBILE": 36,
+    "AVIATION": 116,
+    "BANKING": 115,
+    "BPO": 22,
+    "BUSINESS-DEVELOPMENT": 119,
+    "CHEF": 118,
+    "CONSTRUCTION": 112,
+    "CONSULTANT": 115,
+    "DESIGNER": 107,
+    "DIGITAL-MEDIA": 96,
+    "ENGINEERING": 118,
+    "FINANCE": 117,
+    "FITNESS": 117,
+    "HEALTHCARE": 115,
+    "HR": 110,
+    "INFORMATION-TECHNOLOGY": 120,
+    "PUBLIC-RELATIONS": 111,
+    "SALES": 116,
+    "TEACHER": 102
+  },
+  "figures": [
+    "reports/classification/figures/eda_category_distribution.png",
+    "reports/classification/figures/eda_text_length_distribution.png",
+    "reports/classification/figures/eda_split_balance.png"
+  ]
+}

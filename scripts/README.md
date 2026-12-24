@@ -6,8 +6,12 @@ Run each script from the repository root, for example:
 ```
 python scripts/download_category_data.py
 python scripts/prepare_category_data.py
+python scripts/eda_category_data.py
 python scripts/train_category_baseline.py
+python scripts/train_category_rnn.py
 python scripts/train_category_distilbert.py
+python scripts/eval_classification.py --include-test
+python scripts/eval_end_to_end.py --benchmark-category-sample 20
 python scripts/prepare_fit_data.py
 python scripts/prepare_ner_data.py
 python scripts/train_ner.py
@@ -15,20 +19,37 @@ python scripts/eval_ner.py
 python scripts/train_bilstm_crf.py
 ```
 
-## Category classifier
+## Category classifier & evaluation
 
 - `download_category_data.py` fetches the Kaggle category dataset.
 - `prepare_category_data.py` cleans it, writes the saved split, labels and EDA.
+- `eda_category_data.py` generates detailed EDA stats (`eda_detailed.json`) and
+  three distribution charts under `reports/classification/figures/` (including
+  exact DistilBERT token counts vs. the 510 content-token limit).
 - `train_category_baseline.py` trains and tunes TF-IDF + Logistic Regression,
   evaluates the validation split, and saves the model, model card and metrics.
   Run `python scripts/train_category_baseline.py --help` for its options. The
   `.joblib` model is generated locally and ignored by Git; rerun the script to
   recreate it.
+- `train_category_rnn.py` trains a 2-layer Bidirectional GRU with packed
+  variable-length sequences and masked mean+max pooling on the same committed
+  split, saving weights to `models/bigru_category/` (gitignored), the model card
+  and validation metrics.
 - `train_category_distilbert.py` fine-tunes `distilbert-base-uncased` on
   overlapping 512-token chunks, averages chunk probabilities per resume, selects
   the best validation epoch, and saves the model, model card and validation
   metrics. The model directory is ignored by Git. Use `--max-train-rows` and
   `--max-validation-rows` for quick smoke tests.
+- `eval_classification.py` evaluates all available local models (`tfidf_logreg`,
+  `bigru_category`, `distilbert_category`) on validation and optionally on the
+  held-out test split (`--include-test`), writing comparison tables, per-model
+  test JSONs, confusion matrix figures, per-class F1 plots, and
+  `error_analysis.json`.
+- `eval_end_to_end.py` evaluates `resumind.screen()` end-to-end on either the
+  team's hand-labelled JSONL manifest (`--manifest`) or a quick category test
+  sample (`--benchmark-category-sample N`), measuring throughput (resumes/sec)
+  plus category, fit, skill, and ranking metrics. See
+  [`docs/REAL_WORLD_EVAL_GUIDE.md`](../docs/REAL_WORLD_EVAL_GUIDE.md).
 
 ## Ranking
 

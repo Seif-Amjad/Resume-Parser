@@ -70,7 +70,11 @@ def classification_metrics(
     return {
         "rows": len(true_labels),
         "accuracy": float(accuracy_score(true_labels, predicted_labels)),
+        "macro_precision": float(report["macro avg"]["precision"]),
+        "macro_recall": float(report["macro avg"]["recall"]),
         "macro_f1": float(report["macro avg"]["f1-score"]),
+        "weighted_precision": float(report["weighted avg"]["precision"]),
+        "weighted_recall": float(report["weighted avg"]["recall"]),
         "weighted_f1": float(report["weighted avg"]["f1-score"]),
         "per_class": per_class,
         "confusion_matrix": {

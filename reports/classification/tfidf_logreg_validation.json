@@ -1,7 +1,11 @@
 {
   "rows": 248,
   "accuracy": 0.657258064516129,
+  "macro_precision": 0.6644424598807338,
+  "macro_recall": 0.6210497835497836,
   "macro_f1": 0.6131476900341567,
+  "weighted_precision": 0.6758064751698029,
+  "weighted_recall": 0.657258064516129,
   "weighted_f1": 0.6417717064055158,
   "per_class": {
     "ACCOUNTANT": {
