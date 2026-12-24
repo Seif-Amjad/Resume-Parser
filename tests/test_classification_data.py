@@ -177,6 +177,36 @@ def test_prepare_frame_fills_missing_ids():
     assert clean.loc[1, "id"] == "b"
 
 
+def test_prepare_frame_drops_null_labels_instead_of_stringifying():
+    raw = pd.DataFrame(
+        {
+            "id": ["a", "b", "c"],
+            "text": ["Python", "SQL", "Java"],
+            "label": [None, float("nan"), "ENGINEERING"],
+        }
+    )
+
+    clean = prepare_frame(raw)
+
+    assert list(clean["id"]) == ["c"]
+    assert list(clean["label"]) == ["ENGINEERING"]
+
+
+def test_load_raw_dataset_preserves_missing_ids_for_prepare_frame(tmp_path):
+    path = tmp_path / "Resume.csv"
+    pd.DataFrame(
+        {
+            "ID": [None, "42"],
+            "Resume_str": ["Python developer", "Sales executive"],
+            "Category": ["ENGINEERING", "SALES"],
+        }
+    ).to_csv(path, index=False)
+
+    clean = prepare_frame(load_raw_dataset(path))
+
+    assert list(clean["id"]) == ["row-0", "42"]
+
+
 # --- splitting -----------------------------------------------------------------
 
 
@@ -316,6 +346,8 @@ def test_dataset_summary_counts_removed_rows():
     assert summary["rows_removed"] == 0
     assert summary["split_sizes"] == {"train": 24, "validation": 3, "test": 3}
     assert summary["text_length"]["min"] > 0
+    assert summary["word_count"]["min"] > 0
+    assert summary["word_count"]["share_over_350_words"] == 0.0
 
 
 def test_sha256_file(tmp_path):

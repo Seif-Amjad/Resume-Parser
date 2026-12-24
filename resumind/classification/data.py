@@ -1,4 +1,5 @@
 """Load, clean and split the Kaggle resume category dataset.
+
 The raw dataset is ``snehaanbhawal/resume-dataset`` on Kaggle. It is not
 committed; ``scripts/download_category_data.py`` fetches it into
 ``data/raw/``. The split is committed as a small JSON file so every run uses
@@ -86,7 +87,7 @@ def load_raw_dataset(path: str | Path = DEFAULT_RAW_PATH) -> pd.DataFrame:
             f"Dataset not found at {path}. Run `python scripts/download_category_data.py` first."
         )
 
-    frame = pd.read_csv(path)
+    frame = pd.read_csv(path, dtype={ID_COLUMN: str})
     text_column = _text_column(frame)
     if LABEL_COLUMN not in frame.columns:
         raise ValueError(
@@ -94,7 +95,7 @@ def load_raw_dataset(path: str | Path = DEFAULT_RAW_PATH) -> pd.DataFrame:
         )
 
     if ID_COLUMN in frame.columns:
-        ids = frame[ID_COLUMN].astype(str)
+        ids = frame[ID_COLUMN].where(frame[ID_COLUMN].notna(), None)
     else:
         ids = pd.Series([f"row-{index}" for index in range(len(frame))], index=frame.index)
 
@@ -118,6 +119,8 @@ def prepare_frame(raw: pd.DataFrame) -> pd.DataFrame:
         raise ValueError(f"Missing required columns: {sorted(missing)}")
 
     frame = raw[["id", "text", "label"]].copy().reset_index(drop=True)
+    # Drop null labels before stringifying so NaN/None never become literal "nan"/"None".
+    frame = frame[frame["label"].notna()].copy()
     frame["id"] = frame["id"].where(frame["id"].notna(), "row-" + frame.index.astype(str))
     frame["id"] = frame["id"].astype(str).str.strip()
     frame["text"] = frame["text"].map(clean_text)
@@ -316,6 +319,7 @@ def dataset_summary(
 ) -> dict:
     """Return row counts, category counts and text-length statistics."""
     lengths = frame["text"].str.len()
+    word_counts = frame["text"].str.split().str.len()
     return {
         "dataset": DATASET_HANDLE,
         "rows_raw": int(raw_rows),
@@ -335,6 +339,13 @@ def dataset_summary(
             "median": float(lengths.median()),
             "mean": round(float(lengths.mean()), 1),
             "max": int(lengths.max()),
+        },
+        "word_count": {
+            "min": int(word_counts.min()),
+            "median": float(word_counts.median()),
+            "mean": round(float(word_counts.mean()), 1),
+            "max": int(word_counts.max()),
+            "share_over_350_words": round(float((word_counts > 350).mean()), 4),
         },
     }
 

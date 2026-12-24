@@ -121,6 +121,12 @@ def test_metrics_include_per_class_scores_and_confusions():
 
     assert metrics["rows"] == 3
     assert metrics["accuracy"] == pytest.approx(2 / 3)
+    assert "macro_precision" in metrics
+    assert "macro_recall" in metrics
+    assert "weighted_precision" in metrics
+    assert "weighted_recall" in metrics
+    assert 0.0 <= metrics["macro_precision"] <= 1.0
+    assert 0.0 <= metrics["macro_recall"] <= 1.0
     assert set(metrics["per_class"]) == {"ENGINEERING", "HR", "SALES"}
     assert metrics["per_class"]["HR"]["support"] == 2
     assert len(metrics["confusion_matrix"]["matrix"]) == 3
