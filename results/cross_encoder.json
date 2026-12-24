@@ -5,12 +5,12 @@
   "note": "The cross-encoder's best epoch was chosen on validation, so its validation scores are slightly optimistic; the mpnet cut-offs were tuned on train.",
   "metrics": {
     "cross-encoder, truncated": {
-      "accuracy": 0.5137,
-      "macro_f1": 0.4581,
+      "accuracy": 0.5073,
+      "macro_f1": 0.4486,
       "f1_per_label": {
-        "No Fit": 0.6319,
-        "Potential Fit": 0.2963,
-        "Good Fit": 0.4462
+        "No Fit": 0.6301,
+        "Potential Fit": 0.273,
+        "Good Fit": 0.4427
       },
       "labels": [
         "No Fit",
@@ -24,9 +24,9 @@
           26
         ],
         [
-          94,
-          44,
-          16
+          96,
+          40,
+          18
         ],
         [
           66,
@@ -37,10 +37,10 @@
     },
     "cross-encoder, chunked": {
       "accuracy": 0.5428,
-      "macro_f1": 0.47,
+      "macro_f1": 0.4716,
       "f1_per_label": {
-        "No Fit": 0.6507,
-        "Potential Fit": 0.2869,
+        "No Fit": 0.6497,
+        "Potential Fit": 0.2925,
         "Good Fit": 0.4726
       },
       "labels": [
@@ -50,13 +50,13 @@
       ],
       "confusion_matrix": [
         [
-          244,
-          48,
+          243,
+          49,
           20
         ],
         [
-          110,
-          36,
+          109,
+          37,
           8
         ],
         [
@@ -102,26 +102,26 @@
     "truncated (A) vs mpnet (B)": {
       "rounds": 1000,
       "groups": 26,
-      "mean_difference": 0.0128,
-      "ci_low": -0.0985,
-      "ci_high": 0.1103,
-      "a_wins_share": 0.609
+      "mean_difference": 0.0033,
+      "ci_low": -0.1098,
+      "ci_high": 0.1007,
+      "a_wins_share": 0.542
     },
     "chunked (A) vs mpnet (B)": {
       "rounds": 1000,
       "groups": 26,
-      "mean_difference": 0.0218,
-      "ci_low": -0.098,
-      "ci_high": 0.1251,
-      "a_wins_share": 0.66
+      "mean_difference": 0.0234,
+      "ci_low": -0.0936,
+      "ci_high": 0.1288,
+      "a_wins_share": 0.678
     },
     "chunked (A) vs truncated (B)": {
       "rounds": 1000,
       "groups": 26,
-      "mean_difference": 0.009,
-      "ci_low": -0.0335,
-      "ci_high": 0.0582,
-      "a_wins_share": 0.635
+      "mean_difference": 0.0202,
+      "ci_low": -0.0255,
+      "ci_high": 0.0723,
+      "a_wins_share": 0.75
     }
   }
 }

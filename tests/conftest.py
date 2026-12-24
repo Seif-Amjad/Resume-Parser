@@ -6,9 +6,11 @@ from resumind import pipeline
 
 
 def fake_load_trained_model(name, loader):
-    """A cross-encoder that is never really used, and no NER model."""
-    if name == "cross_encoder":
-        return "tokenizer", "model"
+    """A cross-encoder that is never really used."""
+    return "tokenizer", "model"
+
+
+def no_ner_predictor():
     return None
 
 
@@ -37,5 +39,6 @@ def fake_fit_probabilities(job_description, resume_texts, model, tokenizer, chun
 def fake_models(monkeypatch):
     """screen() with simple stand-ins, so fast tests need no torch and no model files."""
     monkeypatch.setattr(pipeline, "load_trained_model", fake_load_trained_model)
+    monkeypatch.setattr(pipeline, "load_ner_predictor", no_ner_predictor)
     monkeypatch.setattr(pipeline, "semantic_scores", fake_semantic_scores)
     monkeypatch.setattr(pipeline, "fit_probabilities", fake_fit_probabilities)
