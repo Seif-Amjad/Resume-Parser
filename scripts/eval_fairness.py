@@ -18,6 +18,7 @@ from pathlib import Path
 import pandas as pd
 import torch
 
+from resumind.model_loading import load_ner_predictor
 from resumind.parsing.api import parse_text
 from resumind.ranking.cross_encoder import DEFAULT_MODEL_DIR, chunked_probabilities, mask_text
 from resumind.ranking.cross_encoder import load_model as load_cross_encoder
@@ -50,7 +51,7 @@ def make_all_versions(validation, swap_type):
 
 def score_resumes(resumes, jobs, masked, models, weights):
     """Semantic, fit and combined score for each (resume, job) row."""
-    semantic_model, tokenizer, cross_model = models
+    semantic_model, tokenizer, cross_model, ner_predictor = models
 
     texts = []
     masked_cache = {}
@@ -59,7 +60,7 @@ def score_resumes(resumes, jobs, masked, models, weights):
             texts.append(resume)
             continue
         if resume not in masked_cache:
-            masked_cache[resume] = mask_text(resume)
+            masked_cache[resume] = mask_text(resume, ner_predictor)
         texts.append(masked_cache[resume])
 
     vectors = {}
@@ -115,7 +116,10 @@ def main():
     semantic_model = load_semantic_model(DEFAULT_MODEL)
     tokenizer, cross_model = load_cross_encoder(DEFAULT_MODEL_DIR)
     cross_model.to(device)
-    models = (semantic_model, tokenizer, cross_model)
+    ner_predictor = load_ner_predictor()
+    if ner_predictor is None:
+        raise SystemExit("models/bilstm_crf/model.pt not found: run scripts/train_bilstm_crf.py first")
+    models = (semantic_model, tokenizer, cross_model, ner_predictor)
 
     results = {}
     for swap_type in SWAP_TYPES:
@@ -150,8 +154,9 @@ def main():
         },
         "weights": weights,
         "rank_change": "how far one resume moves in its job's ranking when only its own score changes",
-        "note": "Names are only masked once the NER model fills parsed.name (step 15); until then the "
-                "name swap is expected to move masked scores. A first version of the gender swap also "
+        "note": "Names are found by the LSTM (models/bilstm_crf) and then hidden everywhere in the resume. "
+                "The swapped name is always on the first line, which is the easiest place to find it. "
+                "A first version of the gender swap also "
                 "changed MS to MR (MS Excel, MS-SQL, Mississippi, MS degree) and male to female in topic "
                 "words (male reproductive health), so masked gender scores moved; the swap now changes "
                 "only the candidate's gender.",

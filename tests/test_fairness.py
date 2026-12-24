@@ -2,8 +2,15 @@
 
 import pytest
 
+from resumind.model_loading import load_ner_predictor
 from resumind.ranking.cross_encoder import mask_text
-from resumind.ranking.fairness import change_summary, make_versions, rank_changes, swap_gender_words
+from resumind.ranking.fairness import (
+    NAME_PAIRS,
+    change_summary,
+    make_versions,
+    rank_changes,
+    swap_gender_words,
+)
 
 RESUME = "She built Python APIs. Her team shipped them with Django."
 
@@ -55,11 +62,15 @@ def test_masking_hides_a_gender_swap_completely():
     assert mask_text(a) == mask_text(b)
 
 
-@pytest.mark.xfail(strict=True, reason="names are only masked once the NER model fills parsed.name (step 15)")
+@pytest.mark.slow
 def test_masking_hides_a_name_swap_completely():
-    a, b = make_versions(RESUME, "name")
+    ner_predictor = load_ner_predictor()
+    if ner_predictor is None:
+        pytest.skip("models/bilstm_crf is not trained (run scripts/train_bilstm_crf.py)")
 
-    assert mask_text(a) == mask_text(b)
+    for pair_index in range(len(NAME_PAIRS)):
+        a, b = make_versions(RESUME, "name", pair_index)
+        assert mask_text(a, ner_predictor) == mask_text(b, ner_predictor)
 
 
 def test_rank_changes_moves_only_the_swapped_resume():
