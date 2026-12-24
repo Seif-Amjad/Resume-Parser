@@ -46,3 +46,6 @@ models/
 *.bin
 *.safetensors
 *.joblib
+
+# Local personal notes / walkthrough README
+docs/ABDELRAHMAN_README.md
