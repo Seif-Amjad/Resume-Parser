@@ -1,9 +1,10 @@
 {
-  "evaluated_at": "2026-12-24T07:02:06+00:00",
+  "evaluated_at": "2026-12-27T15:35:18+00:00",
   "dataset_sha256": "816a7cd985a9a41e3ce8d1e83cb7e1beb1e854a89c1cf1fd0d75494faaa0559d",
   "split_file": "data/splits/category_split.json",
   "models_evaluated": [
     "tfidf_logreg",
+    "rnn_category",
     "bigru_category",
     "distilbert_category"
   ],
@@ -25,6 +26,19 @@
       "weighted_precision": 0.6758,
       "weighted_recall": 0.6573,
       "weighted_f1": 0.6418
+    },
+    {
+      "model": "rnn_category",
+      "display_name": "RNN (2-layer, tanh)",
+      "split": "validation",
+      "rows": 248,
+      "accuracy": 0.6371,
+      "macro_precision": 0.602,
+      "macro_recall": 0.5868,
+      "macro_f1": 0.5782,
+      "weighted_precision": 0.6513,
+      "weighted_recall": 0.6371,
+      "weighted_f1": 0.6276
     },
     {
       "model": "bigru_category",
@@ -64,6 +78,19 @@
       "weighted_precision": 0.678,
       "weighted_recall": 0.6506,
       "weighted_f1": 0.6264
+    },
+    {
+      "model": "rnn_category",
+      "display_name": "RNN (2-layer, tanh)",
+      "split": "test",
+      "rows": 249,
+      "accuracy": 0.6466,
+      "macro_precision": 0.5986,
+      "macro_recall": 0.6331,
+      "macro_f1": 0.5987,
+      "weighted_precision": 0.6441,
+      "weighted_recall": 0.6466,
+      "weighted_f1": 0.6365
     },
     {
       "model": "bigru_category",
@@ -118,6 +145,33 @@
         {
           "true": "ACCOUNTANT",
           "predicted": "SALES",
+          "count": 2
+        }
+      ],
+      "rnn_category": [
+        {
+          "true": "HEALTHCARE",
+          "predicted": "ARTS",
+          "count": 4
+        },
+        {
+          "true": "PUBLIC-RELATIONS",
+          "predicted": "APPAREL",
+          "count": 4
+        },
+        {
+          "true": "AVIATION",
+          "predicted": "ADVOCATE",
+          "count": 3
+        },
+        {
+          "true": "FITNESS",
+          "predicted": "CHEF",
+          "count": 3
+        },
+        {
+          "true": "APPAREL",
+          "predicted": "ARTS",
           "count": 2
         }
       ],
@@ -204,6 +258,33 @@
           "count": 3
         }
       ],
+      "rnn_category": [
+        {
+          "true": "FITNESS",
+          "predicted": "ARTS",
+          "count": 5
+        },
+        {
+          "true": "BANKING",
+          "predicted": "BPO",
+          "count": 3
+        },
+        {
+          "true": "BANKING",
+          "predicted": "PUBLIC-RELATIONS",
+          "count": 3
+        },
+        {
+          "true": "HEALTHCARE",
+          "predicted": "PUBLIC-RELATIONS",
+          "count": 3
+        },
+        {
+          "true": "AGRICULTURE",
+          "predicted": "HEALTHCARE",
+          "count": 2
+        }
+      ],
       "bigru_category": [
         {
           "true": "AUTOMOBILE",
@@ -265,6 +346,8 @@
     "reports/classification/figures/cm_bigru_category_validation.png",
     "reports/classification/figures/cm_distilbert_category_test.png",
     "reports/classification/figures/cm_distilbert_category_validation.png",
+    "reports/classification/figures/cm_rnn_category_test.png",
+    "reports/classification/figures/cm_rnn_category_validation.png",
     "reports/classification/figures/cm_tfidf_logreg_test.png",
     "reports/classification/figures/cm_tfidf_logreg_validation.png",
     "reports/classification/figures/eda_category_distribution.png",

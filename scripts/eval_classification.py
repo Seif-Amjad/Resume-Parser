@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -44,9 +45,11 @@ if __package__ in (None, ""):
 from resumind.classification.api import (
     DEFAULT_BIGRU_DIR,
     DEFAULT_DISTILBERT_DIR,
+    DEFAULT_RNN_DIR,
     DEFAULT_TFIDF_PATH,
     _artifact_exists,
 )
+from resumind.masking import mask_patterns
 from resumind.classification.data import (
     DEFAULT_RAW_PATH,
     DEFAULT_SPLIT_PATH,
@@ -66,9 +69,15 @@ DEFAULT_FIGURES_DIR = DEFAULT_OUT_DIR / "figures"
 
 MODEL_DISPLAY_NAMES = {
     "tfidf_logreg": "TF-IDF + LogReg",
+    "rnn_category": "RNN (2-layer, tanh)",
     "bigru_category": "BiGRU (2-layer)",
     "distilbert_category": "DistilBERT (chunked)",
 }
+
+# Scrub leading "First [Middle] Last Summary/Profile/Objective..." person names from public error snippets.
+_LEADING_NAME_RE = re.compile(
+    r"^\s*(?:[A-Z][a-z]{1,20}\s+){2,3}(?=(?:Summary|Professional\s+Summary|Profile|Objective|Experience|Education|Skills)\b)"
+)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -100,13 +109,13 @@ def _predict_tfidf(texts: list[str], labels: list[str]) -> tuple[np.ndarray, lis
     return probs, preds
 
 
-def _predict_bigru(texts: list[str], labels: list[str], batch_size: int) -> tuple[np.ndarray, list[str]]:
+def _predict_rnn_dir(model_dir: Path, texts: list[str], labels: list[str], batch_size: int) -> tuple[np.ndarray, list[str]]:
     import torch
 
     from resumind.classification.rnn import load_model, predict_batch
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model, vocab, model_labels, max_tokens = load_model(DEFAULT_BIGRU_DIR, map_location=device)
+    model, vocab, model_labels, max_tokens = load_model(model_dir, map_location=device)
     probs, preds = predict_batch(
         model,
         vocab,
@@ -147,11 +156,22 @@ def available_models() -> list[str]:
     found = []
     if _artifact_exists("tfidf", DEFAULT_TFIDF_PATH):
         found.append("tfidf_logreg")
+    if _artifact_exists("rnn", DEFAULT_RNN_DIR):
+        found.append("rnn_category")
     if _artifact_exists("bigru", DEFAULT_BIGRU_DIR):
         found.append("bigru_category")
     if _artifact_exists("distilbert", DEFAULT_DISTILBERT_DIR):
         found.append("distilbert_category")
     return found
+
+
+def _redact_snippet(text: str, max_chars: int = 280) -> str:
+    """Mask contact/personal patterns and leading person names before saving public snippets."""
+    cleaned = _LEADING_NAME_RE.sub("[NAME] ", mask_patterns(text))
+    snippet = cleaned[:max_chars]
+    if len(cleaned) > max_chars:
+        snippet += "..."
+    return snippet
 
 
 def collect_errors(
@@ -172,9 +192,7 @@ def collect_errors(
         prob_row = probabilities[row_idx]
         pred_conf = float(prob_row[label_to_idx[pred]])
         gold_prob = float(prob_row[label_to_idx[gold]])
-        snippet = str(row["text"])[:280]
-        if len(str(row["text"])) > 280:
-            snippet += "..."
+        snippet = _redact_snippet(str(row["text"]))
         errors.append(
             {
                 "id": str(row["id"]),
@@ -307,6 +325,7 @@ def plot_per_class_f1(
     height = 0.78 / max(1, n_models)
     palette = {
         "tfidf_logreg": "#64748B",
+        "rnn_category": "#8B5CF6",
         "bigru_category": "#F59E0B",
         "distilbert_category": "#2563EB",
     }
@@ -414,8 +433,10 @@ def main(argv: list[str] | None = None) -> None:
         for model_key in models:
             if model_key == "tfidf_logreg":
                 probs, preds = _predict_tfidf(texts, labels)
+            elif model_key == "rnn_category":
+                probs, preds = _predict_rnn_dir(DEFAULT_RNN_DIR, texts, labels, args.batch_size)
             elif model_key == "bigru_category":
-                probs, preds = _predict_bigru(texts, labels, args.batch_size)
+                probs, preds = _predict_rnn_dir(DEFAULT_BIGRU_DIR, texts, labels, args.batch_size)
             elif model_key == "distilbert_category":
                 probs, preds = _predict_distilbert(texts, labels, args.batch_size)
             else:

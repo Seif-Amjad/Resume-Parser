@@ -147,3 +147,68 @@ def test_bigru_trains_and_round_trips(tmp_path):
     assert sum(probs.values()) == pytest.approx(1.0, abs=1e-5)
     assert label == "ENGINEERING"
     assert conf == pytest.approx(max(probs.values()))
+
+
+@pytest.mark.slow
+def test_plain_rnn_trains_and_round_trips(tmp_path):
+    from resumind.classification.rnn import (
+        load_model,
+        predict_category,
+        save_model,
+        train_bigru,
+    )
+
+    rows = []
+    specs = {
+        "ENGINEERING": "python django api docker kubernetes postgres",
+        "HR": "recruiting onboarding interviews payroll talent employee",
+        "SALES": "quota revenue pipeline closing clients prospecting",
+    }
+    for label, text in specs.items():
+        for i in range(12):
+            rows.append({"text": f"{text} project {i}", "label": label})
+    df = pd.DataFrame(rows)
+
+    result = train_bigru(
+        df,
+        df,
+        sorted(specs),
+        max_vocab=200,
+        min_freq=1,
+        max_tokens=32,
+        embed_dim=16,
+        hidden_dim=16,
+        num_layers=2,
+        dropout=0.1,
+        cell_type="rnn",
+        bidirectional=False,
+        epochs=15,
+        batch_size=6,
+        learning_rate=5e-3,
+        patience=5,
+        device="cpu",
+    )
+    assert result.model.config["cell_type"] == "rnn"
+    assert result.model.config["bidirectional"] is False
+    assert result.best_validation.metrics["accuracy"] >= 0.9
+
+    model_dir = save_model(
+        result.model,
+        result.vocab,
+        result.labels,
+        max_tokens=result.max_tokens,
+        path=tmp_path / "plain_rnn",
+    )
+    loaded_model, loaded_vocab, loaded_labels, max_tokens = load_model(model_dir)
+    assert loaded_model.config["cell_type"] == "rnn"
+    assert loaded_model.config["bidirectional"] is False
+    label, conf = predict_category(
+        loaded_model,
+        loaded_vocab,
+        "python docker kubernetes",
+        loaded_labels,
+        max_tokens=max_tokens,
+        device="cpu",
+    )
+    assert label == "ENGINEERING"
+    assert 0.0 <= conf <= 1.0

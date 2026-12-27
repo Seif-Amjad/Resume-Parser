@@ -31,10 +31,11 @@ python scripts/train_bilstm_crf.py
   Run `python scripts/train_category_baseline.py --help` for its options. The
   `.joblib` model is generated locally and ignored by Git; rerun the script to
   recreate it.
-- `train_category_rnn.py` trains a 2-layer Bidirectional GRU with packed
+- `train_category_rnn.py` trains a 2-layer Bidirectional GRU (`--arch gru`,
+  default) or a plain 2-layer unidirectional `nn.RNN` (`--arch rnn`) with packed
   variable-length sequences and masked mean+max pooling on the same committed
-  split, saving weights to `models/bigru_category/` (gitignored), the model card
-  and validation metrics.
+  split, saving weights to `models/bigru_category/` or `models/rnn_category/`
+  (gitignored), the model card and validation metrics.
 - `train_category_distilbert.py` fine-tunes `distilbert-base-uncased` on
   overlapping 512-token chunks, averages chunk probabilities per resume, selects
   the best validation epoch, and saves the model, model card and validation

@@ -1,8 +1,13 @@
-"""Bidirectional GRU neural sequence model for resume job-category classification.
+"""Recurrent neural sequence models (plain RNN and BiGRU) for resume categories.
 
 Sits between the classical TF-IDF + Logistic Regression baseline and the
-fine-tuned DistilBERT transformer so the report compares three distinct model
-families on the exact same stratified split.
+fine-tuned DistilBERT transformer so the report compares four distinct model
+families on the exact same stratified split:
+
+- TF-IDF + Logistic Regression (classical linear baseline)
+- Plain 2-layer ``nn.RNN`` (tanh, unidirectional)
+- 2-layer Bidirectional ``nn.GRU`` (gated recurrent network)
+- Fine-tuned DistilBERT (transformer with overlapping chunking)
 """
 
 from __future__ import annotations
@@ -34,13 +39,22 @@ from resumind.classification.rnn_data import (
     save_vocab,
 )
 
+VALID_CELL_TYPES = ("gru", "rnn")
 MODEL_NAME = "bigru_category"
+RNN_MODEL_NAME = "rnn_category"
 DEFAULT_MODEL_DIR = Path("models") / MODEL_NAME
+DEFAULT_RNN_MODEL_DIR = Path("models") / RNN_MODEL_NAME
 DEFAULT_MODEL_CARD_PATH = (
     Path(__file__).resolve().parent / "artifacts" / f"{MODEL_NAME}_model_card.json"
 )
+DEFAULT_RNN_MODEL_CARD_PATH = (
+    Path(__file__).resolve().parent / "artifacts" / f"{RNN_MODEL_NAME}_model_card.json"
+)
 DEFAULT_VALIDATION_METRICS_PATH = (
     Path("reports/classification") / f"{MODEL_NAME}_validation.json"
+)
+DEFAULT_RNN_VALIDATION_METRICS_PATH = (
+    Path("reports/classification") / f"{RNN_MODEL_NAME}_validation.json"
 )
 
 
@@ -94,7 +108,7 @@ def _collate_batch(
 
 
 class BiGRUCategoryClassifier(nn.Module):
-    """Embedding -> Bidirectional GRU -> masked mean+max pooling -> linear head."""
+    """Embedding -> RNN or BiGRU -> masked mean+max pooling -> linear head."""
 
     def __init__(
         self,
@@ -106,8 +120,17 @@ class BiGRUCategoryClassifier(nn.Module):
         num_layers: int = 2,
         dropout: float = 0.35,
         pad_id: int = PAD_ID,
+        cell_type: str = "gru",
+        bidirectional: bool | None = None,
     ) -> None:
         super().__init__()
+        if cell_type not in VALID_CELL_TYPES:
+            raise ValueError(f"Unknown cell_type {cell_type!r}; expected one of {VALID_CELL_TYPES}")
+        if bidirectional is None:
+            bidirectional = cell_type == "gru"
+
+        self.cell_type = cell_type
+        self.bidirectional = bool(bidirectional)
         self.config = {
             "vocab_size": int(vocab_size),
             "num_classes": int(num_classes),
@@ -116,18 +139,34 @@ class BiGRUCategoryClassifier(nn.Module):
             "num_layers": int(num_layers),
             "dropout": float(dropout),
             "pad_id": int(pad_id),
+            "cell_type": self.cell_type,
+            "bidirectional": self.bidirectional,
         }
         self.embedding = nn.Embedding(vocab_size, embed_dim, padding_idx=pad_id)
         self.embed_dropout = nn.Dropout(dropout)
-        self.gru = nn.GRU(
-            input_size=embed_dim,
-            hidden_size=hidden_dim,
-            num_layers=num_layers,
-            batch_first=True,
-            bidirectional=True,
-            dropout=dropout if num_layers > 1 else 0.0,
-        )
-        pooled_dim = hidden_dim * 2 * 2  # bidirectional * (mean + max)
+        rnn_dropout = dropout if num_layers > 1 else 0.0
+        if self.cell_type == "gru":
+            # Keep attribute name ``gru`` so previously trained BiGRU checkpoints load verbatim.
+            self.gru = nn.GRU(
+                input_size=embed_dim,
+                hidden_size=hidden_dim,
+                num_layers=num_layers,
+                batch_first=True,
+                bidirectional=self.bidirectional,
+                dropout=rnn_dropout,
+            )
+        else:
+            self.rnn = nn.RNN(
+                input_size=embed_dim,
+                hidden_size=hidden_dim,
+                num_layers=num_layers,
+                nonlinearity="tanh",
+                batch_first=True,
+                bidirectional=self.bidirectional,
+                dropout=rnn_dropout,
+            )
+        directions = 2 if self.bidirectional else 1
+        pooled_dim = hidden_dim * directions * 2  # directions * (mean + max)
         self.norm = nn.LayerNorm(pooled_dim)
         self.head_dropout = nn.Dropout(dropout)
         self.classifier = nn.Linear(pooled_dim, num_classes)
@@ -140,7 +179,8 @@ class BiGRUCategoryClassifier(nn.Module):
             batch_first=True,
             enforce_sorted=False,
         )
-        packed_out, _ = self.gru(packed)
+        encoder = self.gru if self.cell_type == "gru" else self.rnn
+        packed_out, _ = encoder(packed)
         outputs, _ = pad_packed_sequence(
             packed_out,
             batch_first=True,
@@ -294,6 +334,8 @@ def train_bigru(
     hidden_dim: int = 128,
     num_layers: int = 2,
     dropout: float = 0.35,
+    cell_type: str = "gru",
+    bidirectional: bool | None = None,
     epochs: int = 25,
     batch_size: int = 32,
     learning_rate: float = 2e-3,
@@ -304,7 +346,7 @@ def train_bigru(
     seed: int = 42,
     device: str | torch.device | None = None,
 ) -> BiGRUTrainingResult:
-    """Train a BiGRU classifier on the train split and keep the best validation epoch."""
+    """Train a plain RNN or BiGRU classifier and keep the best validation epoch."""
     if epochs < 1:
         raise ValueError("epochs must be at least 1")
     if batch_size < 1:
@@ -345,6 +387,8 @@ def train_bigru(
         num_layers=num_layers,
         dropout=dropout,
         pad_id=PAD_ID,
+        cell_type=cell_type,
+        bidirectional=bidirectional,
     ).to(resolved)
 
     loss_weights = None
@@ -534,6 +578,8 @@ def load_model(
         num_layers=int(config["num_layers"]),
         dropout=float(config["dropout"]),
         pad_id=int(config["pad_id"]),
+        cell_type=str(config.get("cell_type", "gru")),
+        bidirectional=bool(config.get("bidirectional", True)),
     )
     state = torch.load(weights_path, map_location=map_location, weights_only=True)
     model.load_state_dict(state)

@@ -1,12 +1,13 @@
-"""Train and validate the Bidirectional GRU (BiGRU) category classifier.
+"""Train and validate a recurrent category classifier (BiGRU or plain nn.RNN).
 
 Run from the repository root:
 
-    python scripts/train_category_rnn.py
+    python scripts/train_category_rnn.py              # 2-layer BiGRU (default)
+    python scripts/train_category_rnn.py --arch rnn   # 2-layer plain nn.RNN (tanh)
 
 Uses the exact same committed train/validation split as the TF-IDF baseline and
 DistilBERT classifier, leaving the held-out test split sealed. Checkpoints are
-saved under ``models/bigru_category/`` (gitignored), while the model card and
+saved under ``models/<model_name>/`` (gitignored), while the model card and
 validation metrics are written to the committed artifact/report directories.
 """
 
@@ -43,8 +44,13 @@ from resumind.classification.labels import load_labels
 from resumind.classification.rnn import (
     DEFAULT_MODEL_CARD_PATH,
     DEFAULT_MODEL_DIR,
+    DEFAULT_RNN_MODEL_CARD_PATH,
+    DEFAULT_RNN_MODEL_DIR,
+    DEFAULT_RNN_VALIDATION_METRICS_PATH,
     DEFAULT_VALIDATION_METRICS_PATH,
     MODEL_NAME,
+    RNN_MODEL_NAME,
+    VALID_CELL_TYPES,
     directory_size_bytes,
     save_model,
     train_bigru,
@@ -58,6 +64,12 @@ from resumind.classification.rnn_data import (
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--arch",
+        choices=VALID_CELL_TYPES,
+        default="gru",
+        help="Recurrent cell architecture: 'gru' (BiGRU) or 'rnn' (plain unidirectional tanh nn.RNN).",
+    )
     parser.add_argument("--max-vocab", type=int, default=DEFAULT_MAX_VOCAB)
     parser.add_argument("--min-freq", type=int, default=DEFAULT_MIN_FREQ)
     parser.add_argument("--max-tokens", type=int, default=DEFAULT_MAX_TOKENS)
@@ -67,15 +79,20 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--dropout", type=float, default=0.35)
     parser.add_argument("--epochs", type=int, default=25)
     parser.add_argument("--batch-size", type=int, default=32)
-    parser.add_argument("--learning-rate", type=float, default=2e-3)
+    parser.add_argument(
+        "--learning-rate",
+        type=float,
+        default=None,
+        help="Defaults to 2e-3 for BiGRU and 1e-3 for plain nn.RNN.",
+    )
     parser.add_argument("--weight-decay", type=float, default=1e-2)
     parser.add_argument("--max-grad-norm", type=float, default=1.0)
     parser.add_argument("--patience", type=int, default=6)
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--device", default=None)
-    parser.add_argument("--output-dir", type=Path, default=DEFAULT_MODEL_DIR)
-    parser.add_argument("--model-card", type=Path, default=DEFAULT_MODEL_CARD_PATH)
-    parser.add_argument("--validation-output", type=Path, default=DEFAULT_VALIDATION_METRICS_PATH)
+    parser.add_argument("--output-dir", type=Path, default=None)
+    parser.add_argument("--model-card", type=Path, default=None)
+    parser.add_argument("--validation-output", type=Path, default=None)
     parser.add_argument(
         "--no-class-weights",
         action="store_false",
@@ -106,6 +123,23 @@ def load_training_data() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict
 
 def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
+    is_rnn = args.arch == "rnn"
+    model_name = RNN_MODEL_NAME if is_rnn else MODEL_NAME
+    output_dir = args.output_dir or (DEFAULT_RNN_MODEL_DIR if is_rnn else DEFAULT_MODEL_DIR)
+    model_card_path = args.model_card or (
+        DEFAULT_RNN_MODEL_CARD_PATH if is_rnn else DEFAULT_MODEL_CARD_PATH
+    )
+    validation_output = args.validation_output or (
+        DEFAULT_RNN_VALIDATION_METRICS_PATH if is_rnn else DEFAULT_VALIDATION_METRICS_PATH
+    )
+    learning_rate = args.learning_rate if args.learning_rate is not None else (1e-3 if is_rnn else 2e-3)
+    bidirectional = not is_rnn
+    architecture = (
+        f"Embedding + {args.num_layers}-layer plain nn.RNN (tanh) + masked mean/max pooling + LayerNorm + Linear"
+        if is_rnn
+        else f"Embedding + {args.num_layers}-layer BiGRU + masked mean/max pooling + LayerNorm + Linear"
+    )
+
     train, validation, test, record, dataset_sha256, labels = load_training_data()
 
     result = train_bigru(
@@ -119,9 +153,11 @@ def main(argv: list[str] | None = None) -> None:
         hidden_dim=args.hidden_dim,
         num_layers=args.num_layers,
         dropout=args.dropout,
+        cell_type=args.arch,
+        bidirectional=bidirectional,
         epochs=args.epochs,
         batch_size=args.batch_size,
-        learning_rate=args.learning_rate,
+        learning_rate=learning_rate,
         weight_decay=args.weight_decay,
         max_grad_norm=args.max_grad_norm,
         patience=args.patience,
@@ -134,14 +170,16 @@ def main(argv: list[str] | None = None) -> None:
         result.vocab,
         result.labels,
         max_tokens=result.max_tokens,
-        path=args.output_dir,
+        path=output_dir,
     )
     size_bytes = directory_size_bytes(model_path)
     metrics = result.best_validation.metrics
 
     model_card = {
-        "model": MODEL_NAME,
-        "architecture": "Embedding + 2-layer BiGRU + masked mean/max pooling + LayerNorm + Linear",
+        "model": model_name,
+        "cell_type": args.arch,
+        "bidirectional": bidirectional,
+        "architecture": architecture,
         "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "dataset": DATASET_HANDLE,
         "dataset_sha256": dataset_sha256,
@@ -165,7 +203,7 @@ def main(argv: list[str] | None = None) -> None:
             "dropout": args.dropout,
             "epochs": args.epochs,
             "batch_size": args.batch_size,
-            "learning_rate": args.learning_rate,
+            "learning_rate": learning_rate,
             "weight_decay": args.weight_decay,
             "max_grad_norm": args.max_grad_norm,
             "patience": args.patience,
@@ -182,7 +220,7 @@ def main(argv: list[str] | None = None) -> None:
             "weighted_f1": metrics["weighted_f1"],
         },
         "artifact": {
-            "path": args.output_dir.as_posix(),
+            "path": output_dir.as_posix(),
             "size_bytes": size_bytes,
             "size_mb": round(size_bytes / (1024 * 1024), 2),
         },
@@ -195,21 +233,22 @@ def main(argv: list[str] | None = None) -> None:
         },
     }
 
-    write_json(model_card, args.model_card)
-    write_json(metrics, args.validation_output)
+    write_json(model_card, model_card_path)
+    write_json(metrics, validation_output)
 
     print(
         json.dumps(
             {
+                "model_name": model_name,
                 "best_epoch": result.best_epoch,
                 "epochs_run": len(result.history),
                 "vocab_size": len(result.vocab),
                 "validation": model_card["validation"],
                 "top_confusions": metrics["top_confusions"][:5],
-                "model": args.output_dir.as_posix(),
+                "model": output_dir.as_posix(),
                 "model_size_mb": model_card["artifact"]["size_mb"],
-                "model_card": args.model_card.as_posix(),
-                "validation_metrics": args.validation_output.as_posix(),
+                "model_card": model_card_path.as_posix(),
+                "validation_metrics": validation_output.as_posix(),
                 "test_rows_sealed": len(test),
                 "split_created_at": record.get("created_at"),
             },
