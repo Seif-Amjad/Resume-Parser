@@ -64,7 +64,17 @@ DATE_RE = re.compile(r"\b\d{1,2}[./]\d{1,2}[./]\d{2,4}\b")
 
 # A heading stuck to the next word ("SummaryLogical Data Analyst"), which NER can take for a name.
 GLUED_HEADING_RE = re.compile(
-    r"\b(?:Summary|Profile|Overview|Objective|Highlights|Experience|Skills|Statement|Focus)(?=[A-Z0-9])"
+    r"\b(?:Summary|Profile|Overview|Objective|Highlights|Experience|Skills|Statement|Focus|"
+    r"Education|Qualifications)(?=[A-Z0-9])"
+)
+
+# "Name: Ahmed Hassan" at the start of a line, but not "Project Name:" or "Company Name:".
+# Takes up to six words, and stops before the next label ("Name: Ahmed Hassan Email: ...").
+NAME_WORD = r"[^\W\d_][\w.'’-]*"
+NAME_FIELD_RE = re.compile(
+    rf"^[ \t]*(?:full[ \t]+|candidate[ \t]+)?name[ \t]*:[ \t]*"
+    rf"({NAME_WORD}(?:[ \t]+{NAME_WORD}){{0,5}})(?![\w.'’-]*[ \t]*:)",
+    re.IGNORECASE | re.MULTILINE,
 )
 
 # A phone number has 9 to 15 digits (15 is the international maximum).
@@ -127,7 +137,7 @@ def start_then_longest(entity):
 
 
 def known_names(parsed):
-    """Every different name the parser found, to hide wherever it appears again.
+    """Every different name from the parser or a "Name: ..." line, to hide wherever it appears.
 
     Field labels are left out, and so are glued headings: those are hidden where NER
     found them, but repeating "Data" or "Analyst" would wipe real skills from the resume.
@@ -136,6 +146,7 @@ def known_names(parsed):
     for entity in parsed.entities:
         if entity.label == "NAME":
             found.append(entity.text)
+    found += NAME_FIELD_RE.findall(parsed.raw_text)
 
     names = []
     for name in found:

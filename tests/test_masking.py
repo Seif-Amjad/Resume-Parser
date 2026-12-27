@@ -148,6 +148,23 @@ def test_field_label_found_as_a_name_does_not_leak_the_value():
     assert mask_resume(resume) == "Gender: [GENDER]\nNationality: [NATIONALITY]\nPython developer"
 
 
+def test_name_field_is_hidden_everywhere_without_ner():
+    resume = make_resume("Personal Information\nName: Omar Khaled\nPython developer. Omar led a team.")
+    assert mask_resume(resume) == (
+        "Personal Information\nName: [NAME]\nPython developer. [NAME] led a team."
+    )
+
+
+def test_name_field_stops_before_the_next_label():
+    resume = make_resume("Full Name: Omar Khaled Email: omar@mail.com")
+    assert mask_resume(resume) == "Full Name: [NAME] Email: [EMAIL]"
+
+
+def test_project_and_company_names_are_kept():
+    text = "Project Name: Mass Shipments\nCompany Name: AryanTech India\n- Name of project: Python Tools"
+    assert mask_resume(make_resume(text)) == text
+
+
 def test_heading_stuck_to_a_word_does_not_wipe_skills():
     # NER takes "SummaryLogical Data Analyst" for a name; hide it there, but keep "Data" elsewhere.
     text = "SummaryLogical Data Analyst with Python. Data cleaning, Data Analyst at Acme."

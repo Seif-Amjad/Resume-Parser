@@ -53,6 +53,8 @@ def load_trained_model(name, loader):
 def load_ner_predictor():
     """The LSTM as a function text -> entities, or None if the model is nowhere.
 
+    It also finds a name below the first line (see parsing/top_names.py).
+
     It stays on the CPU, where it is about 4 times faster than on our GPU
     (it reads one word at a time).
     """
@@ -64,11 +66,13 @@ def load_ner_predictor():
         return None
 
     from resumind.parsing.bilstm_crf import load_model, predict_entities
+    from resumind.parsing.top_names import find_with_top_names
 
     path = Path(source) / LSTM_FILE
     if not path.exists():
         from huggingface_hub import hf_hub_download
 
         path = hf_hub_download(source, LSTM_FILE)
-    _MODELS["bilstm_crf"] = partial(predict_entities, model=load_model(path))
+    find_entities = partial(predict_entities, model=load_model(path))
+    _MODELS["bilstm_crf"] = partial(find_with_top_names, find_entities=find_entities)
     return _MODELS["bilstm_crf"]
