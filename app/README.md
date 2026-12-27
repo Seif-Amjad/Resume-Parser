@@ -18,7 +18,7 @@ streamlit run app/streamlit_app.py
 
 - Calls the single entry point `resumind.screen(job_description, resumes, top_k=top_k)`.
 - Sidebar controls for `top_k` and category classifier backend (`auto`,
-  `bigru`, `distilbert`, `rnn`, `tfidf`, `stub`).
+  `distilbert`, `bigru`, `rnn`, `tfidf`, `stub`).
 - Ranked shortlist table, KPI cards (fit counts, throughput in resumes/sec),
   and a warning banner whenever `result.ner_used` is `False`.
 - Per-candidate detail view showing parsed structured fields, matched vs.

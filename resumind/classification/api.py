@@ -7,15 +7,17 @@ Agreed contract (see ``docs/INTERFACES.md``):
     classify(text: str) -> CategoryPrediction
 
 The default ``backend="auto"`` selects the strongest available local model
-(by validation macro-F1) and caches it in memory so repeated calls stay fast:
+and caches it in memory so repeated calls stay fast:
 
-    1. ``bigru``       2-layer BiGRU model (``models/bigru_category/``)
-    2. ``distilbert``  fine-tuned DistilBERT (``models/distilbert_category/``)
+    1. ``distilbert``  fine-tuned DistilBERT (``models/distilbert_category/``)
+    2. ``bigru``       2-layer BiGRU model (``models/bigru_category/``)
     3. ``tfidf``       TF-IDF + LogReg baseline (``artifacts/tfidf_logreg.joblib``)
     4. ``stub``        returns ``"Unknown"`` with confidence 0 (``is_stub=True``)
 
-An explicit ``backend="rnn"`` is also supported for the plain ``nn.RNN``
-model (``models/rnn_category/``).
+DistilBERT leads on short/real-world CVs (100-250 words: macro-F1 0.760-0.771
+vs. BiGRU 0.694-0.730 on validation), so it is preferred by default. An
+explicit ``backend="rnn"`` is also supported for the plain ``nn.RNN`` model
+(``models/rnn_category/``).
 
 Keeping optional ML imports lazy lets CI run the fast test suite without
 installing ``torch``, ``transformers``, or ``joblib``.
@@ -32,9 +34,9 @@ from resumind.schema import CategoryPrediction
 #: Label returned when no trained model is available or text is blank.
 UNKNOWN_CATEGORY = "Unknown"
 
-#: Preference order used by ``backend="auto"`` (ordered by validation macro-F1).
-BACKEND_ORDER: tuple[str, ...] = ("bigru", "distilbert", "tfidf")
-EXPLICIT_BACKENDS: tuple[str, ...] = ("bigru", "distilbert", "rnn", "tfidf")
+#: Preference order used by ``backend="auto"`` (DistilBERT generalizes best to short CVs).
+BACKEND_ORDER: tuple[str, ...] = ("distilbert", "bigru", "tfidf")
+EXPLICIT_BACKENDS: tuple[str, ...] = ("distilbert", "bigru", "rnn", "tfidf")
 VALID_BACKENDS: frozenset[str] = frozenset({"auto", "bigru", "distilbert", "rnn", "tfidf", "stub"})
 
 _PACKAGE_DIR = Path(__file__).resolve().parent
