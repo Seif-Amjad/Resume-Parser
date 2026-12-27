@@ -42,11 +42,9 @@ from app.helpers import (
 )
 from resumind.classification.api import active_backend, available_backends, classify
 from resumind.masking import mask_resume
-from resumind.parsing.api import parse, parse_text
 
 REPORTS_DIR = REPO_ROOT / "reports" / "classification"
 FIGURES_DIR = REPORTS_DIR / "figures"
-NER_MODEL_DIR = REPO_ROOT / "models" / "ner"
 
 
 def _configure_page() -> None:
@@ -70,24 +68,11 @@ def _render_sidebar() -> dict:
         "Category classifier backend",
         options=classifier_options,
         index=0,
-        help="Defaults to the strongest locally available model (DistilBERT -> BiGRU -> TF-IDF).",
+        help="Defaults to the strongest locally available model (BiGRU -> DistilBERT -> TF-IDF).",
     )
     resolved_backend = active_backend(selected_backend)
 
-    ner_ready = NER_MODEL_DIR.exists()
-    use_ner = st.sidebar.checkbox(
-        "Use fine-tuned NER model",
-        value=ner_ready,
-        disabled=not ner_ready,
-        help=(
-            "Enables Ahmed's DistilBERT NER model to extract Name, Companies, Roles, "
-            "Colleges, Degrees, and Locations."
-            if ner_ready
-            else "models/ner/ not found locally; using regex rules + skills dictionary."
-        ),
-    )
-
-    use_samples = st.sidebar.button("Load sample JD & 3 resumes", use_container_width=True)
+    use_samples = st.sidebar.button("Load sample JD & 3 resumes", width="stretch")
 
     st.sidebar.divider()
     st.sidebar.subheader("Active Components")
@@ -96,17 +81,13 @@ def _render_sidebar() -> dict:
         + (" *(real)*" if resolved_backend != "stub" else " *(stub)*")
     )
     st.sidebar.markdown(
-        f"- **NER parser:** `{'distilbert-ner' if use_ner else 'rules + skills dict'}`"
-    )
-    st.sidebar.markdown(
-        "- **Bias masking:** enabled before scoring (`resumind/masking.py`)"
+        "- **Parsing & masking:** handled inside `resumind.screen()` (`resumind/masking.py`)"
     )
 
     return {
         "top_k": top_k,
         "classifier_backend": selected_backend,
         "resolved_backend": resolved_backend,
-        "use_ner": use_ner,
         "load_samples": use_samples,
     }
 
@@ -116,20 +97,12 @@ def _screen_with_options(
     inputs: list,
     *,
     top_k: int,
-    use_ner: bool,
     classifier_backend: str,
 ):
-    """Parse with optional NER, call ``resumind.screen()``, and apply backend override."""
-    if use_ner:
-        parsed_resumes = [
-            parse_text(item, use_ner=True) if isinstance(item, str) else parse(item, use_ner=True)
-            for item in inputs
-        ]
-        result = resumind.screen(job_description, parsed_resumes, top_k=top_k)
-    else:
-        result = resumind.screen(job_description, inputs, top_k=top_k)
+    """Pass raw inputs straight to ``resumind.screen()`` and apply optional backend override."""
+    result = resumind.screen(job_description, inputs, top_k=top_k)
 
-    # Allow interactive comparison between DistilBERT, BiGRU, and TF-IDF without
+    # Allow interactive comparison between BiGRU, DistilBERT, RNN, and TF-IDF without
     # modifying saif's pipeline.py signature.
     if classifier_backend != "auto":
         for candidate in result.candidates:
@@ -232,7 +205,7 @@ def _render_benchmarks_tab() -> None:
     st.subheader("Classification Benchmarks & EDA")
     table_csv = REPORTS_DIR / "comparison_table.csv"
     if table_csv.exists():
-        st.dataframe(pd.read_csv(table_csv), use_container_width=True, hide_index=True)
+        st.dataframe(pd.read_csv(table_csv), width="stretch", hide_index=True)
     else:
         st.info("Run `python scripts/eval_classification.py --include-test` to populate metrics.")
 
@@ -265,6 +238,7 @@ def _render_benchmarks_tab() -> None:
             "Confusion Matrices (Held-out Test Split)",
             [
                 ("cm_tfidf_logreg_test.png", "TF-IDF + LogReg"),
+                ("cm_rnn_category_test.png", "RNN (2-layer, tanh)"),
                 ("cm_bigru_category_test.png", "BiGRU (2-layer)"),
                 ("cm_distilbert_category_test.png", "DistilBERT (chunked)"),
             ],
@@ -278,7 +252,7 @@ def _render_benchmarks_tab() -> None:
         cols = st.columns(min(2, len(existing)))
         for idx, (img_path, caption) in enumerate(existing):
             with cols[idx % len(cols)]:
-                st.image(str(img_path), caption=caption, use_container_width=True)
+                st.image(str(img_path), caption=caption, width="stretch")
 
 
 def main() -> None:
@@ -328,7 +302,7 @@ def main() -> None:
                     st.session_state["use_sample_resumes"] = False
                     st.rerun()
 
-        if st.button("Screen & Rank Candidates", type="primary", use_container_width=True):
+        if st.button("Screen & Rank Candidates", type="primary", width="stretch"):
             resume_inputs: list = list(uploaded_files or [])
             if pasted_resume and pasted_resume.strip():
                 resume_inputs.append(make_text_upload("pasted_resume.txt", pasted_resume.strip()))
@@ -348,7 +322,6 @@ def main() -> None:
                         job_description,
                         resume_inputs,
                         top_k=cfg["top_k"],
-                        use_ner=cfg["use_ner"],
                         classifier_backend=cfg["classifier_backend"],
                     )
                     elapsed = time.perf_counter() - t0
@@ -360,12 +333,10 @@ def main() -> None:
             summary = summarize_screening(result, st.session_state.get("last_elapsed"))
             st.divider()
 
-            if summary["screen_is_stub"]:
+            if getattr(result, "ner_used", None) is False:
                 st.warning(
-                    "Note: `resumind.screen()` is currently using the **lexical stub scorer** "
-                    "from `resumind/pipeline.py` (saif's integration PR replaces it with "
-                    "SBERT + cross-encoder + skills + experience). Classification and parsing "
-                    "run live as configured in the sidebar."
+                    "NER model was not used during parsing, so candidate names and "
+                    "locations were not masked before scoring."
                 )
 
             k1, k2, k3, k4, k5 = st.columns(5)
@@ -395,7 +366,7 @@ def main() -> None:
             ]
             st.dataframe(
                 pd.DataFrame(shortlist_rows)[display_cols],
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
 
@@ -406,7 +377,7 @@ def main() -> None:
                     data=build_export_csv(result.shortlist),
                     file_name="resumind_shortlist.csv",
                     mime="text/csv",
-                    use_container_width=True,
+                    width="stretch",
                 )
             with e2:
                 st.download_button(
@@ -414,7 +385,7 @@ def main() -> None:
                     data=build_export_csv(result.candidates),
                     file_name="resumind_all_candidates.csv",
                     mime="text/csv",
-                    use_container_width=True,
+                    width="stretch",
                 )
             with e3:
                 st.download_button(
@@ -422,7 +393,7 @@ def main() -> None:
                     data=build_export_json(result),
                     file_name="resumind_results.json",
                     mime="application/json",
-                    use_container_width=True,
+                    width="stretch",
                 )
 
             st.subheader("Candidate Details")

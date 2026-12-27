@@ -32,16 +32,16 @@ def test_active_backend_falls_back_to_stub_when_nothing_available(monkeypatch):
     assert prediction.is_stub is True
 
 
-def test_active_backend_prefers_distilbert_then_bigru_then_tfidf(monkeypatch):
+def test_active_backend_prefers_bigru_then_distilbert_then_tfidf(monkeypatch):
     ready = {"tfidf"}
     monkeypatch.setattr(cls_api, "_backend_ready", lambda backend, model_path=None: backend in ready)
     assert cls_api.active_backend() == "tfidf"
 
-    ready.add("bigru")
-    assert cls_api.active_backend() == "bigru"
-
     ready.add("distilbert")
     assert cls_api.active_backend() == "distilbert"
+
+    ready.add("bigru")
+    assert cls_api.active_backend() == "bigru"
 
 
 def test_classify_caches_loaded_model_and_normalises_probabilities(monkeypatch, tmp_path):

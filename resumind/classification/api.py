@@ -6,13 +6,16 @@ Agreed contract (see ``docs/INTERFACES.md``):
 
     classify(text: str) -> CategoryPrediction
 
-The default ``backend="auto"`` selects the strongest available local model and
-caches it in memory so repeated calls stay fast:
+The default ``backend="auto"`` selects the strongest available local model
+(by validation macro-F1) and caches it in memory so repeated calls stay fast:
 
-    1. ``distilbert``  fine-tuned DistilBERT (``models/distilbert_category/``)
-    2. ``bigru``       2-layer BiGRU model (``models/bigru_category/``)
+    1. ``bigru``       2-layer BiGRU model (``models/bigru_category/``)
+    2. ``distilbert``  fine-tuned DistilBERT (``models/distilbert_category/``)
     3. ``tfidf``       TF-IDF + LogReg baseline (``artifacts/tfidf_logreg.joblib``)
     4. ``stub``        returns ``"Unknown"`` with confidence 0 (``is_stub=True``)
+
+An explicit ``backend="rnn"`` is also supported for the plain ``nn.RNN``
+model (``models/rnn_category/``).
 
 Keeping optional ML imports lazy lets CI run the fast test suite without
 installing ``torch``, ``transformers``, or ``joblib``.
@@ -29,15 +32,17 @@ from resumind.schema import CategoryPrediction
 #: Label returned when no trained model is available or text is blank.
 UNKNOWN_CATEGORY = "Unknown"
 
-#: Preference order used by ``backend="auto"``.
-BACKEND_ORDER: tuple[str, ...] = ("distilbert", "bigru", "tfidf")
-VALID_BACKENDS: frozenset[str] = frozenset({"auto", "distilbert", "bigru", "tfidf", "stub"})
+#: Preference order used by ``backend="auto"`` (ordered by validation macro-F1).
+BACKEND_ORDER: tuple[str, ...] = ("bigru", "distilbert", "tfidf")
+EXPLICIT_BACKENDS: tuple[str, ...] = ("bigru", "distilbert", "rnn", "tfidf")
+VALID_BACKENDS: frozenset[str] = frozenset({"auto", "bigru", "distilbert", "rnn", "tfidf", "stub"})
 
 _PACKAGE_DIR = Path(__file__).resolve().parent
 _REPO_ROOT = _PACKAGE_DIR.parents[1]
 
 DEFAULT_DISTILBERT_DIR = _REPO_ROOT / "models" / "distilbert_category"
 DEFAULT_BIGRU_DIR = _REPO_ROOT / "models" / "bigru_category"
+DEFAULT_RNN_DIR = _REPO_ROOT / "models" / "rnn_category"
 DEFAULT_TFIDF_PATH = _PACKAGE_DIR / "artifacts" / "tfidf_logreg.joblib"
 
 # Loaded backend artifacts cached by (backend, path_str).
@@ -53,6 +58,8 @@ def _default_path(backend: str) -> Path:
         return DEFAULT_DISTILBERT_DIR
     if backend == "bigru":
         return DEFAULT_BIGRU_DIR
+    if backend == "rnn":
+        return DEFAULT_RNN_DIR
     if backend == "tfidf":
         return DEFAULT_TFIDF_PATH
     raise ValueError(f"No default path for backend {backend!r}")
@@ -64,7 +71,7 @@ def _artifact_exists(backend: str, model_path: Path) -> bool:
             (model_path / "model.safetensors").exists()
             or (model_path / "pytorch_model.bin").exists()
         )
-    if backend == "bigru":
+    if backend in ("bigru", "rnn"):
         return (
             (model_path / "config.json").exists()
             and (model_path / "weights.pt").exists()
@@ -78,7 +85,7 @@ def _artifact_exists(backend: str, model_path: Path) -> bool:
 def _deps_available(backend: str) -> bool:
     if backend == "distilbert":
         return _module_available("torch") and _module_available("transformers")
-    if backend == "bigru":
+    if backend in ("bigru", "rnn"):
         return _module_available("torch")
     if backend == "tfidf":
         return _module_available("joblib") and _module_available("sklearn")
@@ -92,7 +99,7 @@ def _backend_ready(backend: str, model_path: Path | None = None) -> bool:
 
 def available_backends() -> list[str]:
     """Return the model backends whose libraries and checkpoints are ready locally."""
-    return [backend for backend in BACKEND_ORDER if _backend_ready(backend)]
+    return [backend for backend in EXPLICIT_BACKENDS if _backend_ready(backend)]
 
 
 def active_backend(backend: str = "auto", model_path: str | Path | None = None) -> str:
@@ -170,7 +177,7 @@ def _get_backend_bundle(backend: str, model_path: Path) -> Any:
     if key not in _MODEL_CACHE:
         if backend == "distilbert":
             _MODEL_CACHE[key] = _load_distilbert(model_path)
-        elif backend == "bigru":
+        elif backend in ("bigru", "rnn"):
             _MODEL_CACHE[key] = _load_bigru(model_path)
         elif backend == "tfidf":
             _MODEL_CACHE[key] = _load_tfidf(model_path)
@@ -187,7 +194,7 @@ def _predict_with_backend(backend: str, model_path: Path, text: str) -> dict[str
         model, tokenizer, labels, device = bundle
         return predict_probabilities(model, tokenizer, text, labels, device=device)
 
-    if backend == "bigru":
+    if backend in ("bigru", "rnn"):
         from resumind.classification.rnn import predict_probabilities
 
         model, vocab, labels, max_tokens, device = bundle

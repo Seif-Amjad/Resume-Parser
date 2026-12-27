@@ -122,3 +122,55 @@ def test_evaluate_records_computes_all_sections():
     assert report["metrics"]["fit"]["accuracy"] == 1.0
     assert report["metrics"]["skills"]["micro_precision"] == 1.0
     assert "NDCG@5" in report["metrics"]["ranking"]
+
+
+def test_evaluate_records_matches_cleaned_pasted_text_and_raises_if_missing():
+    from resumind.parsing.api import _text_id
+    from resumind.parsing.cleaner import clean_text as clean_resume_text
+
+    dirty_text = "  Python\u00a0Developer\r\n  with   SQL  "
+    expected_id = _text_id(clean_resume_text(dirty_text))
+
+    def cleaning_screen(jd, resumes, top_k=10):
+        return ScreeningResult(
+            job_description=jd,
+            candidates=[
+                CandidateResult(
+                    resume_id=expected_id,
+                    rank=1,
+                    score=0.9,
+                    fit_label="Good Fit",
+                    category=CategoryPrediction(label="INFORMATION-TECHNOLOGY", confidence=0.9),
+                    parsed=ParsedResume(resume_id=expected_id, raw_text=clean_resume_text(dirty_text)),
+                )
+            ],
+            top_k=top_k,
+        )
+
+    report = evaluate_records(
+        [
+            {
+                "job_id": "jd1",
+                "job_description": "Python SQL role",
+                "resume_text": dirty_text,
+                "gold_category": "INFORMATION-TECHNOLOGY",
+            }
+        ],
+        screen_fn=cleaning_screen,
+    )
+    assert report["metrics"]["category"]["accuracy"] == 1.0
+
+    def dropping_screen(jd, resumes, top_k=10):
+        return ScreeningResult(job_description=jd, candidates=[], top_k=top_k)
+
+    with pytest.raises(ValueError, match="Missing candidate"):
+        evaluate_records(
+            [
+                {
+                    "job_id": "jd1",
+                    "job_description": "Python SQL role",
+                    "resume_text": dirty_text,
+                }
+            ],
+            screen_fn=dropping_screen,
+        )

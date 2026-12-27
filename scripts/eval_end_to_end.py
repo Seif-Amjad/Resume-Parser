@@ -33,7 +33,7 @@ import argparse
 import json
 import sys
 import time
-from collections import defaultdict
+from collections import defaultdict, deque
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -44,6 +44,8 @@ if __package__ in (None, ""):
 import resumind
 from resumind.classification.api import active_backend
 from resumind.classification.metrics import classification_metrics
+from resumind.parsing.api import _text_id
+from resumind.parsing.cleaner import clean_text as clean_resume_text
 from resumind.ranking.metrics import ranking_metrics
 from resumind.schema import FIT_LABELS
 
@@ -159,18 +161,27 @@ def evaluate_records(
         is_screen_stub = is_screen_stub or bool(result.is_stub)
         total_resumes += len(items)
 
-        by_id = {candidate.resume_id: candidate for candidate in result.candidates}
-        for item, fallback_id in zip(items, id_order, strict=True):
-            # Match by explicit resume_id/stem, or raw text fallback for plain strings.
-            candidate = by_id.get(fallback_id)
-            if candidate is None and "resume_text" in item:
-                text = str(item["resume_text"]).strip()
-                candidate = next(
-                    (c for c in result.candidates if c.parsed and c.parsed.raw_text.strip() == text),
-                    None,
-                )
+        by_id: dict[str, deque] = defaultdict(deque)
+        for candidate in result.candidates:
+            by_id[candidate.resume_id].append(candidate)
+
+        for idx, (item, fallback_id) in enumerate(zip(items, id_order, strict=True)):
+            candidate = None
+            candidate_keys = [fallback_id]
+            if not item.get("resume_file"):
+                # parse_text() hashes clean_resume_text(raw_text), so match that exact ID.
+                candidate_keys.append(_text_id(clean_resume_text(str(item["resume_text"]))))
+
+            for key in candidate_keys:
+                if by_id[key]:
+                    candidate = by_id[key].popleft()
+                    break
+
             if candidate is None:
-                continue
+                raise ValueError(
+                    f"Missing candidate in screen() output for job {job_id!r}, "
+                    f"item {idx} (tried IDs {candidate_keys})"
+                )
 
             if candidate.category is not None:
                 is_category_stub = is_category_stub or bool(candidate.category.is_stub)
