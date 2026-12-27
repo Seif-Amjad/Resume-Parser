@@ -161,6 +161,12 @@ def main(argv: list[str] | None = None) -> None:
     train, validation, test, record, dataset_sha256, labels = load_training_data()
     train = sample_rows(train, args.max_train_rows, args.seed)
     validation = sample_rows(validation, args.max_validation_rows, args.seed)
+    if args.use_class_weights and set(train["label"].astype(str)) != set(labels):
+        missing = sorted(set(labels) - set(train["label"].astype(str)))
+        raise ValueError(
+            f"Sampled training split is missing labels {missing}; "
+            "increase --max-train-rows or pass --no-class-weights."
+        )
 
     result = train_distilbert(
         train,

@@ -1,0 +1,241 @@
+{
+  "model": "bigru_category",
+  "architecture": "Embedding + 2-layer BiGRU + masked mean/max pooling + LayerNorm + Linear",
+  "trained_at": "2026-12-24T06:57:45+00:00",
+  "dataset": "snehaanbhawal/resume-dataset",
+  "dataset_sha256": "816a7cd985a9a41e3ce8d1e83cb7e1beb1e854a89c1cf1fd0d75494faaa0559d",
+  "split_file": "data/splits/category_split.json",
+  "seed": 42,
+  "rows": {
+    "train": 1984,
+    "validation": 248,
+    "test_sealed": 249
+  },
+  "vocab_size": 23639,
+  "test_evaluated": false,
+  "labels": [
+    "ACCOUNTANT",
+    "ADVOCATE",
+    "AGRICULTURE",
+    "APPAREL",
+    "ARTS",
+    "AUTOMOBILE",
+    "AVIATION",
+    "BANKING",
+    "BPO",
+    "BUSINESS-DEVELOPMENT",
+    "CHEF",
+    "CONSTRUCTION",
+    "CONSULTANT",
+    "DESIGNER",
+    "DIGITAL-MEDIA",
+    "ENGINEERING",
+    "FINANCE",
+    "FITNESS",
+    "HEALTHCARE",
+    "HR",
+    "INFORMATION-TECHNOLOGY",
+    "PUBLIC-RELATIONS",
+    "SALES",
+    "TEACHER"
+  ],
+  "hyperparameters": {
+    "max_vocab": 25000,
+    "min_freq": 2,
+    "max_tokens": 1024,
+    "embed_dim": 128,
+    "hidden_dim": 128,
+    "num_layers": 2,
+    "dropout": 0.35,
+    "epochs": 25,
+    "batch_size": 32,
+    "learning_rate": 0.002,
+    "weight_decay": 0.01,
+    "max_grad_norm": 1.0,
+    "patience": 6,
+    "class_weights": true
+  },
+  "best_epoch": 10,
+  "epochs_run": 16,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 3.452029758884061,
+      "lr": 0.001992114701314478,
+      "validation": {
+        "accuracy": 0.10483870967741936,
+        "macro_f1": 0.04342786664215235,
+        "weighted_f1": 0.04868504943389736
+      }
+    },
+    {
+      "epoch": 2,
+      "train_loss": 3.108445905870007,
+      "lr": 0.001968583161128631,
+      "validation": {
+        "accuracy": 0.2862903225806452,
+        "macro_f1": 0.2027778578721581,
+        "weighted_f1": 0.22675241430396614
+      }
+    },
+    {
+      "epoch": 3,
+      "train_loss": 2.520859166499107,
+      "lr": 0.0019297764858882515,
+      "validation": {
+        "accuracy": 0.4596774193548387,
+        "macro_f1": 0.3748795500767809,
+        "weighted_f1": 0.4043543302768919
+      }
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.6719999620991368,
+      "lr": 0.0018763066800438636,
+      "validation": {
+        "accuracy": 0.6491935483870968,
+        "macro_f1": 0.5764193649368443,
+        "weighted_f1": 0.6232756084672343
+      }
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.1086292382209533,
+      "lr": 0.0018090169943749475,
+      "validation": {
+        "accuracy": 0.7258064516129032,
+        "macro_f1": 0.671631123338032,
+        "weighted_f1": 0.7275278438170457
+      }
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.8411206588629754,
+      "lr": 0.0017289686274214115,
+      "validation": {
+        "accuracy": 0.7258064516129032,
+        "macro_f1": 0.6623858293528451,
+        "weighted_f1": 0.7127215870007476
+      }
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.6375958227342174,
+      "lr": 0.0016374239897486895,
+      "validation": {
+        "accuracy": 0.782258064516129,
+        "macro_f1": 0.7156772683177128,
+        "weighted_f1": 0.7734985869436622
+      }
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.414916658353421,
+      "lr": 0.0015358267949789964,
+      "validation": {
+        "accuracy": 0.7943548387096774,
+        "macro_f1": 0.746589409192384,
+        "weighted_f1": 0.7972681286381736
+      }
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.29373217602410623,
+      "lr": 0.0014257792915650725,
+      "validation": {
+        "accuracy": 0.8225806451612904,
+        "macro_f1": 0.7625489040356452,
+        "weighted_f1": 0.8208337384391069
+      }
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.22351091403153636,
+      "lr": 0.0013090169943749473,
+      "validation": {
+        "accuracy": 0.8346774193548387,
+        "macro_f1": 0.7762270036726558,
+        "weighted_f1": 0.826773459126194
+      }
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.1395782466166683,
+      "lr": 0.0011873813145857248,
+      "validation": {
+        "accuracy": 0.8145161290322581,
+        "macro_f1": 0.7527121709229833,
+        "weighted_f1": 0.8060689810658901
+      }
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.10664943257166494,
+      "lr": 0.0010627905195293135,
+      "validation": {
+        "accuracy": 0.8306451612903226,
+        "macro_f1": 0.7751000136550008,
+        "weighted_f1": 0.8260982500229469
+      }
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.07673451317203862,
+      "lr": 0.0009372094804706867,
+      "validation": {
+        "accuracy": 0.8306451612903226,
+        "macro_f1": 0.7734406173536609,
+        "weighted_f1": 0.8233628258137374
+      }
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.05893952609039843,
+      "lr": 0.0008126186854142754,
+      "validation": {
+        "accuracy": 0.8145161290322581,
+        "macro_f1": 0.7546712380551054,
+        "weighted_f1": 0.8118167133425124
+      }
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.030053921798694757,
+      "lr": 0.0006909830056250529,
+      "validation": {
+        "accuracy": 0.8306451612903226,
+        "macro_f1": 0.7744558746618243,
+        "weighted_f1": 0.8251587082303292
+      }
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.022850716249987243,
+      "lr": 0.0005742207084349273,
+      "validation": {
+        "accuracy": 0.8346774193548387,
+        "macro_f1": 0.7761353556076096,
+        "weighted_f1": 0.8288238011240338
+      }
+    }
+  ],
+  "validation": {
+    "accuracy": 0.8346774193548387,
+    "macro_precision": 0.7878644503644504,
+    "macro_recall": 0.785218253968254,
+    "macro_f1": 0.7762270036726558,
+    "weighted_f1": 0.826773459126194
+  },
+  "artifact": {
+    "path": "models/bigru_category",
+    "size_bytes": 14633436,
+    "size_mb": 13.96
+  },
+  "device": "cuda",
+  "library_versions": {
+    "torch": "2.14.1+cu126",
+    "scikit-learn": "1.7.2",
+    "pandas": "2.3.2",
+    "numpy": "2.2.6"
+  }
+}

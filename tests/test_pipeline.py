@@ -58,13 +58,18 @@ def test_parse_rejects_corrupt_pdf(tmp_path):
         parse(path)
 
 
-# --- Classification stub -------------------------------------------------------
+# --- Classification contract ---------------------------------------------------
 
 
-def test_classify_stub_returns_category_prediction():
+def test_classify_returns_category_prediction():
     prediction = classify(MATCHING)
     assert isinstance(prediction, CategoryPrediction)
-    assert prediction.is_stub
+    assert 0.0 <= prediction.confidence <= 1.0
+    if prediction.is_stub:
+        assert prediction.label == "Unknown"
+    else:
+        assert prediction.label in prediction.probabilities
+        assert sum(prediction.probabilities.values()) == pytest.approx(1.0, abs=1e-4)
 
 
 # --- screen() ------------------------------------------------------------------
