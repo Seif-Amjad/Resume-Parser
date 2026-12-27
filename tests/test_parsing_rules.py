@@ -392,6 +392,12 @@ def test_extract_skills_ignores_skill_names_used_as_normal_words():
         assert extract_skills(text)[0] == []
 
 
+def test_extract_skills_keeps_excel_at_the_end_of_a_line():
+    assert extract_skills("Word, Excel\nIn 2020 I joined Acme")[0] == ["excel"]
+    assert extract_skills("SQL and Excel\nAt Acme I built reports")[0] == ["excel", "sql"]
+    assert extract_skills("People say I excel\nat teamwork")[0] == []
+
+
 def test_extract_skills_matches_ambiguous_names_in_lists():
     assert extract_skills("Java, Spring, Hibernate")[0] == ["java", "spring"]
     assert extract_skills("node.js, express and excel")[0] == ["excel", "express", "node.js"]

@@ -9,7 +9,7 @@ python scripts/prepare_category_data.py
 python scripts/eda_category_data.py
 python scripts/train_category_baseline.py
 python scripts/train_category_rnn.py
-python scripts/train_category_distilbert.py
+python scripts/train_category_distilbert.py --epochs 5 --patience 2 --eval-batch-size 16
 python scripts/eval_classification.py --include-test
 python scripts/eval_end_to_end.py --benchmark-category-sample 20
 python scripts/prepare_fit_data.py
@@ -42,7 +42,7 @@ python scripts/train_bilstm_crf.py
   metrics. The model directory is ignored by Git. Use `--max-train-rows` and
   `--max-validation-rows` for quick smoke tests.
 - `eval_classification.py` evaluates all available local models (`tfidf_logreg`,
-  `bigru_category`, `distilbert_category`) on validation and optionally on the
+  `rnn_category`, `bigru_category`, `distilbert_category`) on validation and optionally on the
   held-out test split (`--include-test`), writing comparison tables, per-model
   test JSONs, confusion matrix figures, per-class F1 plots, and
   `error_analysis.json`.
