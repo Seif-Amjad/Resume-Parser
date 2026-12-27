@@ -177,7 +177,7 @@ def test_swapped_resumes_mask_to_the_same_text():
     assert mask_resume(ahmed) == mask_resume(sara)
 
 
-def test_swapped_resumes_get_the_same_score():
+def test_swapped_resumes_get_the_same_score(fake_models):
     ahmed, sara = make_swap_pair()
     job = "Machine learning engineer with Python and SQL"
     result = resumind.screen(job, [ahmed, sara])

@@ -171,9 +171,8 @@ class CandidateResult:
 
     ``score`` is the final combined score in [0, 1] used for ranking.
     ``component_scores`` holds the separate signals it was built from
-    (final keys: "semantic", "fit", "skills", "experience"; the current stub
-    scorer reports only "lexical"), so the app and the report can explain
-    *why* a candidate ranked where they did.
+    ("semantic", "fit", "skills", "experience"; unknown ones are left out), so
+    the app and the report can explain *why* a candidate ranked where they did.
     """
 
     resume_id: str
@@ -210,12 +209,17 @@ class CandidateResult:
 
 @dataclass
 class ScreeningResult:
-    """All candidates for one job description, best first."""
+    """All candidates for one job description, best first.
+
+    ``ner_used`` is False when any resume was parsed without the NER model, so
+    its name and location were not masked before scoring.
+    """
 
     job_description: str
     candidates: list[CandidateResult]
     top_k: int = 10
     is_stub: bool = False
+    ner_used: bool = False
 
     @property
     def shortlist(self) -> list[CandidateResult]:

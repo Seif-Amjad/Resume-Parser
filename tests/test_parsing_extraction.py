@@ -139,6 +139,22 @@ def test_split_sections_inline_heading_does_not_change_current_section():
     assert "Built dashboards for sales" not in sections["skills"]
 
 
+@pytest.mark.parametrize(
+    "heading",
+    ["CERTIFICATIONS", "Honors & Awards", "Languages:", "Volunteering", "Courses"],
+)
+def test_split_sections_ends_a_section_at_other_headings(heading):
+    sections = split_sections(f"EXPERIENCE\nIntern at Acme\n{heading}\nSome text")
+
+    assert sections == {"experience": "Intern at Acme", "other": "Some text"}
+
+
+def test_split_sections_keeps_programming_languages_in_skills():
+    text = "SKILLS\nLanguages: Python, C++\nTools: Git"
+
+    assert split_sections(text) == {"skills": "Python, C++\nGit"}
+
+
 def test_split_sections_puts_preamble_in_other():
     sections = split_sections("Jane Doe\nCairo, Egypt\n\nSKILLS\nPython")
     assert sections["other"] == "Jane Doe\nCairo, Egypt"
@@ -387,6 +403,28 @@ def test_extract_pdf_from_fixture():
 def test_extract_pdf_joins_non_empty_pages_in_order():
     path = FIXTURES / "multipage_resume.pdf"
     assert extract_text(path) == "Page One Header\nPage Three Footer"
+
+
+def test_extract_pdf_reads_two_columns_one_at_a_time():
+    parsed = parse(FIXTURES / "two_column_resume.pdf")
+
+    assert parsed.sections == {
+        "other": "Jane Doe, Data Engineer in Cairo",
+        "experience": "Intern at Acme\nJul 2024 - Jul 2025\nBuilt a parser",
+        "skills": "Python\nSQL\nDocker",
+    }
+    assert parsed.years_experience == 1.0
+
+
+def test_extract_pdf_keeps_right_aligned_dates_on_their_line():
+    text = extract_text(FIXTURES / "right_aligned_dates.pdf")
+
+    assert text == "EXPERIENCE\nIntern at Acme Jul 2024 - Jul 2025\nSKILLS\nPython, SQL"
+
+
+def test_extract_pdf_warns_when_there_is_no_text():
+    with pytest.warns(UserWarning, match="blank_page.pdf"):
+        assert extract_text(FIXTURES / "blank_page.pdf") == ""
 
 
 def test_extract_pdf_from_named_stream():

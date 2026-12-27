@@ -106,6 +106,35 @@ _RAW_HEADINGS: dict[str, tuple[str, ...]] = {
         "projects and achievements",
         "portfolio",
     ),
+    "other": (
+        "certifications",
+        "certificates",
+        "licenses and certifications",
+        "certifications and courses",
+        "courses and certifications",
+        "courses",
+        "training courses",
+        "coursework",
+        "relevant coursework",
+        "languages",
+        "awards",
+        "honors",
+        "honors and awards",
+        "awards and honors",
+        "volunteering",
+        "volunteer experience",
+        "volunteer work",
+        "extracurricular activities",
+        "publications",
+        "memberships",
+        "interests",
+        "hobbies",
+        "hobbies and interests",
+        "references",
+        "contact",
+        "contact information",
+        "personal information",
+    ),
 }
 
 
@@ -170,7 +199,10 @@ def split_sections(text: str) -> dict[str, str]:
         heading = parse_heading(line)
         if heading:
             key, inline = heading
-            if inline:
+            if inline and key == "other" and current == "skills":
+                # "Languages: Python, SQL" is part of the skills list.
+                grouped[current].append(inline)
+            elif inline:
                 # Inline headings only contribute text; they do not start a section.
                 grouped.setdefault(key, []).append(inline)
             else:

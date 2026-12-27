@@ -78,9 +78,9 @@ for c in result.shortlist:
 
 The data passed between modules is defined in
 [`resumind/schema.py`](resumind/schema.py) and explained in
-[`docs/INTERFACES.md`](docs/INTERFACES.md). Parsing, classification and the
-scorer are **stubs** for now (`is_stub=True`) and are replaced as each
-workstream lands.
+[`docs/INTERFACES.md`](docs/INTERFACES.md). `screen` needs the trained
+cross-encoder in `models/cross_encoder`. Classification is still a **stub**
+(`is_stub=True`).
 
 ## Results
 
