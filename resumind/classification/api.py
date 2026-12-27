@@ -14,8 +14,9 @@ and caches it in memory so repeated calls stay fast:
     3. ``tfidf``       TF-IDF + LogReg baseline (``artifacts/tfidf_logreg.joblib``)
     4. ``stub``        returns ``"Unknown"`` with confidence 0 (``is_stub=True``)
 
-DistilBERT leads on short/real-world CVs (100-250 words: macro-F1 0.760-0.771
-vs. BiGRU 0.694-0.730 on validation), so it is preferred by default. An
+DistilBERT leads on short CVs (100-250 words: macro-F1 0.760-0.771 vs.
+BiGRU 0.694-0.730 on validation), so it is preferred by default; BiGRU
+remains stronger on full-length resumes (macro-F1 0.776 vs. 0.738). An
 explicit ``backend="rnn"`` is also supported for the plain ``nn.RNN`` model
 (``models/rnn_category/``).
 

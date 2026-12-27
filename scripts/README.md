@@ -46,6 +46,9 @@ python scripts/train_bilstm_crf.py
   held-out test split (`--include-test`), writing comparison tables, per-model
   test JSONs, confusion matrix figures, per-class F1 plots, and
   `error_analysis.json`.
+- `eval_classification_truncation.py` compares BiGRU and DistilBERT on validation
+  resumes truncated to 100 and 250 words vs. full resumes, saving
+  `reports/classification/truncation_validation.{json,md}`.
 - `eval_end_to_end.py` evaluates `resumind.screen()` end-to-end on either the
   team's hand-labelled JSONL manifest (`--manifest`) or a quick category test
   sample (`--benchmark-category-sample N`), measuring throughput (resumes/sec)

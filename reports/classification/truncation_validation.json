@@ -1,0 +1,85 @@
+{
+  "evaluated_at": "2026-12-27T20:31:14+00:00",
+  "split": "validation",
+  "rows": 248,
+  "dataset_sha256": "816a7cd985a9a41e3ce8d1e83cb7e1beb1e854a89c1cf1fd0d75494faaa0559d",
+  "word_limits": [
+    100,
+    250
+  ],
+  "note": "DistilBERT outperforms BiGRU on short CVs (100 and 250 words), while BiGRU remains stronger on full-length resumes.",
+  "results": [
+    {
+      "length": "first 100 words",
+      "max_words": 100,
+      "model": "bigru_category",
+      "display_name": "BiGRU (2-layer)",
+      "rows": 248,
+      "accuracy": 0.754,
+      "macro_precision": 0.7025,
+      "macro_recall": 0.6981,
+      "macro_f1": 0.6937,
+      "weighted_f1": 0.7504
+    },
+    {
+      "length": "first 100 words",
+      "max_words": 100,
+      "model": "distilbert_category",
+      "display_name": "DistilBERT (chunked)",
+      "rows": 248,
+      "accuracy": 0.7984,
+      "macro_precision": 0.7795,
+      "macro_recall": 0.7779,
+      "macro_f1": 0.76,
+      "weighted_f1": 0.7909
+    },
+    {
+      "length": "first 250 words",
+      "max_words": 250,
+      "model": "bigru_category",
+      "display_name": "BiGRU (2-layer)",
+      "rows": 248,
+      "accuracy": 0.7944,
+      "macro_precision": 0.7405,
+      "macro_recall": 0.7381,
+      "macro_f1": 0.7297,
+      "weighted_f1": 0.7844
+    },
+    {
+      "length": "first 250 words",
+      "max_words": 250,
+      "model": "distilbert_category",
+      "display_name": "DistilBERT (chunked)",
+      "rows": 248,
+      "accuracy": 0.8105,
+      "macro_precision": 0.7814,
+      "macro_recall": 0.7809,
+      "macro_f1": 0.7711,
+      "weighted_f1": 0.8001
+    },
+    {
+      "length": "full resume",
+      "max_words": null,
+      "model": "bigru_category",
+      "display_name": "BiGRU (2-layer)",
+      "rows": 248,
+      "accuracy": 0.8347,
+      "macro_precision": 0.7879,
+      "macro_recall": 0.7852,
+      "macro_f1": 0.7762,
+      "weighted_f1": 0.8268
+    },
+    {
+      "length": "full resume",
+      "max_words": null,
+      "model": "distilbert_category",
+      "display_name": "DistilBERT (chunked)",
+      "rows": 248,
+      "accuracy": 0.7823,
+      "macro_precision": 0.7745,
+      "macro_recall": 0.737,
+      "macro_f1": 0.738,
+      "weighted_f1": 0.7766
+    }
+  ]
+}
