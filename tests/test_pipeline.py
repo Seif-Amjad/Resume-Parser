@@ -12,7 +12,7 @@ import resumind
 from resumind import model_loading, pipeline
 from resumind.classification import classify
 from resumind.parsing import parse, parse_text
-from resumind.schema import CategoryPrediction, ParsedResume, ScreeningResult
+from resumind.schema import CategoryPrediction, Entity, ParsedResume, ScreeningResult
 
 JOB = "Looking for a Python developer with machine learning and SQL experience."
 MATCHING = "Python developer. Built machine learning models and wrote SQL queries. contact: ali@mail.com"
@@ -152,6 +152,30 @@ def test_screen_says_if_ner_was_used(fake_models):
     assert not resumind.screen(JOB, [with_ner, UNRELATED]).ner_used
 
 
+def find_sara(text):
+    """Stand-in for the LSTM: marks the name on the first line."""
+    return [Entity(text="Sara Ali", label="NAME", start=0, end=8, source="ner")]
+
+
+def load_find_sara():
+    return find_sara
+
+
+def test_screen_hides_names_found_by_ner(fake_models, monkeypatch):
+    scored_texts = []
+
+    def save_texts(job_description, resume_texts):
+        scored_texts.extend(resume_texts)
+        return [0.5] * len(resume_texts)
+
+    monkeypatch.setattr(pipeline, "load_ner_predictor", load_find_sara)
+    monkeypatch.setattr(pipeline, "semantic_scores", save_texts)
+    result = resumind.screen(JOB, ["Sara Ali\nPython developer. Sara wrote SQL."])
+
+    assert result.ner_used
+    assert scored_texts == ["[NAME]\nPython developer. [NAME] wrote SQL."]
+
+
 def test_screen_needs_the_cross_encoder(fake_models, monkeypatch):
     monkeypatch.setattr(pipeline, "load_trained_model", no_models)
     with pytest.raises(FileNotFoundError, match="train_cross_encoder.py"):
@@ -179,12 +203,12 @@ def test_screen_rejects_unknown_scorer():
 
 def test_find_model_prefers_the_local_folder(tmp_path, monkeypatch):
     monkeypatch.setattr(model_loading, "LOCAL_FOLDER", tmp_path)
-    monkeypatch.setattr(model_loading, "HUB_NAMES", {"ner": "team/ner"})
-    assert model_loading.find_model("ner") == "team/ner"
+    monkeypatch.setattr(model_loading, "HUB_NAMES", {"bilstm_crf": "team/lstm"})
+    assert model_loading.find_model("bilstm_crf") == "team/lstm"
 
-    (tmp_path / "ner").mkdir()
-    (tmp_path / "ner" / "config.json").write_text("{}", encoding="utf-8")
-    assert model_loading.find_model("ner") == str(tmp_path / "ner")
+    (tmp_path / "bilstm_crf").mkdir()
+    (tmp_path / "bilstm_crf" / "model.pt").write_bytes(b"")
+    assert model_loading.find_model("bilstm_crf") == str(tmp_path / "bilstm_crf")
 
 
 @pytest.mark.slow

@@ -1,0 +1,48 @@
+{
+  "split": "validation (22 NER resumes, 303 fit resumes)",
+  "note": "Recall of the NER models alone, before the masking rules. The line-start flag helps the LSTM find a name on the first line; DistilBERT does not get it.",
+  "results": {
+    "LSTM": {
+      "NAME": {
+        "entities": 21,
+        "entity_recall": 1.0,
+        "words": 43,
+        "word_recall": 1.0,
+        "extra_words_marked": 2
+      },
+      "LOCATION": {
+        "entities": 38,
+        "entity_recall": 0.5789,
+        "words": 48,
+        "word_recall": 0.4583,
+        "extra_words_marked": 18
+      },
+      "first line": {
+        "names_added": 606,
+        "names_found": 606,
+        "share_found": 1.0
+      }
+    },
+    "DistilBERT": {
+      "NAME": {
+        "entities": 21,
+        "entity_recall": 0.9524,
+        "words": 43,
+        "word_recall": 0.9767,
+        "extra_words_marked": 2
+      },
+      "LOCATION": {
+        "entities": 38,
+        "entity_recall": 0.7105,
+        "words": 48,
+        "word_recall": 0.5625,
+        "extra_words_marked": 24
+      },
+      "first line": {
+        "names_added": 606,
+        "names_found": 62,
+        "share_found": 0.1023
+      }
+    }
+  }
+}

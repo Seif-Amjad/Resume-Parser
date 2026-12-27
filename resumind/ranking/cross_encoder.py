@@ -7,7 +7,8 @@ from cross-encoder/ms-marco-MiniLM-L-6-v2 (trained to judge search
 relevance) and replace its 1-output head with a new 3-label head.
 
 Resumes are masked first (personal details hidden), exactly as screen()
-does before scoring.
+does before scoring. The saved model was trained before we had NER, so names
+and locations were still visible in its training resumes.
 
 Two ways to score a pair: truncated (the first 512 tokens of job + resume,
 as in training) or chunked (the job against each 150-word piece of the
@@ -30,17 +31,21 @@ MAX_LENGTH = 512
 RESUME_WORDS_PER_CHUNK = 150
 
 
-def mask_text(resume_text):
-    """Resume text as screen() scores it: parsed, then with personal details masked."""
-    return mask_resume(parse_text(resume_text))
+def mask_text(resume_text, ner_predictor=None):
+    """Resume text as screen() scores it: parsed, then with personal details masked.
+
+    Names and locations are only found with a ner_predictor (load_ner_predictor()).
+    """
+    use_ner = ner_predictor is not None
+    return mask_resume(parse_text(resume_text, use_ner=use_ner, ner_predictor=ner_predictor))
 
 
-def mask_resumes(df):
+def mask_resumes(df, ner_predictor=None):
     """Copy of df with every resume masked (each distinct resume is masked once)."""
     masked = {}
     for text in df["resume"]:
         if text not in masked:
-            masked[text] = mask_text(text)
+            masked[text] = mask_text(text, ner_predictor)
 
     out = df.copy()
     out["resume"] = out["resume"].map(masked)

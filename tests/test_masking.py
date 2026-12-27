@@ -120,6 +120,42 @@ def test_name_masking_is_whole_word_and_ignores_case():
     assert mask_resume(resume) == "[NAME] worked with Alice on quality checks."
 
 
+def name_entities(text, *names):
+    """NAME entities for the first place each name appears in the text."""
+    entities = []
+    for name in names:
+        start = text.index(name)
+        entities.append(Entity(text=name, label="NAME", start=start, end=start + len(name)))
+    return entities
+
+
+def test_masks_every_later_use_of_every_name():
+    text = "Ali Hassan\nManager: Mona Samy\nALI built the API. Mona and Hassan tested it."
+    resume = make_resume(text, name="Ali Hassan", entities=name_entities(text, "Ali Hassan", "Mona Samy"))
+    assert mask_resume(resume) == (
+        "[NAME]\nManager: [NAME]\n[NAME] built the API. [NAME] and [NAME] tested it."
+    )
+
+
+def test_small_words_inside_a_name_are_not_masked_alone():
+    resume = make_resume("Vincent van Dijk\nDrove a van. Vincent led it.", name="Vincent van Dijk")
+    assert mask_resume(resume) == "[NAME]\nDrove a van. [NAME] led it."
+
+
+def test_field_label_found_as_a_name_does_not_leak_the_value():
+    text = "Gender: Male\nNationality: Egyptian\nPython developer"
+    resume = make_resume(text, name="Gender", entities=name_entities(text, "Gender", "Nationality"))
+    assert mask_resume(resume) == "Gender: [GENDER]\nNationality: [NATIONALITY]\nPython developer"
+
+
+def test_heading_stuck_to_a_word_does_not_wipe_skills():
+    # NER takes "SummaryLogical Data Analyst" for a name; hide it there, but keep "Data" elsewhere.
+    text = "SummaryLogical Data Analyst with Python. Data cleaning, Data Analyst at Acme."
+    false_name = "SummaryLogical Data Analyst"
+    resume = make_resume(text, name=false_name, entities=name_entities(text, false_name))
+    assert mask_resume(resume) == "[NAME] with Python. Data cleaning, Data Analyst at Acme."
+
+
 def test_masks_location_and_links_from_parser():
     resume = make_resume(
         "Based in Nasr City. Portfolio: janedoe.dev",

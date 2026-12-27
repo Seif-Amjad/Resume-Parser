@@ -1,0 +1,144 @@
+"""Compare the LSTM and DistilBERT at finding the names and locations we have to hide.
+
+Run from the repository root, with both models in models/:
+    python scripts/eval_name_masking.py
+
+For masking, a missed name is worse than one extra hidden word, so this
+reports recall, on validation only:
+  1. NER validation resumes: the share of names and locations found exactly,
+     the share of their words found, and how many other words were marked.
+  2. Fit validation resumes with a name added on the first line (the same names
+     as the fairness test): how often the whole name is found.
+
+Saves results/name_masking.json.
+"""
+
+import json
+from functools import partial
+from pathlib import Path
+
+import pandas as pd
+
+from resumind.model_loading import load_ner_predictor
+from resumind.parsing.cleaner import clean_text
+from resumind.parsing.ner import load_ner_model, predict_entities
+from resumind.ranking.fairness import NAME_PAIRS
+
+NER_FILE = Path("data/processed/ner/val.jsonl")
+FIT_FILE = Path("data/processed/fit/validation.parquet")
+RESULTS_FILE = Path("results/name_masking.json")  # committed
+LABELS = ("NAME", "LOCATION")
+
+
+def load_distilbert():
+    """DistilBERT as a function text -> entities, on the GPU if there is one."""
+    import torch
+
+    tokenizer, model = load_ner_model("models/ner")
+    if torch.cuda.is_available():
+        model.to("cuda")
+    model.eval()
+    return partial(predict_entities, model=model, tokenizer=tokenizer)
+
+
+def is_inside(position, spans):
+    for start, end in spans:
+        if start <= position < end:
+            return True
+    return False
+
+
+def label_recall(documents, predictions, label):
+    """Recall for one label, for whole entities and for single words."""
+    entities = 0
+    entities_found = 0
+    words = 0
+    words_found = 0
+    extra_words = 0
+    for document, predicted in zip(documents, predictions):
+        gold_spans = []
+        for entity in document["entities"]:
+            if entity["label"] == label:
+                gold_spans.append((entity["start"], entity["end"]))
+        found_spans = []
+        for entity in predicted:
+            if entity.label == label:
+                found_spans.append((entity.start, entity.end))
+
+        entities += len(gold_spans)
+        for span in gold_spans:
+            if span in found_spans:
+                entities_found += 1
+        for start, _ in document["token_spans"]:
+            in_gold = is_inside(start, gold_spans)
+            in_found = is_inside(start, found_spans)
+            if in_gold:
+                words += 1
+            if in_gold and in_found:
+                words_found += 1
+            if in_found and not in_gold:
+                extra_words += 1
+
+    return {
+        "entities": entities,
+        "entity_recall": round(entities_found / entities, 4),
+        "words": words,
+        "word_recall": round(words_found / words, 4),
+        "extra_words_marked": extra_words,
+    }
+
+
+def first_line_names_found(resumes, find_entities):
+    """How often the whole name is found when it is added on the first line."""
+    added = 0
+    found = 0
+    for i, resume in enumerate(resumes):
+        for name in NAME_PAIRS[i % len(NAME_PAIRS)]:
+            added += 1
+            covered = 0
+            for entity in find_entities(clean_text(f"{name}\n\n{resume}")):
+                if entity.label == "NAME" and entity.start == 0:
+                    covered = entity.end
+            if covered >= len(name):
+                found += 1
+    return {"names_added": added, "names_found": found, "share_found": round(found / added, 4)}
+
+
+def main():
+    documents = []
+    for line in NER_FILE.read_text(encoding="utf-8").splitlines():
+        documents.append(json.loads(line))
+    resumes = list(pd.read_parquet(FIT_FILE)["resume"].unique())
+
+    results = {}
+    for name, find_entities in (("LSTM", load_ner_predictor()), ("DistilBERT", load_distilbert())):
+        predictions = []
+        for document in documents:
+            predictions.append(find_entities(document["text"]))
+        results[name] = {}
+        for label in LABELS:
+            results[name][label] = label_recall(documents, predictions, label)
+        results[name]["first line"] = first_line_names_found(resumes, find_entities)
+
+    print(f"{'model':12} {'label':10} {'entity recall':>14} {'word recall':>12} {'extra words':>12}")
+    for name, result in results.items():
+        for label in LABELS:
+            row = result[label]
+            print(f"{name:12} {label:10} {row['entity_recall']:>14.3f} {row['word_recall']:>12.3f} "
+                  f"{row['extra_words_marked']:>12}")
+    for name, result in results.items():
+        row = result["first line"]
+        print(f"{name:12} name on the first line found: {row['names_found']} of {row['names_added']}")
+
+    report = {
+        "split": f"validation ({len(documents)} NER resumes, {len(resumes)} fit resumes)",
+        "note": "Recall of the NER models alone, before the masking rules. The line-start flag helps the "
+                "LSTM find a name on the first line; DistilBERT does not get it.",
+        "results": results,
+    }
+    RESULTS_FILE.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(f"\nSaved {RESULTS_FILE}")
+
+
+if __name__ == "__main__":
+    main()

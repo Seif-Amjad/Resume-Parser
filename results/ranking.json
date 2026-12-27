@@ -17,44 +17,44 @@
   "note": "learned weights uses the held-out fold scores from learn_weights.py, so every job description is scored with weights that never saw it. Fit scores are slightly optimistic, as the cross-encoder's best epoch was chosen on validation.",
   "metrics": {
     "learned weights": {
-      "P@5": 0.62,
+      "P@5": 0.64,
       "P@10": 0.55,
       "MRR": 0.8167,
-      "P@5 (lenient)": 0.5692,
+      "P@5 (lenient)": 0.5769,
       "P@10 (lenient)": 0.4885,
-      "MRR (lenient)": 0.8218,
-      "NDCG@5": 0.7462,
-      "NDCG@10": 0.7556
+      "MRR (lenient)": 0.7994,
+      "NDCG@5": 0.7446,
+      "NDCG@10": 0.7549
     },
     "hand-set weights": {
       "P@5": 0.6,
       "P@10": 0.51,
       "MRR": 0.8333,
       "P@5 (lenient)": 0.5615,
-      "P@10 (lenient)": 0.4846,
-      "MRR (lenient)": 0.8474,
-      "NDCG@5": 0.7584,
-      "NDCG@10": 0.7761
+      "P@10 (lenient)": 0.4808,
+      "MRR (lenient)": 0.8196,
+      "NDCG@5": 0.7429,
+      "NDCG@10": 0.759
     },
     "fit only": {
       "P@5": 0.52,
-      "P@10": 0.52,
-      "MRR": 0.7667,
-      "P@5 (lenient)": 0.4308,
-      "P@10 (lenient)": 0.4577,
-      "MRR (lenient)": 0.7619,
-      "NDCG@5": 0.5974,
-      "NDCG@10": 0.6892
+      "P@10": 0.53,
+      "MRR": 0.7167,
+      "P@5 (lenient)": 0.4231,
+      "P@10 (lenient)": 0.4615,
+      "MRR (lenient)": 0.6957,
+      "NDCG@5": 0.5683,
+      "NDCG@10": 0.6698
     },
     "semantic only": {
-      "P@5": 0.62,
+      "P@5": 0.58,
       "P@10": 0.55,
-      "MRR": 0.7333,
+      "MRR": 0.7833,
       "P@5 (lenient)": 0.5692,
       "P@10 (lenient)": 0.4962,
       "MRR (lenient)": 0.8795,
-      "NDCG@5": 0.7841,
-      "NDCG@10": 0.8054
+      "NDCG@5": 0.7818,
+      "NDCG@10": 0.8041
     },
     "skills only": {
       "P@5": 0.34,
@@ -64,7 +64,7 @@
       "P@10 (lenient)": 0.3692,
       "MRR (lenient)": 0.5981,
       "NDCG@5": 0.5057,
-      "NDCG@10": 0.5561
+      "NDCG@10": 0.5564
     },
     "random": {
       "P@5": 0.46,
@@ -97,34 +97,34 @@
     "learned weights (A) vs hand-set weights (B), NDCG@10": {
       "rounds": 1000,
       "groups": 26,
-      "mean_difference": -0.0206,
-      "ci_low": -0.0847,
-      "ci_high": 0.0332,
-      "a_wins_share": 0.252
+      "mean_difference": -0.0043,
+      "ci_low": -0.0613,
+      "ci_high": 0.0453,
+      "a_wins_share": 0.464
     },
     "learned weights (A) vs fit only (B), P@10": {
       "rounds": 1000,
       "groups": 10,
-      "mean_difference": 0.029,
+      "mean_difference": 0.0189,
       "ci_low": -0.02,
-      "ci_high": 0.1,
-      "a_wins_share": 0.762
+      "ci_high": 0.09,
+      "a_wins_share": 0.607
     },
     "learned weights (A) vs fit only (B), MRR": {
       "rounds": 1000,
       "groups": 10,
-      "mean_difference": 0.0508,
-      "ci_low": -0.15,
-      "ci_high": 0.2667,
-      "a_wins_share": 0.642
+      "mean_difference": 0.0986,
+      "ci_low": -0.05,
+      "ci_high": 0.2671,
+      "a_wins_share": 0.858
     },
     "learned weights (A) vs fit only (B), NDCG@10": {
       "rounds": 1000,
       "groups": 26,
-      "mean_difference": 0.067,
-      "ci_low": -0.0001,
-      "ci_high": 0.1314,
-      "a_wins_share": 0.974
+      "mean_difference": 0.0859,
+      "ci_low": 0.0179,
+      "ci_high": 0.1475,
+      "a_wins_share": 0.99
     },
     "learned weights (A) vs semantic only (B), P@10": {
       "rounds": 1000,
@@ -137,18 +137,18 @@
     "learned weights (A) vs semantic only (B), MRR": {
       "rounds": 1000,
       "groups": 10,
-      "mean_difference": 0.083,
-      "ci_low": -0.1171,
-      "ci_high": 0.2833,
-      "a_wins_share": 0.769
+      "mean_difference": 0.0341,
+      "ci_low": -0.15,
+      "ci_high": 0.2,
+      "a_wins_share": 0.606
     },
     "learned weights (A) vs semantic only (B), NDCG@10": {
       "rounds": 1000,
       "groups": 26,
-      "mean_difference": -0.0502,
-      "ci_low": -0.1022,
-      "ci_high": -0.0061,
-      "a_wins_share": 0.011
+      "mean_difference": -0.0495,
+      "ci_low": -0.0951,
+      "ci_high": -0.0101,
+      "a_wins_share": 0.006
     }
   }
 }

@@ -116,11 +116,15 @@ every model and let bias masking replace exactly the right characters.
 An empty list of resumes gives an empty result. An empty job description
 raises `ValueError`.
 
-**Trained models:** `screen` looks in `models/cross_encoder` and `models/ner`
-first, then on Hugging Face Hub (`HUB_NAMES` in `resumind/model_loading.py`,
+**Trained models:** `screen` looks in `models/cross_encoder` and
+`models/bilstm_crf` first, then on Hugging Face Hub (`HUB_NAMES` in `resumind/model_loading.py`,
 empty until the models are uploaded). Without the cross-encoder it raises
-`FileNotFoundError`. Without the NER model it warns and uses the rules only,
+`FileNotFoundError`. Without the LSTM it warns and uses the rules only,
 so names and locations are not masked.
+
+**Hiding names:** the LSTM finds the names and locations, because it found more
+names than DistilBERT on validation (`results/name_masking.json`). A name is then
+hidden everywhere it appears again in that resume.
 
 **Output: `ScreeningResult`**
 

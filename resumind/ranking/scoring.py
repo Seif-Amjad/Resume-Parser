@@ -23,7 +23,7 @@ COMPONENTS = ("semantic", "fit", "skills", "experience")
 HAND_WEIGHTS = {"semantic": 0.3, "fit": 0.5, "skills": 0.2, "experience": 0.0}
 
 # final_weights in results/scoring_weights.json (scripts/learn_weights.py).
-LEARNED_WEIGHTS = {"semantic": 0.3724, "fit": 0.5762, "skills": 0.0, "experience": 0.0514}
+LEARNED_WEIGHTS = {"semantic": 0.3647, "fit": 0.5829, "skills": 0.0, "experience": 0.0524}
 
 # The scorers screen() can rank with. "semantic" is the default: it had the
 # best NDCG@10 on validation (results/ranking.json).

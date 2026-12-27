@@ -62,6 +62,11 @@ PRONOUN_RE = re.compile(
 YEAR_RANGE_RE = re.compile(r"\b(?:19|20)\d\d\s*[-–]\s*(?:19|20)\d\d\b")
 DATE_RE = re.compile(r"\b\d{1,2}[./]\d{1,2}[./]\d{2,4}\b")
 
+# A heading stuck to the next word ("SummaryLogical Data Analyst"), which NER can take for a name.
+GLUED_HEADING_RE = re.compile(
+    r"\b(?:Summary|Profile|Overview|Objective|Highlights|Experience|Skills|Statement|Focus)(?=[A-Z0-9])"
+)
+
 # A phone number has 9 to 15 digits (15 is the international maximum).
 MIN_PHONE_DIGITS = 9
 MAX_PHONE_DIGITS = 15
@@ -87,6 +92,14 @@ def mask_entities(text, entities):
     return text
 
 
+def is_field_label(text):
+    """True for a label like "Gender", which NER can take for a name.
+
+    Hiding the label would stop the "Gender: Male" rule from finding the value.
+    """
+    return text.strip(" :").lower() in PERSONAL_FIELDS
+
+
 def merge_spans(entities):
     """Return [start, end, label] spans of personal entities, sorted, with overlapping spans merged.
 
@@ -94,7 +107,7 @@ def merge_spans(entities):
     """
     to_mask = []
     for entity in entities:
-        if entity.label in ENTITY_PLACEHOLDERS:
+        if entity.label in ENTITY_PLACEHOLDERS and not is_field_label(entity.text):
             to_mask.append(entity)
     to_mask.sort(key=start_then_longest)
 
@@ -113,16 +126,43 @@ def start_then_longest(entity):
     return (entity.start, -entity.end)
 
 
+def known_names(parsed):
+    """Every different name the parser found, to hide wherever it appears again.
+
+    Field labels are left out, and so are glued headings: those are hidden where NER
+    found them, but repeating "Data" or "Analyst" would wipe real skills from the resume.
+    """
+    found = [parsed.name]
+    for entity in parsed.entities:
+        if entity.label == "NAME":
+            found.append(entity.text)
+
+    names = []
+    for name in found:
+        if not name or name in names or is_field_label(name) or GLUED_HEADING_RE.search(name):
+            continue
+        names.append(name)
+    return names
+
+
+def mask_name(text, name):
+    """Hide a name, and its first or last name alone, everywhere in the text."""
+    text = replace_whole_word(text, name, "[NAME]")
+    # Match a single part only as written or in capitals, so names like "An" or
+    # "Will" leave "an" and "will" alone.
+    for part in name.split():
+        # Skip initials, and small words inside a name ("Omar bin Khaled").
+        if len(part) < 2 or (part.islower() and not name.islower()):
+            continue
+        text = replace_whole_word(text, part, "[NAME]", ignore_case=False)
+        text = replace_whole_word(text, part.upper(), "[NAME]", ignore_case=False)
+    return text
+
+
 def mask_known_values(text, parsed):
     """Replace every place where the parser's personal fields appear in the text."""
-    if parsed.name:
-        text = replace_whole_word(text, parsed.name, "[NAME]")
-        # Resumes often repeat just the first or last name. Match a single part only as
-        # written or in capitals, so names like "An" or "Will" leave "an" and "will" alone.
-        for part in parsed.name.split():
-            if len(part) >= 2:
-                text = replace_whole_word(text, part, "[NAME]", ignore_case=False)
-                text = replace_whole_word(text, part.upper(), "[NAME]", ignore_case=False)
+    for name in known_names(parsed):
+        text = mask_name(text, name)
 
     replacements = []
     if parsed.email:

@@ -23,9 +23,8 @@ from typing import BinaryIO, Union
 
 from resumind.classification.api import classify
 from resumind.masking import mask_resume
-from resumind.model_loading import load_trained_model
+from resumind.model_loading import load_ner_predictor, load_trained_model
 from resumind.parsing.api import parse, parse_text
-from resumind.parsing.ner import load_ner_model
 from resumind.ranking.cross_encoder import fit_probabilities
 from resumind.ranking.cross_encoder import load_model as load_cross_encoder
 from resumind.ranking.matching import experience_match, job_skills, required_years, skill_match
@@ -42,20 +41,20 @@ ResumeInput = Union[ParsedResume, str, os.PathLike, BinaryIO]
 
 
 def _parse_resumes(resumes) -> list[ParsedResume]:
-    """Turn every accepted resume input into a ParsedResume, with NER if we have the model."""
-    ner_model = load_trained_model("ner", load_ner_model)
-    if ner_model is None:
+    """Turn every accepted resume input into a ParsedResume, with the LSTM for NER if we have it."""
+    ner_predictor = load_ner_predictor()
+    if ner_predictor is None:
         warnings.warn("NER model not found: names and locations are not masked. See docs/INTERFACES.md.")
-    use_ner = ner_model is not None
+    use_ner = ner_predictor is not None
 
     parsed = []
     for resume in resumes:
         if isinstance(resume, ParsedResume):
             parsed.append(resume)
         elif isinstance(resume, str):
-            parsed.append(parse_text(resume, use_ner=use_ner, ner_predictor=ner_model))
+            parsed.append(parse_text(resume, use_ner=use_ner, ner_predictor=ner_predictor))
         else:
-            parsed.append(parse(resume, use_ner=use_ner, ner_predictor=ner_model))
+            parsed.append(parse(resume, use_ner=use_ner, ner_predictor=ner_predictor))
     return parsed
 
 

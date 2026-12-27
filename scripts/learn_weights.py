@@ -1,6 +1,6 @@
 """Learn the score weights on validation, with 5-fold cross-validation grouped by job description.
 
-Run from the repository root, after train_cross_encoder.py:
+Run from the repository root, after train_cross_encoder.py and train_bilstm_crf.py:
     python scripts/learn_weights.py
 
 Steps:
@@ -27,6 +27,7 @@ import pandas as pd
 import torch
 from sklearn.model_selection import GroupKFold
 
+from resumind.model_loading import load_ner_predictor
 from resumind.parsing.api import parse_text
 from resumind.ranking.cross_encoder import DEFAULT_MODEL_DIR, chunked_probabilities, mask_resumes
 from resumind.ranking.cross_encoder import load_model as load_cross_encoder
@@ -170,8 +171,11 @@ def main():
 
     validation_raw = pd.read_parquet(DATA_DIR / "validation.parquet")
     print(f"Validation: {len(validation_raw)} pairs, {validation_raw['job_description'].nunique()} job descriptions")
+    ner_predictor = load_ner_predictor()
+    if ner_predictor is None:
+        raise SystemExit("models/bilstm_crf/model.pt not found: run scripts/train_bilstm_crf.py first")
     print("Masking resumes ...")
-    validation = mask_resumes(validation_raw)
+    validation = mask_resumes(validation_raw, ner_predictor)
 
     print("Semantic scores (MiniLM) ...")
     semantic = semantic_scores(validation)

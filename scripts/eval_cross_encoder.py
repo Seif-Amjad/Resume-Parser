@@ -17,6 +17,7 @@ from pathlib import Path
 import pandas as pd
 import torch
 
+from resumind.model_loading import load_ner_predictor
 from resumind.ranking.cross_encoder import (
     DEFAULT_MODEL_DIR,
     RESUME_WORDS_PER_CHUNK,
@@ -79,7 +80,10 @@ def main():
 
     validation_raw = pd.read_parquet(DATA_DIR / "validation.parquet")
     print("Masking resumes ...")
-    validation = mask_resumes(validation_raw)
+    ner_predictor = load_ner_predictor()
+    if ner_predictor is None:
+        raise SystemExit("models/bilstm_crf/model.pt not found: run scripts/train_bilstm_crf.py first")
+    validation = mask_resumes(validation_raw, ner_predictor)
     true_labels = list(validation["label"])
 
     tokenizer, model = load_model(MODEL_DIR)
