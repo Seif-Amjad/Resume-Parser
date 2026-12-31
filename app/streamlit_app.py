@@ -68,7 +68,10 @@ def _render_sidebar() -> dict:
         "Category classifier backend",
         options=classifier_options,
         index=0,
-        help="Defaults to the strongest locally available model (BiGRU -> DistilBERT -> TF-IDF).",
+        help=(
+            "Defaults to DistilBERT (stronger on short CVs), then BiGRU "
+            "(stronger on full resumes) -> TF-IDF."
+        ),
     )
     resolved_backend = active_backend(selected_backend)
 
