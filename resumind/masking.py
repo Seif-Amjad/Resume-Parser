@@ -10,6 +10,8 @@ they cannot make one candidate look different from another.
 
 import re
 
+from resumind.parsing.skills import extract_skills
+
 # Entity labels we hide, and the placeholder each one becomes.
 ENTITY_PLACEHOLDERS = {
     "NAME": "[NAME]",
@@ -76,6 +78,12 @@ NAME_FIELD_RE = re.compile(
     rf"({NAME_WORD}(?:[ \t]+{NAME_WORD}){{0,5}})(?![\w.'’-]*[ \t]*:)",
     re.IGNORECASE | re.MULTILINE,
 )
+
+# "Cairo, Egypt" or "New York, NY 10001": one part of a contact line, between separators.
+PLACE_WORDS = r"[A-Z][\w.'’-]*(?:[ \t]+[A-Z][\w.'’-]*){0,2}"
+PLACE_RE = re.compile(rf"{PLACE_WORDS},[ \t]*{PLACE_WORDS}(?:[ \t]+\d{{4,6}})?")
+SEPARATOR_RE = re.compile(r"([ \t]*[|•·;][ \t]*)")
+MAX_CONTACT_LINE = 150  # some resumes are one very long line, which is not a contact line
 
 # A phone number has 9 to 15 digits (15 is the international maximum).
 MIN_PHONE_DIGITS = 9
@@ -212,9 +220,25 @@ def mask_patterns(text):
         text = re.sub(pattern, r"\1: " + placeholder, text, flags=re.IGNORECASE)
 
     text = PHONE_CANDIDATE_RE.sub(replace_phone, text)
+    text = mask_contact_places(text)
     text = YEARS_OLD_RE.sub("[AGE]", text)
     text = TITLE_RE.sub("", text)
     return text
+
+
+def mask_contact_places(text):
+    """Hide "City, Country" on a line with an email or phone, where the LSTM often misses it."""
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        if len(line) > MAX_CONTACT_LINE or ("[EMAIL]" not in line and "[PHONE]" not in line):
+            continue
+        parts = SEPARATOR_RE.split(line)
+        for j, part in enumerate(parts):
+            # "Python, Java" looks like a place too, so parts with a known skill are kept.
+            if PLACE_RE.fullmatch(part.strip()) and not extract_skills(part)[0]:
+                parts[j] = part.replace(part.strip(), "[LOCATION]")
+        lines[i] = "".join(parts)
+    return "\n".join(lines)
 
 
 def replace_phone(match):

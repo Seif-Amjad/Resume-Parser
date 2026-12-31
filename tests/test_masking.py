@@ -37,6 +37,22 @@ def test_masks_phone_numbers():
     assert mask_patterns("Mobile 01012345678") == "Mobile [PHONE]"
 
 
+def test_masks_the_place_on_a_contact_line():
+    text = "sara@mail.com | +20 100 555 0192 | Cairo, Egypt"
+    assert mask_patterns(text) == "[EMAIL] | [PHONE] | [LOCATION]"
+    assert mask_patterns("New York, NY 10001 • sara@mail.com") == "[LOCATION] • [EMAIL]"
+
+
+def test_keeps_skills_on_a_contact_line():
+    text = "sara@mail.com | Python, Java"
+    assert mask_patterns(text) == "[EMAIL] | Python, Java"
+
+
+def test_keeps_places_on_other_lines():
+    text = "sara@mail.com\nSales Manager | Nile Retail, Marketing"
+    assert mask_patterns(text) == "[EMAIL]\nSales Manager | Nile Retail, Marketing"
+
+
 def test_keeps_year_ranges():
     """Year ranges look a bit like phones but have only 8 digits."""
     text = "Data Analyst, 2018 - 2021"
