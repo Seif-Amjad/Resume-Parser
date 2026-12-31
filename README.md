@@ -55,7 +55,14 @@ pip install -e .
 
 ## Trained models
 
-The trained models are too large for git. Put each one in `models/`:
+The trained models are too large for git. Download them from
+[Hugging Face](https://huggingface.co/Seif-Amjad/resumind-models) (350 MB, no account needed):
+
+```bash
+hf download Seif-Amjad/resumind-models --local-dir models
+```
+
+This fills the `models/` folder:
 
 | Folder | Used for | Made by |
 |---|---|---|
@@ -126,14 +133,27 @@ The course models and where we use them:
 | DistilBERT | 0.408 | 0.415 |
 | BiLSTM-CRF | 0.445 | 0.474 |
 
-**Ranking** (validation, 26 job descriptions):
+**Ranking** (NDCG@10, 26 validation jobs and 71 test jobs):
 
-| Scorer | NDCG@10 |
-|---|---:|
-| Random order | 0.603 |
-| Cross-encoder fit score | 0.670 |
-| Learned weights | 0.755 |
-| Sentence-BERT similarity (default) | 0.804 |
+| Scorer | Validation | Test |
+|---|---:|---:|
+| Random order | 0.603 | 0.585 |
+| Cross-encoder fit score | 0.670 | 0.701 |
+| Learned weights | 0.755 | 0.739 |
+| Sentence-BERT similarity (default) | 0.804 | 0.730 |
+
+We picked the default on validation. On the test set it is about equal to the
+learned weights.
+
+**Fit label** (1,759 test pairs):
+
+| Model | Accuracy | Macro-F1 |
+|---|---:|---:|
+| Always "No Fit" | 0.487 | 0.218 |
+| Sentence-BERT baseline | 0.413 | 0.378 |
+| Cross-encoder | 0.433 | 0.347 |
+
+The fit label is weak, so the app shows it as a hint and does not rank by it.
 
 **Fairness:** changing only the name moved 31.8% of the ranks without masking
 and 0.2% with it (`results/fairness.json`).

@@ -1,14 +1,14 @@
 {
-  "evaluated_at": "2026-12-24T07:03:11+00:00",
+  "evaluated_at": "2026-12-31T11:10:04+00:00",
   "jobs": 1,
   "resumes_processed": 20,
-  "elapsed_seconds": 11.8141,
-  "resumes_per_second": 1.69,
+  "elapsed_seconds": 28.1956,
+  "resumes_per_second": 0.71,
   "component_status": {
     "category_backend": "distilbert",
-    "screen_is_stub": true,
+    "screen_is_stub": false,
     "category_is_stub": false,
-    "parser_is_stub": true
+    "parser_is_stub": false
   },
   "metrics": {
     "category": {

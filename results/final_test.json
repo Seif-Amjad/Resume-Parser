@@ -1,0 +1,190 @@
+{
+  "split": "test (1759 rows, 71 job descriptions)",
+  "default_scorer": "semantic",
+  "fit_labels": {
+    "cross-encoder, chunked": {
+      "accuracy": 0.4332,
+      "macro_f1": 0.347,
+      "f1_per_label": {
+        "No Fit": 0.5707,
+        "Potential Fit": 0.2832,
+        "Good Fit": 0.187
+      },
+      "labels": [
+        "No Fit",
+        "Potential Fit",
+        "Good Fit"
+      ],
+      "confusion_matrix": [
+        [
+          587,
+          156,
+          114
+        ],
+        [
+          302,
+          113,
+          29
+        ],
+        [
+          311,
+          85,
+          62
+        ]
+      ]
+    },
+    "mpnet bi-encoder (baseline)": {
+      "accuracy": 0.4127,
+      "macro_f1": 0.3776,
+      "f1_per_label": {
+        "No Fit": 0.5451,
+        "Potential Fit": 0.2989,
+        "Good Fit": 0.2887
+      },
+      "labels": [
+        "No Fit",
+        "Potential Fit",
+        "Good Fit"
+      ],
+      "confusion_matrix": [
+        [
+          453,
+          249,
+          155
+        ],
+        [
+          173,
+          149,
+          122
+        ],
+        [
+          179,
+          155,
+          124
+        ]
+      ]
+    }
+  },
+  "fit_labels_bootstrap": {
+    "rounds": 1000,
+    "groups": 71,
+    "mean_difference": -0.0387,
+    "ci_low": -0.1185,
+    "ci_high": 0.0415,
+    "a_wins_share": 0.211
+  },
+  "ranking": {
+    "learned weights": {
+      "P@5": 0.5929,
+      "P@10": 0.5036,
+      "MRR": 0.8542,
+      "P@5 (lenient)": 0.5967,
+      "P@10 (lenient)": 0.5262,
+      "MRR (lenient)": 0.8259,
+      "NDCG@5": 0.7408,
+      "NDCG@10": 0.7391
+    },
+    "hand-set weights": {
+      "P@5": 0.55,
+      "P@10": 0.5,
+      "MRR": 0.8345,
+      "P@5 (lenient)": 0.5541,
+      "P@10 (lenient)": 0.5082,
+      "MRR (lenient)": 0.8046,
+      "NDCG@5": 0.7067,
+      "NDCG@10": 0.7222
+    },
+    "fit only": {
+      "P@5": 0.5929,
+      "P@10": 0.5107,
+      "MRR": 0.872,
+      "P@5 (lenient)": 0.5607,
+      "P@10 (lenient)": 0.518,
+      "MRR (lenient)": 0.7954,
+      "NDCG@5": 0.6826,
+      "NDCG@10": 0.7014
+    },
+    "semantic only": {
+      "P@5": 0.5357,
+      "P@10": 0.4679,
+      "MRR": 0.8631,
+      "P@5 (lenient)": 0.5574,
+      "P@10 (lenient)": 0.5016,
+      "MRR (lenient)": 0.8553,
+      "NDCG@5": 0.7234,
+      "NDCG@10": 0.7303
+    },
+    "skills only": {
+      "P@5": 0.4214,
+      "P@10": 0.3964,
+      "MRR": 0.6251,
+      "P@5 (lenient)": 0.4164,
+      "P@10 (lenient)": 0.4033,
+      "MRR (lenient)": 0.608,
+      "NDCG@5": 0.4822,
+      "NDCG@10": 0.5402
+    },
+    "random": {
+      "P@5": 0.4929,
+      "P@10": 0.4571,
+      "MRR": 0.6063,
+      "P@5 (lenient)": 0.4885,
+      "P@10 (lenient)": 0.4689,
+      "MRR (lenient)": 0.6799,
+      "NDCG@5": 0.5454,
+      "NDCG@10": 0.5846
+    }
+  },
+  "job_descriptions_skipped": {
+    "P@5": 43,
+    "P@10": 43,
+    "MRR": 43,
+    "P@5 (lenient)": 10,
+    "P@10 (lenient)": 10,
+    "MRR (lenient)": 10,
+    "NDCG@5": 10,
+    "NDCG@10": 10
+  },
+  "ranking_bootstrap": {
+    "semantic only (A) vs random (B), NDCG@10": {
+      "rounds": 1000,
+      "groups": 61,
+      "mean_difference": 0.1444,
+      "ci_low": 0.0785,
+      "ci_high": 0.209,
+      "a_wins_share": 1.0
+    },
+    "semantic only (A) vs skills only (B), NDCG@10": {
+      "rounds": 1000,
+      "groups": 61,
+      "mean_difference": 0.1909,
+      "ci_low": 0.1337,
+      "ci_high": 0.2477,
+      "a_wins_share": 1.0
+    },
+    "semantic only (A) vs fit only (B), NDCG@10": {
+      "rounds": 1000,
+      "groups": 61,
+      "mean_difference": 0.0266,
+      "ci_low": -0.0365,
+      "ci_high": 0.0865,
+      "a_wins_share": 0.794
+    },
+    "semantic only (A) vs learned weights (B), NDCG@10": {
+      "rounds": 1000,
+      "groups": 61,
+      "mean_difference": -0.0089,
+      "ci_low": -0.0385,
+      "ci_high": 0.0209,
+      "a_wins_share": 0.279
+    },
+    "semantic only (A) vs hand-set weights (B), NDCG@10": {
+      "rounds": 1000,
+      "groups": 61,
+      "mean_difference": 0.0076,
+      "ci_low": -0.0274,
+      "ci_high": 0.0415,
+      "a_wins_share": 0.672
+    }
+  }
+}
