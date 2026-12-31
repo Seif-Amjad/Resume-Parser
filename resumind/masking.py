@@ -139,12 +139,13 @@ def start_then_longest(entity):
 def known_names(parsed):
     """Every different name from the parser or a "Name: ..." line, to hide wherever it appears.
 
-    Field labels are left out, and so are glued headings: those are hidden where NER
-    found them, but repeating "Data" or "Analyst" would wipe real skills from the resume.
+    Field labels are left out, and so are glued headings and headlines: those are hidden where
+    they were found, but repeating "Data" or "Analyst" would wipe real skills from the resume.
     """
     found = [parsed.name]
     for entity in parsed.entities:
-        if entity.label == "NAME":
+        # A "regex" name is a second line that looks like a name, maybe a headline.
+        if entity.label == "NAME" and entity.source != "regex":
             found.append(entity.text)
     found += NAME_FIELD_RE.findall(parsed.raw_text)
 

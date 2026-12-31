@@ -102,7 +102,11 @@ def find_with_top_names(text, find_entities):
             continue
         if starts_with_name(find_entities(text[start:start + MAX_CHARACTERS])):
             # The whole line is the name: the LSTM often stops after two words.
-            names.append(Entity(text=line, label="NAME", start=start, end=start + len(line)))
+            # A second one may be a headline ("Machine Learning"). "regex" tells the
+            # masking to hide it on its own line only.
+            source = "regex" if names else "ner"
+            end = start + len(line)
+            names.append(Entity(text=line, label="NAME", start=start, end=end, source=source))
 
     # Without a better name, keep what the LSTM found: hiding too much is safer than too little.
     if not names:

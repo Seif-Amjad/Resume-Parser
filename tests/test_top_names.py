@@ -2,8 +2,9 @@
 
 import pytest
 
+from resumind.masking import mask_resume
 from resumind.parsing.top_names import find_with_top_names, looks_like_name
-from resumind.schema import Entity
+from resumind.schema import Entity, ParsedResume
 
 
 def first_two_words_are_the_name(text):
@@ -59,6 +60,14 @@ def test_whole_long_name_is_found():
 
 def test_job_title_after_the_name_is_kept():
     assert found_names("Sara Ali - Data Analyst\n\nBuilt reports.") == ["Sara Ali"]
+
+
+def test_headline_under_the_name_is_hidden_on_its_own_line_only():
+    text = "Sara Ali\nMachine Learning\n\nSara built Machine Learning models."
+    entities = find_with_top_names(text, first_two_words_are_the_name)
+    resume = ParsedResume(resume_id="1", raw_text=text, name="Sara Ali", entities=entities)
+
+    assert mask_resume(resume) == "[NAME]\n[NAME]\n\n[NAME] built Machine Learning models."
 
 
 def test_other_entities_are_kept():
