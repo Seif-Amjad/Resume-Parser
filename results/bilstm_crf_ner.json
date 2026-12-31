@@ -5,7 +5,7 @@
     "val": 22,
     "test": 21
   },
-  "note": "The settings and the epoch were picked on validation by micro-F1; test was scored once.",
+  "note": "The settings and the epoch were picked on validation by micro-F1; test was scored once. The LSTM also gets a flag for the first word of each line, which DistilBERT does not.",
   "settings": {
     "seed": 42,
     "epochs": 30,

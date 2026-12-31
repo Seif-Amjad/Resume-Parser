@@ -164,7 +164,8 @@ def main():
         },
         "note": (
             "The settings and the epoch were picked on validation by micro-F1; "
-            "test was scored once."
+            "test was scored once. The LSTM also gets a flag for the first word of each "
+            "line, which DistilBERT does not."
         ),
         "settings": {
             "seed": SEED,

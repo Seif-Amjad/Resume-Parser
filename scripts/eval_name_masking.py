@@ -7,8 +7,12 @@ For masking, a missed name is worse than one extra hidden word, so this
 reports recall, on validation only:
   1. NER validation resumes: the share of names and locations found exactly,
      the share of their words found, and how many other words were marked.
-  2. Fit validation resumes with a name added on the first line (the same names
-     as the fairness test): how often the whole name is found.
+  2. Fit validation resumes with a name added (the same names as the fairness
+     test), on the first line or below another line: how often the whole name is
+     found, and how often the line above is taken for a name.
+
+"LSTM alone" is the model by itself, "LSTM" is what screen() uses: the model
+plus a check of the first lines (resumind/parsing/top_names.py).
 
 Saves results/name_masking.json.
 """
@@ -20,6 +24,7 @@ from pathlib import Path
 import pandas as pd
 
 from resumind.model_loading import load_ner_predictor
+from resumind.parsing import bilstm_crf
 from resumind.parsing.cleaner import clean_text
 from resumind.parsing.ner import load_ner_model, predict_entities
 from resumind.ranking.fairness import NAME_PAIRS
@@ -28,6 +33,37 @@ NER_FILE = Path("data/processed/ner/val.jsonl")
 FIT_FILE = Path("data/processed/fit/validation.parquet")
 RESULTS_FILE = Path("results/name_masking.json")  # committed
 LABELS = ("NAME", "LOCATION")
+EVERY_NTH_RESUME = 3  # 101 of the 303 resumes, to keep the script short
+
+# The names of the fairness test, then longer names and names in other styles.
+NAMES = []
+for pair in NAME_PAIRS:
+    NAMES += pair
+NAMES += [
+    "Fatma El Sayed",
+    "José García",
+    "Nguyen Thi Hoa",
+    "Mary-Jane O'Neil",
+    "Omar bin Khaled",
+    "PRIYA SHARMA",
+    "Chen Wei",
+    "Aleksandra Nowak",
+]
+# "Oceanic Consultants" and "Yoga Therapist" are not in the word list of top_names.py.
+LINES_ABOVE = [
+    "",
+    "Curriculum Vitae",
+    "Civil Engineer",
+    "Oceanic Consultants",
+    "Yoga Therapist",
+    "someone@mail.com | +20 100 555 7788",
+    "Alexandria, Egypt",
+]
+
+
+def load_lstm():
+    """The LSTM alone, without the check of the first lines that screen() adds."""
+    return partial(bilstm_crf.predict_entities, model=bilstm_crf.load_model())
 
 
 def load_distilbert():
@@ -88,20 +124,25 @@ def label_recall(documents, predictions, label):
     }
 
 
-def first_line_names_found(resumes, find_entities):
-    """How often the whole name is found when it is added on the first line."""
-    added = 0
+def moved_names_found(resumes, find_entities, line_above):
+    """How often the whole name is found with this line above it, and the line itself taken for a name."""
     found = 0
+    line_marked = 0
     for i, resume in enumerate(resumes):
-        for name in NAME_PAIRS[i % len(NAME_PAIRS)]:
-            added += 1
-            covered = 0
-            for entity in find_entities(clean_text(f"{name}\n\n{resume}")):
-                if entity.label == "NAME" and entity.start == 0:
-                    covered = entity.end
-            if covered >= len(name):
-                found += 1
-    return {"names_added": added, "names_found": found, "share_found": round(found / added, 4)}
+        name = NAMES[i % len(NAMES)]
+        text = clean_text(f"{line_above}\n{name}\n\n{resume}")
+        name_start = text.index(name)
+        spans = []
+        for entity in find_entities(text):
+            if entity.label == "NAME":
+                spans.append((entity.start, entity.end))
+
+        # The first and last character are enough: a name is at most two spans here.
+        if is_inside(name_start, spans) and is_inside(name_start + len(name) - 1, spans):
+            found += 1
+        if line_above and is_inside(0, spans):
+            line_marked += 1
+    return {"names_added": len(resumes), "names_found": found, "line_marked_as_name": line_marked}
 
 
 def main():
@@ -111,14 +152,22 @@ def main():
     resumes = list(pd.read_parquet(FIT_FILE)["resume"].unique())
 
     results = {}
-    for name, find_entities in (("LSTM", load_ner_predictor()), ("DistilBERT", load_distilbert())):
+    systems = [
+        ("LSTM alone", load_lstm()),
+        ("LSTM", load_ner_predictor()),
+        ("DistilBERT", load_distilbert()),
+    ]
+    for name, find_entities in systems:
         predictions = []
         for document in documents:
             predictions.append(find_entities(document["text"]))
         results[name] = {}
         for label in LABELS:
             results[name][label] = label_recall(documents, predictions, label)
-        results[name]["first line"] = first_line_names_found(resumes, find_entities)
+        results[name]["line above the name"] = {}
+        for line in LINES_ABOVE:
+            row = moved_names_found(resumes[::EVERY_NTH_RESUME], find_entities, line)
+            results[name]["line above the name"][line or "(none)"] = row
 
     print(f"{'model':12} {'label':10} {'entity recall':>14} {'word recall':>12} {'extra words':>12}")
     for name, result in results.items():
@@ -127,13 +176,14 @@ def main():
             print(f"{name:12} {label:10} {row['entity_recall']:>14.3f} {row['word_recall']:>12.3f} "
                   f"{row['extra_words_marked']:>12}")
     for name, result in results.items():
-        row = result["first line"]
-        print(f"{name:12} name on the first line found: {row['names_found']} of {row['names_added']}")
+        for line, row in result["line above the name"].items():
+            print(f"{name:12} {line:36} name found {row['names_found']:>4} of {row['names_added']}, "
+                  f"line marked as a name {row['line_marked_as_name']:>4}")
 
     report = {
         "split": f"validation ({len(documents)} NER resumes, {len(resumes)} fit resumes)",
-        "note": "Recall of the NER models alone, before the masking rules. The line-start flag helps the "
-                "LSTM find a name on the first line; DistilBERT does not get it.",
+        "note": "Recall of the NER models alone, before the masking rules. The LSTM gets a line-start "
+                "flag, DistilBERT does not. Names were added to every third fit resume.",
         "results": results,
     }
     RESULTS_FILE.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

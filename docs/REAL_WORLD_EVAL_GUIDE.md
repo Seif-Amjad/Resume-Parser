@@ -1,7 +1,7 @@
 # Real-World Hand-Labelled Evaluation Guide
 
-Per `PLAN.md`, Team #24 builds a small held-out real-world evaluation set of
-**30–50 resumes** (15 annotated by each member: saif, Ahmed, Abdelrahman).
+How to score `screen()` on your own labelled resumes. We did not label such a
+set for this project, so there are no real-world scores in the results.
 Never commit private un-anonymised resumes into Git.
 
 ## Manifest format (`data/real_world/labels.jsonl`)

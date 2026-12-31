@@ -123,6 +123,11 @@ def _in_list(text: str, start: int, end: int) -> bool:
     return starts and ends
 
 
+def _is_excel_before_new_line(phrase: str) -> bool:
+    """True for "Excel" ending a line before "In ..." or "At ...": the skill, not "excel in"."""
+    return re.fullmatch(r"(?i:excel)\s*\n\s*(?:In|At)", phrase) is not None
+
+
 def _span_sort_key(span: tuple[int, int]) -> tuple[int, int]:
     return (-(span[1] - span[0]), span[0])
 
@@ -172,6 +177,8 @@ def extract_skills(
         if _overlaps(start, end, excluded) or _overlaps(start, end, kept):
             continue
         term = " ".join(text[start:end].lower().split())
+        if _is_excel_before_new_line(text[start:end]):
+            continue
         if term in _NOT_SKILLS:
             kept.append((start, end))
             continue

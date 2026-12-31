@@ -7,9 +7,6 @@ category, and ranks candidates against a job description with an
 explainable score. Personal details (name, gender, age, address, contact
 info) are masked before scoring to reduce bias.
 
-> Status: project skeleton. Sections marked *TODO* are filled in as the
-> work lands.
-
 ## Team and ownership
 
 | Member | Workstream | Code location |
@@ -41,6 +38,8 @@ data/                datasets (not committed; see data/README.md)
 notebooks/           exploration and training notebooks
 scripts/             command-line scripts for data, training, evaluation
 tests/               pytest unit tests (run in CI on every push)
+results/             saved scores for parsing, ranking and fairness
+reports/             saved scores and figures for the category classifiers
 ```
 
 ## Setup
@@ -52,6 +51,26 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 pip install -e .
+```
+
+## Trained models
+
+The trained models are too large for git. Put each one in `models/`:
+
+| Folder | Used for | Made by |
+|---|---|---|
+| `models/bilstm_crf/` | finding names and other entities | `scripts/train_bilstm_crf.py` |
+| `models/cross_encoder/` | fit label and fit score | `scripts/train_cross_encoder.py` |
+| `models/distilbert_category/` | job category | `scripts/train_category_distilbert.py` |
+
+`models/bigru_category/` is used for the category if DistilBERT is missing.
+[`data/README.md`](data/README.md) explains how to get the datasets and
+[`scripts/README.md`](scripts/README.md) lists every script.
+
+## Demo app
+
+```bash
+streamlit run app/streamlit_app.py
 ```
 
 ## Tests
@@ -78,14 +97,57 @@ for c in result.shortlist:
 
 The data passed between modules is defined in
 [`resumind/schema.py`](resumind/schema.py) and explained in
-[`docs/INTERFACES.md`](docs/INTERFACES.md). `screen` needs the trained
-cross-encoder in `models/cross_encoder`. Classification is still a **stub**
-(`is_stub=True`).
+[`docs/INTERFACES.md`](docs/INTERFACES.md).
 
 ## Results
 
-*TODO*: one table with every baseline next to its neural model.
+The course models and where we use them:
+
+| Model | Task |
+|---|---|
+| RNN, GRU | job category |
+| HMM, LSTM | entity extraction |
+| Transformer | job category, entity extraction, ranking |
+
+**Job category** (249 test resumes, 24 categories):
+
+| Model | Accuracy | Macro-F1 |
+|---|---:|---:|
+| TF-IDF + logistic regression | 0.651 | 0.594 |
+| RNN | 0.647 | 0.599 |
+| BiGRU | 0.855 | 0.813 |
+| DistilBERT | 0.839 | 0.825 |
+
+**Entity extraction** (21 test resumes, 10 labels):
+
+| Model | Micro-F1 | Macro-F1 |
+|---|---:|---:|
+| HMM | 0.326 | 0.344 |
+| DistilBERT | 0.408 | 0.415 |
+| BiLSTM-CRF | 0.445 | 0.474 |
+
+**Ranking** (validation, 26 job descriptions):
+
+| Scorer | NDCG@10 |
+|---|---:|
+| Random order | 0.603 |
+| Cross-encoder fit score | 0.670 |
+| Learned weights | 0.755 |
+| Sentence-BERT similarity (default) | 0.804 |
+
+**Fairness:** changing only the name moved 31.8% of the ranks without masking
+and 0.2% with it (`results/fairness.json`).
 
 ## Datasets and citations
 
-*TODO*: cite every dataset, pretrained model and paper used.
+Datasets:
+
+- Job categories: [Resume Dataset](https://www.kaggle.com/datasets/snehaanbhawal/resume-dataset) (Kaggle)
+- Entities: [Resume Entities for NER](https://www.kaggle.com/datasets/dataturks/resume-entities-for-ner) (DataTurks, Kaggle)
+- Fit: [resume-job-description-fit](https://huggingface.co/datasets/cnamuangtoun/resume-job-description-fit) (Hugging Face)
+
+Pretrained models we started from (Hugging Face):
+
+- `distilbert-base-uncased` (job category) and `distilbert-base-cased` (entities)
+- `sentence-transformers/all-MiniLM-L6-v2` (similarity) and `sentence-transformers/all-mpnet-base-v2` (baseline)
+- `cross-encoder/ms-marco-MiniLM-L-6-v2` (fit)

@@ -14,7 +14,6 @@ data/
 | Resume → job category | Kaggle "Resume Dataset" (snehaanbhawal) | Abdelrahman | Kaggle |
 | Resume + job description → fit | `resume-job-description-fit` | saif | Hugging Face |
 | Entity extraction (NER) | Kaggle "Resume Entities for NER" (DataTurks) | Ahmed | Kaggle |
-| Real-world test set | Our own 30–50 hand-annotated resumes | everyone | built by us |
 
 ## Skills vocabulary (Ahmed)
 

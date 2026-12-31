@@ -3,8 +3,8 @@
 Run from the repository root, after scripts/train_ner.py:
     python scripts/eval_ner.py
 
-The 21 test resumes were never read during training or epoch selection, so
-this is the single-pass, unbiased evaluation for all three systems:
+The 21 test resumes were never read during training or epoch selection. They
+were scored again after the parsing rules changed. Three systems are compared:
 
   - rules_only: regex rules + skills dictionary (no PHONE gold label exists)
   - ner_only: raw DistilBERT tags over all 10 DataTurks labels
@@ -131,8 +131,9 @@ def make_report(documents, true_sequences, predicted, device):
         "ner_fields": list(NER_FIELDS),
         "rule_fields": list(RULE_FIELDS),
         "note": (
-            "Single-pass evaluation on the held-out test split: these 21 resumes were never "
-            "seen during training or epoch selection. PHONE is excluded because DataTurks has "
+            "Evaluation on the held-out test split: these 21 resumes were never "
+            "seen during training or epoch selection. The test set was scored again after "
+            "the parsing rules changed. PHONE is excluded because DataTurks has "
             "no PHONE gold label. DataTurks SKILL annotations are often paragraph-long, so "
             "exact-boundary SKILL F1 understates the deterministic skill-list extraction; "
             "SKILL matches are kept alongside overlapping NER entities, and predicted spans "

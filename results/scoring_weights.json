@@ -22,35 +22,35 @@
     "experience": 0.0524
   },
   "final_coefficients": {
-    "semantic": 2.2635,
-    "fit": 3.6177,
-    "skills": -0.2828,
+    "semantic": 2.2631,
+    "fit": 3.6176,
+    "skills": -0.2831,
     "experience": 0.325
   },
   "fold_weight_stability": {
     "semantic": {
       "mean": 0.3633,
-      "std": 0.064,
-      "min": 0.2688,
-      "max": 0.4591
+      "std": 0.0638,
+      "min": 0.2691,
+      "max": 0.459
     },
     "fit": {
       "mean": 0.5801,
-      "std": 0.0878,
-      "min": 0.4397,
-      "max": 0.7099
+      "std": 0.0877,
+      "min": 0.4399,
+      "max": 0.7096
     },
     "skills": {
       "mean": 0.0107,
-      "std": 0.0175,
+      "std": 0.0174,
       "min": 0.0,
-      "max": 0.045
+      "max": 0.0449
     },
     "experience": {
       "mean": 0.0459,
       "std": 0.0164,
       "min": 0.0213,
-      "max": 0.064
+      "max": 0.0641
     }
   },
   "per_fold": [
@@ -60,13 +60,13 @@
       "held_out_rows": 122,
       "held_out_job_descriptions": 4,
       "weights": {
-        "semantic": 0.3788,
-        "fit": 0.5893,
+        "semantic": 0.3787,
+        "fit": 0.5894,
         "skills": 0.0,
         "experience": 0.0319
       },
       "coefficients": {
-        "semantic": 2.3943,
+        "semantic": 2.3932,
         "fit": 3.7252,
         "skills": -0.7584,
         "experience": 0.2016
@@ -78,16 +78,16 @@
       "held_out_rows": 123,
       "held_out_job_descriptions": 5,
       "weights": {
-        "semantic": 0.3864,
+        "semantic": 0.3862,
         "fit": 0.5497,
         "skills": 0.0,
-        "experience": 0.064
+        "experience": 0.0641
       },
       "coefficients": {
-        "semantic": 2.1491,
-        "fit": 3.0575,
-        "skills": -0.6381,
-        "experience": 0.3559
+        "semantic": 2.148,
+        "fit": 3.0577,
+        "skills": -0.638,
+        "experience": 0.3567
       }
     },
     {
@@ -97,15 +97,15 @@
       "held_out_job_descriptions": 5,
       "weights": {
         "semantic": 0.3236,
-        "fit": 0.6118,
+        "fit": 0.6119,
         "skills": 0.0084,
         "experience": 0.0561
       },
       "coefficients": {
-        "semantic": 2.1385,
+        "semantic": 2.1377,
         "fit": 4.043,
-        "skills": 0.0558,
-        "experience": 0.3707
+        "skills": 0.0557,
+        "experience": 0.3706
       }
     },
     {
@@ -114,16 +114,16 @@
       "held_out_rows": 126,
       "held_out_job_descriptions": 6,
       "weights": {
-        "semantic": 0.4591,
-        "fit": 0.4397,
-        "skills": 0.045,
+        "semantic": 0.459,
+        "fit": 0.4399,
+        "skills": 0.0449,
         "experience": 0.0562
       },
       "coefficients": {
-        "semantic": 2.3825,
-        "fit": 2.2821,
-        "skills": 0.2333,
-        "experience": 0.2917
+        "semantic": 2.3817,
+        "fit": 2.2828,
+        "skills": 0.233,
+        "experience": 0.2919
       }
     },
     {
@@ -132,16 +132,16 @@
       "held_out_rows": 124,
       "held_out_job_descriptions": 6,
       "weights": {
-        "semantic": 0.2688,
-        "fit": 0.7099,
+        "semantic": 0.2691,
+        "fit": 0.7096,
         "skills": 0.0,
         "experience": 0.0213
       },
       "coefficients": {
-        "semantic": 1.0876,
-        "fit": 2.8727,
-        "skills": -0.3291,
-        "experience": 0.0863
+        "semantic": 1.0892,
+        "fit": 2.8724,
+        "skills": -0.3293,
+        "experience": 0.0864
       }
     }
   ],
