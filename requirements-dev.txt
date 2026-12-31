@@ -3,16 +3,16 @@
 # CI installs only this file, so the test run stays fast.
 # Install with:  pip install -r requirements-dev.txt
 # ---------------------------------------------------------------
-pytest>=8.0
+pytest==9.2.0
 
 # Light data libraries needed by fast tests (dataset splits, metrics)
-numpy>=1.26
-pandas>=2.1
-scikit-learn>=1.4
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.9.1
 
 # Lightweight readers so PDF and DOCX extraction are tested in CI.
-pdfplumber>=0.11
-python-docx>=1.1
+pdfplumber==0.11.11
+python-docx==1.2.0
 
 # Skills dictionary matcher (spacy.blank("en"), no downloaded model).
-spacy>=3.7
+spacy==3.8.18

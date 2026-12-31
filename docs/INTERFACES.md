@@ -4,10 +4,9 @@ This is the contract between the three workstreams. The code version is
 [`resumind/schema.py`](../resumind/schema.py); if this page and the code ever
 disagree, the code wins and this page gets fixed.
 
-Each part ships as a **stub** first (a stand-in with the right inputs and
-outputs but simple insides, marked `is_stub=True`). Each owner replaces the
-inside of their own stub. **Function names, arguments and return types stay
-the same**, so nobody else's code has to change.
+**Function names, arguments and return types stay the same**, so nobody
+else's code has to change. `is_stub=True` marks a result made without a
+trained model (see the end of this page).
 
 | Function | Owner | File | Returns |
 |---|---|---|---|
@@ -43,7 +42,7 @@ already extracted.
 | `graduation_years` | `list[int]` | e.g. `[2021]`. |
 | `years_experience` | `float \| None` | Total years of work experience. |
 | `entities` | `list[Entity]` | Every labelled span found (see below). |
-| `is_stub` | `bool` | `True` until the rule, skills and NER layers are wired. |
+| `is_stub` | `bool` | `True` when the resume was parsed without an NER model. |
 
 **`Entity`** is one labelled piece of text:
 
@@ -165,10 +164,10 @@ rows = [c.to_dict() for c in result.candidates]   # e.g. for a CSV export
 
 ---
 
-## Current stub behaviour
+## When a model is missing
 
-| Stub | Does now | Replaced by |
-|---|---|---|
-| `parse` | Extracts `.pdf`, `.docx` and `.txt` text, cleans it and splits sections. | Ahmed's rule, skills and NER layers |
-| `parse_text` | Cleans text, splits sections, runs the regex rules (email, phone, links, graduation years, years of experience) and the skills dictionary. NER fields stay empty and `is_stub=True`. | Ahmed's NER layer |
-| `classify` | Always `"Unknown"`, confidence 0. | Abdelrahman's classifier |
+| Function | What happens |
+|---|---|
+| `parse`, `parse_text` | Without an NER model: only the rules and the skills dictionary run, and `is_stub=True`. |
+| `classify` | Tries DistilBERT, then BiGRU, then TF-IDF. With none of them: `"Unknown"`, confidence 0 and `is_stub=True`. |
+| `screen` | Needs `models/cross_encoder`. Without `models/bilstm_crf`, names and locations are not hidden and `ner_used=False`. |
