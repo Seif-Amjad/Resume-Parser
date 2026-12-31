@@ -55,7 +55,14 @@ pip install -e .
 
 ## Trained models
 
-The trained models are too large for git. Put each one in `models/`:
+The trained models are too large for git. Download them from
+[Hugging Face](https://huggingface.co/Seif-Amjad/resumind-models) (350 MB, no account needed):
+
+```bash
+hf download Seif-Amjad/resumind-models --local-dir models
+```
+
+This fills the `models/` folder:
 
 | Folder | Used for | Made by |
 |---|---|---|
